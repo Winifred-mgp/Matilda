@@ -1,0 +1,354 @@
+                                                                                                                Client Name
+      503180
+                                                                                                                Lachlan Payne
+      Lot 1 (#8) Powell Street, RESERVOIR, VIC 3073
+                                                                                                                Consultant
+      ABN Group Victoria                                                                                        Amy Pullen
+      81 Lorimer Street,                               03 9674 4500                                             Last Modified by
+      Docklands, VIC 3008                              www.boutiquehomes.com.au                                 Amy Pullen
+                                                                                                                28 Oct 2026 at 3:15pm (SYD)
+
+
+
+
+  Consultation                                                                                                                                A Variations
+                                                                                                                                                  (Incl. GST)
+
+
+
+  1                                                                                                                                         $43,825.01
+
+  Total                                                                                                                                    $43,825.01
+
+   Project Comments
+
+
+
+
+                                                                                                                                                      503180
+                                                                                                                  Lot 1 (#8) Powell Street, RESERVOIR, VIC 3073
+
+
+  Client                              Client Signature:                                                                            Date:      /        /
+Copyright Schneider Electric (Australia) Pty Ltd 2026. Clipspec is a product and trademark of Schneider Electric (Australia) Pty Ltd.               Page 1 of 7
+Products
+
+#      Commercial            Product Description                                 Inclusions       Variations     Total                    Unit       Variations
+       Reference No.                                                                    Qty              Qty      Qty             (Incl. GST)        (Incl. GST)
+
+       Lighting
+
+1      CP08205-WE            Clipsal LED 7w downlight White                              50                0       50               $131.00              $0.00
+                             Surround 3000K
+
+1.1    CLITPDL1C3            Downlight 7W LED, 750lm, CCT                                50                0       50
+                             3K/4K/6K, White Trim
+1.2    413-WE                Power Point Socket Surface 3Pin 10A                         50                0       50
+                             250V
+
+                             Product discontinued
+
+2      CP07826               Batten and Noggin for future pendant                         0                2         2              $168.00           $336.00
+                             light
+
+2.1    2530-WE               Batten Holder                                                0                2         2
+
+2.2    NCP0000860            Timber Noggin                                                0                2         2
+
+3      554/4-WE              Junction Box Internal                                        0                5         5                  $71.00        $355.00
+                             White Electric
+
+4      NCP0000628            Light and Power in Roof includes Double                      1                0         1              $148.00              $0.00
+                             Powerpoint and Extra Switch and Slim
+                             600mm Fluoro - AC0000252
+
+5      AMPH104259            Lychee 3W White SKU 104259 (Cut-out:                         4                0         4              $163.00              $0.00
+                             L125*W50mm)
+
+6      AMPH105100-FS-        Felix Double Black With Sensor                               0                5         5              $210.00          $1,050.00
+       3CCT
+
+7      AMPH105101-NS-        Felix Single Black No Sensor                                 1               -1         0              $170.00          ($170.00)
+       3CCT
+
+8      AMPH104084            Solna Linear 40W 4000K 1210mm IP42                           0                1         1              $240.00           $240.00
+                             SKU 104084
+
+9      AMPH104047-3M         LED Strip Kit Flanged 3000K IP20 3M Inc                      0                2         2              $518.00          $1,036.00
+                             Driver SKU 104047-3M
+
+10     CP00249               Wall Light - Internal Only - with Energy                     2                1         3                  $89.00          $89.00
+                             Globe 9W Warm White
+10.1 2530-WE                 Batten Holder                                                2                1         3
+
+       Switches
+
+11     3041VA-VW             Iconic: Vivid White 1Gang                                   24              -14       10                    $0.00           $0.00
+                             Iconic Vivid White
+
+12     3042VA-VW             Iconic: Vivid White 2Gang                                    7                0         7                   $0.00           $0.00
+                             Iconic Vivid White
+
+
+
+
+                                                                                                                                                       503180
+                                                                                                                  Lot 1 (#8) Powell Street, RESERVOIR, VIC 3073
+
+
+    Client                            Client Signature:                                                                            Date:         /      /
+Copyright Schneider Electric (Australia) Pty Ltd 2026. Clipspec is a product and trademark of Schneider Electric (Australia) Pty Ltd.                Page 2 of 7
+#      Commercial            Product Description                                 Inclusions       Variations     Total                    Unit       Variations
+       Reference No.                                                                    Qty              Qty      Qty             (Incl. GST)        (Incl. GST)
+
+13     3043VA-VW             Iconic: Vivid White 3Gang                                    4                0         4                   $0.00           $0.00
+                             Iconic Vivid White
+
+14     3045VA-VW             Iconic: Vivid White 5Gang                                    1                0         1                   $0.00           $0.00
+                             Iconic Vivid White
+
+15     3046VA-VW             Iconic: Vivid White 6Gang                                    2                0         2                   $0.00           $0.00
+                             Iconic Vivid White
+
+16     NCP0000984            2 Way                                                        2                4         6                  $58.00        $232.00
+
+17     3041/45-VW            Iconic: Vivid White 45A Cooker Switch                        1                0         1              $844.00              $0.00
+                             Iconic Vivid White
+
+18     49MLBL-VW             Iconic: Vivid White Sensor/On/Off Mech                       0                4         4                  $55.00        $220.00
+                             Iconic Vivid White
+
+       Power
+
+19     3015-VW               Iconic: Vivid White Single 10A GPO                           6               -1         5                  $57.00        ($57.00)
+                             Iconic Vivid White
+
+20     3025-VW               Iconic: Vivid White Double 10A GPO                          16               29       45                   $60.00       $1,740.00
+                             Iconic Vivid White
+
+21     WSC227/2-RW           Weatherproof DBL 10A Outdoor GPO -                           0                1         1              $136.00           $136.00
+                             RW
+                             Resistant White Electric
+
+22     P03882                Weatherproof Single 10A GPO - Separate                       1                0         1              $253.00              $0.00
+                             Circuit
+
+22.1 WSC227/1-RG             Weatherproof 10A Outdoor Socket RG                           1                0         1
+22.2 RCBE216/30S             Resi MAX RCBO (MCB+RCD) 1P+N 16A                             1                0         1
+                             C-curve 30mA (6kA with fuse)
+
+
+23     CP08117               25A Single Phase Isolator                                    1                0         1              $558.00              $0.00
+23.1 MX9R3125                MAX9 RCBO 1PN 1M C25 A 30mA                                  1                0         1
+
+23.2 WHB140-RG               RG 40A 1P 1G Isolator Switch                                 1                0         1
+
+       Powerpoints
+
+24     NCPA2857              Induction Cooktop Circuit up to 50A                          1                0         1            $1,342.00              $0.00
+
+       Networking
+
+25     P02045A               Fibre Preparation Pack                                       0                1         1              $544.00           $544.00
+
+25.1 NCP0000593              NBN/Modem Point                                              0                1         1
+25.2 3025-VW                 Iconic: Vivid White Double 10A GPO                           0                1         1
+
+26     NCP0000049            Data Point                                                   0                8         8              $152.00          $1,216.00
+
+       Antennas
+
+
+
+
+                                                                                                                                                       503180
+                                                                                                                  Lot 1 (#8) Powell Street, RESERVOIR, VIC 3073
+
+
+    Client                            Client Signature:                                                                            Date:         /      /
+Copyright Schneider Electric (Australia) Pty Ltd 2026. Clipspec is a product and trademark of Schneider Electric (Australia) Pty Ltd.                Page 3 of 7
+#      Commercial            Product Description                                 Inclusions       Variations     Total                    Unit       Variations
+       Reference No.                                                                    Qty              Qty      Qty             (Incl. GST)        (Incl. GST)
+
+27     NCP0000036            Digital Roof Mounted Antenna                                 0                1         1              $464.00           $464.00
+
+       TV & Phone
+
+28     CP0100797-VW          TV Point - Female                                            1                0         1                  $76.00           $0.00
+                             Iconic Vivid White
+28.1 3041VH-VW               Gridplate And Skin 1 Gang V/h                                1                0         1
+
+28.2 40FFPMS-TN              Socket TV PAL - F Type Rear                                  1                0         1
+
+       Sound & Entertainment
+
+29     P03708                Wall Box (No RG6 or HDMI)                                    0                2         2              $270.00           $540.00
+29.1 NCPA7160                Recessed Wall Point (04MM-RP02)                              0                2         2
+
+29.2 3025-VW                 Iconic: Vivid White Double 10A GPO                           0                2         2
+29.3 3040CEP-VW              Iconic: Vivid White Cable Entry Plate                        0                2         2
+
+       Fans
+
+30     NCP0000694            Duct R-Hood or Exhaust and Vent Outside                      1                0         1              $203.00              $0.00
+                             to 2 metres
+
+31     CP201523              Exhaust Fan CEF40 with Ducting Kit                           3                0         3              $414.00              $0.00
+31.1 CEF40N-WE               Fan Ceiling Ducted Exhaust                                   3                0         3
+31.2 NCP0000694              Duct R-Hood or Exhaust and Vent Outside                      3                0         3
+                             to 2 metres
+
+32     CP201522              Exhaust Fan CEF40 with Ducting Kit &                         3                0         3              $576.00              $0.00
+                             Run On Timer
+
+32.1 CEF40N-WE               Fan Ceiling Ducted Exhaust                                   3                0         3
+32.2 NCP0000694              Duct R-Hood or Exhaust and Vent Outside                      3                0         3
+                             to 2 metres
+32.3 NCP0000689              Run On Timer for Exhaust Fans                                3                0         3
+                             Adjustable Range 1 to 25 minutes
+
+33     NCPA6038              Ventair Heatforce DC 2 Boost (2-Heat                         0                1         1              $910.00           $910.00
+                             DUCTED) - HEA2W-B
+
+       Miscellaneous
+
+34     755PSMA4              Smoke Detector S - Mount - Photoelectric                     4                0         4              $283.00              $0.00
+                             - INTERCONNECTED
+                                 Product discontinued
+
+       Heating & Cooling - Actron
+
+
+
+
+                                                                                                                                                       503180
+                                                                                                                  Lot 1 (#8) Powell Street, RESERVOIR, VIC 3073
+
+
+    Client                            Client Signature:                                                                            Date:         /      /
+Copyright Schneider Electric (Australia) Pty Ltd 2026. Clipspec is a product and trademark of Schneider Electric (Australia) Pty Ltd.                Page 4 of 7
+#      Commercial            Product Description                                 Inclusions       Variations     Total                    Unit        Variations
+       Reference No.                                                                    Qty              Qty      Qty             (Incl. GST)         (Incl. GST)
+
+
+35     P03738A               Actron ADVANCE series                                        0                1         1           $32,990.00          $32,990.00
+                             CRV22BT/EVV22BS three phase electric
+                             reverse cycle system installed to 15 ceiling
+                             outlets with 4 zones
+35.1 NCPA7733                Actron ADVANCE series                                        0                1         1
+                             CRV22BT/EVV22BS three phase electric
+                             reverse cycle system
+35.2 NCPA9250                LR7-1W wall controller                                       0                1         1
+
+35.3 NCPA9251                Reverse Cycle Sensor                                         0                3         3
+35.4 NCPA9252                Reverse Cycle Outlet                                         0               15       15
+35.5 CP08119                 20A Three Phase Isolator                                     0                1         1
+
+36     NCP0000395            1 x zone motor                                               0                1         1              $719.00            $719.00
+
+37     NCPA9251              Reverse Cycle Sensor                                         0                1         1                   $0.01            $0.01
+
+38     NCPA1206              Upgrade Room Sensor to Neo Sense                             0                4         4                  $73.00         $292.00
+
+39     NCP0000392            Upgrade to White NEO controller from                         0                1         1              $943.00            $943.00
+                             LR7-1
+
+       Meterbox
+
+40     MX9RC240              Safety Switch                                               12                0       12               $142.00               $0.00
+
+41     RMXE312F              Internal Sub-Board 3 Phase - 36 module                       1                0         1              $631.00               $0.00
+
+       Energy Build Solar
+
+42     P03440B               Photovoltaic Solar System 3.5kW (Single                      1                0         1            $5,480.00               $0.00
+                             Phase Inverter only)
+42.1 NCP0001105              3kW 1PH Inverter                                             1                0         1
+42.2 NCP0001106              Inverter Enclosure                                           1                0         1
+
+
+
+                                                                                                                             Total (Incl. GST)       $43,825.01
+
+
+
+
+                                                                                                                                                        503180
+                                                                                                                  Lot 1 (#8) Powell Street, RESERVOIR, VIC 3073
+
+
+    Client                            Client Signature:                                                                            Date:         /       /
+Copyright Schneider Electric (Australia) Pty Ltd 2026. Clipspec is a product and trademark of Schneider Electric (Australia) Pty Ltd.                 Page 5 of 7
+Disclaimer
+1) The locations of the electrical products are diagrammatic only and are not meant to be dimensionally precise. Final locations
+will be determined by the Builder and are subject to the constraints of the building structure and regulations.
+2) The information contained in this report is indicative of the final electrical specification. Modifications or additions to this
+specification may be conducted outside this software in consultation with the Builder and recorded elsewhere.
+3) All prices are supplied by the Builder and are inclusive of installation labour and materials. Prices are correct at the time of
+printing.
+4) Schneider-Electric Australia Pty. Ltd. provides the Clipspec software and product database, but maintenance and
+administration are conducted by the Builder including the client details and pricing information.
+5) Schneider-Electric Australia Pty. Ltd. does not accept liability for any direct or consequential damage, loss or expense arising
+from misuse or incorrect operation of the software.
+6) Not all light fittings are compatible with dimmer switches. Owner is responsible to liaise with their lighting manufacturer in
+relation to Owner-supplied light fittings.
+Further to the above point, in some regions of the country a slight flicker may be experienced when light is dimmed with every
+brand dimmer including Clipsal. This is due to the power line signals sent by the electricity supply authorities to assist with
+switching utilities, for example hot water services or changing tariff rates. This effect is not a malfunction of the light or dimmer
+but a result of local installation conditions changing during the day. If this occurs, adjusting the dimmer back to maximum
+brightness will help minimize such flickering. Client accepts this if dimmers are installed.
+Amphis: European Lighting Range
+7) For Custom-made/imported product - Once the Purchase Order has been raised, orders cannot be cancelled or refunded.
+Amphis have agreed If lead times extend beyond the standard 12-week build window: Clients can be offered the opportunity to
+reselect an alternative product.
+
+Heating & Cooling
+8) Gas Heating & Add On Cooling; Design guidelines as outlined by the manufacturer. If outdoor temperature is 5 degrees then
+the maximum temperature that can be reached inside the home is 22 degrees. If outdoor temperature is 35 degrees then the
+minimum temperature that will be reached inside the home is 24 degrees (when using zones appropriately)
+9) For Add On Cooling, A 1600mm clearance between house and fence is required for the location of the condenser unit, as per
+supplier recommendations. Some windows may require relocation. Refer to drawings for final location.
+10) Add On Cooling system designed with zoning capacity whereby one half of the house (ground or first floor) can be cooled at
+any given time.
+11) Reverse Cycle Design Conditions when using zones appropriately. System is designed to maintain 24 degrees indoor
+temperature at 35 degrees outdoor temp in summer. System is designed to maintain 21 degrees to living 18 degrees to
+bedrooms at outdoor temperatures of 7 degrees in Winter. When the outdoor temperature exceeds the above conditions the
+cooling / heating performance may decrease.
+12) All outlet, controller & sensor positions are indicative only and subject to change due to structural design of the home &
+manufacturers specifications.
+13) Round outlets will be provided as standard to single storey homes and the first floor of double story homes. Square will be
+provided as standard to the ground floor of double storey homes. Note: Any upgrades from the standard configuration will need
+to be selected within your consultation.
+
+
+
+
+                                                                                                                                                      503180
+                                                                                                                  Lot 1 (#8) Powell Street, RESERVOIR, VIC 3073
+
+
+  Client                              Client Signature:                                                                            Date:      /        /
+Copyright Schneider Electric (Australia) Pty Ltd 2026. Clipspec is a product and trademark of Schneider Electric (Australia) Pty Ltd.               Page 6 of 7
+Skylights
+14) Locations of the Skylights drawn in the preliminary plans are diagrammatic only and are not meant to be dimensionally
+precise. Final locations will be drawn on final plans and are subject to the constraints of the building structure and regulations.
+Final locations are subject to final truss design on site & in conjunction with the selected heating and cooling unit.
+15) This item is not suitable to 15 degree and under roof pitches.
+16) This item cannot be used above staircases or voids.
+
+Solar
+17) Panel locations and quantities to be determined by registered installer based on kW size of selected package & any
+applicable Estate Design Guidelines.
+18) Solar Batteries cannot run the whole home in the event of a blackout, Maximum 2 circuits can be nominated to be run by a
+Battery in the event of a black out as Emergency power, which will be nominated by the installer.
+
+
+
+
+                                                                                                                                                      503180
+                                                                                                                  Lot 1 (#8) Powell Street, RESERVOIR, VIC 3073
+
+
+  Client                              Client Signature:                                                                            Date:      /        /
+Copyright Schneider Electric (Australia) Pty Ltd 2026. Clipspec is a product and trademark of Schneider Electric (Australia) Pty Ltd.               Page 7 of 7
+

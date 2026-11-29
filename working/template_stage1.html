@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Powell St Furnish</title>
+<style>
+:root{
+  --bg:#f6f6f4; --panel:#ffffff; --ink:#26282b; --mute:#6b7076; --line:#dcdcd8; --line2:#eceae6;
+  --accent:#2f6fed; --amber:#e8a317; --red:#d64545; --ok:#2e8b57;
+  --wall:#4a4d52; --room:#fafaf8;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}
+header .sub{color:var(--mute);font-size:12.5px}
+header .stage{margin-left:auto;font-size:12px;background:#eef3ff;color:var(--accent);padding:3px 9px;border-radius:99px;border:1px solid #d5e1ff}
+nav{display:flex;gap:2px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+main{flex:1;min-height:0;position:relative}
+section{display:none;height:100%}
+section.on{display:block}
+.scroll{height:100%;overflow:auto;padding:18px 22px 40px}
+h2{font-size:15px;margin:22px 0 8px}
+h2:first-child{margin-top:0}
+p.note{color:var(--mute);margin:4px 0 12px;max-width:900px}
+table{border-collapse:collapse;background:var(--panel);border:1px solid var(--line);font-size:13px;min-width:560px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{background:#f1f1ee;font-weight:600;color:#44474c;position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.flag td{background:#fff4e0}
+.pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11.5px;border:1px solid var(--line);color:var(--mute);background:#fafafa}
+.pill.ok{color:var(--ok);border-color:#bfe3cf;background:#f0faf4}
+.pill.warn{color:#a06a00;border-color:#f0d49a;background:#fff8e8}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:22px;align-items:start}
+/* plan */
+#plan.on{display:flex}
+#stage{flex:1;position:relative;background:#efefec;overflow:hidden;cursor:grab}
+#stage.drag{cursor:grabbing}
+#stage svg{width:100%;height:100%;display:block}
+#tools{position:absolute;left:14px;top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;font:inherit;cursor:pointer;color:var(--mute)}
+.seg button.on{background:var(--ink);color:#fff}
+label.chk{display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--ink);cursor:pointer;user-select:none}
+#info{width:300px;border-left:1px solid var(--line);background:var(--panel);padding:14px 16px;overflow:auto}
+#info h3{margin:0 0 6px;font-size:14px}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:13px}
+#info dt{color:var(--mute)}
+#info dd{margin:0}
+#legend{position:absolute;left:14px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;max-width:70%}
+#legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#coords{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--mute);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:6px}
+.rm{cursor:pointer}
+.rm:hover polygon.fl{stroke:var(--accent);stroke-width:30}
+.rm.sel polygon.fl{stroke:var(--accent);stroke-width:40}
+text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Powell St Furnish</h1>
+  <span class="sub">8 Powell St, Reservoir &middot; Boutique Homes Airlie 30 &middot; Job 503180 &middot; all dimensions in mm</span>
+  <span class="stage">Stage 1: plan extraction (for review)</span>
+</header>
+<nav id="tabs">
+  <button data-t="plan" class="on">Extracted plan</button>
+  <button data-t="rooms">Rooms</button>
+  <button data-t="open">Doors &amp; windows</button>
+  <button data-t="joinery">Joinery &amp; fixtures</button>
+  <button data-t="calib">Scale check</button>
+  <button data-t="unc">To confirm</button>
+</nav>
+<main>
+  <section id="plan" class="on">
+    <div id="stage">
+      <div id="tools">
+        <div class="seg" id="floorSeg"><button data-f="GF" class="on">Ground</button><button data-f="FF">First floor</button></div>
+        <label class="chk"><input type="checkbox" id="cbElec"> Electrical (reference)</label>
+        <label class="chk"><input type="checkbox" id="cbDims" checked> Room sizes</label>
+        <div class="seg"><button id="zin">+</button><button id="zout">&minus;</button><button id="zfit">Fit</button></div>
+      </div>
+      <div id="legend"></div>
+      <div id="coords"></div>
+    </div>
+    <aside id="info"><h3>Click a room</h3><p class="note">Internal sizes are to the finished plaster face (stud face less the plaster allowance in the data).</p></aside>
+  </section>
+  <section id="rooms"><div class="scroll" id="roomsBody"></div></section>
+  <section id="open"><div class="scroll" id="openBody"></div></section>
+  <section id="joinery"><div class="scroll" id="joineryBody"></div></section>
+  <section id="calib"><div class="scroll" id="calibBody"></div></section>
+  <section id="unc"><div class="scroll" id="uncBody"></div></section>
+</main>
+
+<script>
+/*HOUSE_DATA*/
+</script>
+<script>
+(function(){
+"use strict";
+const H = HOUSE, NS = "http://www.w3.org/2000/svg";
+const KIND = {bedroom:"#e9e4f5",living:"#e3efe0",dining:"#f3ecd9",kitchen:"#f5e6dc",wet:"#dcecf4",robe:"#ece6df",store:"#eceae6",circulation:"#f3f3f0",garage:"#e6e6e6",outdoor:"#dff0e1",stairs:"#e7e1ef"};
+const KIND_NAME = {bedroom:"Bedroom",living:"Living / retreat",dining:"Dining",kitchen:"Kitchen",wet:"Wet area",robe:"Robe / WIR",store:"Store / linen",circulation:"Passage / entry",garage:"Garage",outdoor:"Outdoor",stairs:"Stairs"};
+let floor = "GF", sel = null;
+const $ = s => document.querySelector(s);
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in (a||{})) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const fmt = n => Math.round(n).toLocaleString("en-AU");
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
+  if (b.dataset.t === "plan") fit();
+});
+
+/* ---------- plan ---------- */
+const stage = $("#stage");
+const svg = el("svg", {xmlns: NS}); stage.insertBefore(svg, stage.firstChild);
+const root = el("g", {}, svg);
+let vb = {x:0,y:0,w:1000,h:1000};
+function setVB(){ svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+function bounds(){
+  const f = H.floors[floor]; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  f.rooms.forEach(r => r.poly.forEach(p => { x0=Math.min(x0,p[0]); y0=Math.min(y0,p[1]); x1=Math.max(x1,p[0]); y1=Math.max(y1,p[1]); }));
+  f.walls.forEach(w => w.ext.forEach(p => { x0=Math.min(x0,p[0]); y0=Math.min(y0,p[1]); x1=Math.max(x1,p[0]); y1=Math.max(y1,p[1]); }));
+  return {x0,y0,x1,y1};
+}
+function fit(){
+  const b = bounds(), W = stage.clientWidth || 1000, Hh = stage.clientHeight || 700, m = 700;
+  const sx = (b.x1-b.x0+2*m)/W, sy = (b.y1-b.y0+2*m)/Hh, s = Math.max(sx, sy);
+  vb.w = W*s; vb.h = Hh*s; vb.x = (b.x0+b.x1)/2 - vb.w/2; vb.y = (b.y0+b.y1)/2 - vb.h/2; setVB();
+}
+function zoom(f, cx, cy){
+  const W = stage.clientWidth, Hh = stage.clientHeight;
+  cx = cx == null ? W/2 : cx; cy = cy == null ? Hh/2 : cy;
+  const mx = vb.x + vb.w*cx/W, my = vb.y + vb.h*cy/Hh;
+  vb.w *= f; vb.h *= f; vb.x = mx - vb.w*cx/W; vb.y = my - vb.h*cy/Hh; setVB();
+}
+stage.addEventListener("wheel", e => { e.preventDefault(); const r = stage.getBoundingClientRect(); zoom(e.deltaY > 0 ? 1.15 : 1/1.15, e.clientX - r.left, e.clientY - r.top); }, {passive:false});
+let drag = null;
+stage.addEventListener("mousedown", e => { if (e.target.closest("#tools,#legend")) return; drag = {x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,moved:false}; stage.classList.add("drag"); });
+window.addEventListener("mousemove", e => {
+  const r = stage.getBoundingClientRect();
+  if (e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom){
+    const x = vb.x + vb.w*(e.clientX-r.left)/r.width, y = vb.y + vb.h*(e.clientY-r.top)/r.height;
+    $("#coords").textContent = `x ${fmt(x)}  y ${fmt(y)} mm`;
+  }
+  if (!drag) return;
+  const dx = e.clientX-drag.x, dy = e.clientY-drag.y; if (Math.abs(dx)+Math.abs(dy) > 3) drag.moved = true;
+  vb.x = drag.vx - dx*vb.w/stage.clientWidth; vb.y = drag.vy - dy*vb.h/stage.clientHeight; setVB();
+});
+window.addEventListener("mouseup", () => { drag = null; stage.classList.remove("drag"); });
+$("#zin").onclick = () => zoom(1/1.3); $("#zout").onclick = () => zoom(1.3); $("#zfit").onclick = fit;
+window.addEventListener("resize", () => { if ($("#plan").classList.contains("on")) fit(); });
+
+function arcPath(d){
+  const h = d.hinge, c = d.closed, o = d.open, r = d.w;
+  const hc = [c[0]-h[0], c[1]-h[1]], ho = [o[0]-h[0], o[1]-h[1]];
+  const L1 = Math.hypot(...hc), L2 = Math.hypot(...ho);
+  const c1 = [h[0]+hc[0]/L1*r, h[1]+hc[1]/L1*r], o1 = [h[0]+ho[0]/L2*r, h[1]+ho[1]/L2*r];
+  const sweep = (hc[0]*ho[1]-hc[1]*ho[0]) > 0 ? 1 : 0;
+  return {leaf:`M${h[0]} ${h[1]}L${o1[0]} ${o1[1]}`, arc:`M${c1[0]} ${c1[1]}A${r} ${r} 0 0 ${sweep} ${o1[0]} ${o1[1]}`, door:`M${h[0]} ${h[1]}L${c1[0]} ${c1[1]}`};
+}
+function isRect(p){ return p.length === 4; }
+function roomLabel(r){ return isRect(r.poly) ? `${fmt(r.clear_w)} × ${fmt(r.clear_d)}` : `${r.area_m2} m²`; }
+
+function draw(){
+  root.innerHTML = "";
+  const f = H.floors[floor];
+  const gR = el("g", {}, root);
+  f.rooms.forEach(r => {
+    const g = el("g", {"class":"rm" + (sel === r.id ? " sel" : "")}, gR);
+    el("polygon", {"class":"fl", points:r.poly.map(p => p.join(",")).join(" "), fill:KIND[r.kind]||"#fafaf8", stroke:"#c9c9c4", "stroke-width":12}, g);
+    g.addEventListener("click", ev => { if (drag && drag.moved) return; select(r.id); });
+  });
+  const gW = el("g", {}, root);
+  f.walls.forEach(w => {
+    const d = [w.ext, ...w.holes].map(ring => "M" + ring.map(p => p.join(",")).join("L") + "Z").join("");
+    el("path", {d, fill:"#4a4d52", "fill-rule":"evenodd"}, gW);
+  });
+  const gS = el("g", {}, root);
+  f.stairs.forEach(s => {
+    const [x0,y0,x1,y1] = s.rect; el("rect", {x:x0,y:y0,width:x1-x0,height:y1-y0,fill:"#ddd6e8",stroke:"#8a7ba5","stroke-width":18}, gS);
+    const n = Math.round(s.risers/2), dy = (y1-y0)/n, half = (x0+x1)/2;
+    for (let i = 1; i < n; i++){ el("line", {x1:x0,x2:x1,y1:y0+i*dy,y2:y0+i*dy,stroke:"#8a7ba5","stroke-width":10}, gS); }
+    el("line", {x1:half,x2:half,y1:y0,y2:y1,stroke:"#8a7ba5","stroke-width":14}, gS);
+  });
+  const gJ = el("g", {}, root);
+  f.joinery.forEach(j => {
+    const [x0,y0,x1,y1] = j.rect;
+    const col = j.kind === "fixture" ? ["#e2edf3","#7a9bb0"] : j.kind === "robe" ? ["#ece3d5","#a58a62"] : ["#f1dcc9","#c58a55"];
+    const r = el("rect", {x:x0,y:y0,width:x1-x0,height:y1-y0,fill:col[0],stroke:col[1],"stroke-width":14,opacity:.95}, gJ);
+    const t = el("title", {}, r); t.textContent = j.name + (j.note ? " – " + j.note : "");
+  });
+  const gO = el("g", {}, root);
+  f.windows.forEach(w => {
+    const col = w.kind === "stacker" ? "#2f6fed" : w.kind === "garage" ? "#9aa0a6" : w.kind === "glazing" ? "#58a0d8" : "#2f9fd8";
+    const l = el("line", {x1:w.x0,y1:w.y0,x2:w.x1,y2:w.y1,stroke:col,"stroke-width":w.kind==="garage"?50:60,"stroke-linecap":"butt"}, gO);
+    const t = el("title", {}, l); t.textContent = w.label;
+  });
+  f.doors.forEach(d => {
+    if (!d.open){ el("line", {x1:d.hinge[0],y1:d.hinge[1],x2:d.closed[0],y2:d.closed[1],stroke:"#2e8b57","stroke-width":40,"stroke-dasharray":"90 60"}, gO); return; }
+    const p = arcPath(d);
+    el("path", {d:p.arc, fill:"rgba(46,139,87,.12)", stroke:"#2e8b57", "stroke-width":14}, gO);
+    el("path", {d:p.leaf, stroke:"#2e8b57", "stroke-width":24, fill:"none"}, gO);
+    el("path", {d:`${p.arc} L${d.hinge[0]} ${d.hinge[1]}Z`, fill:"rgba(46,139,87,.10)", stroke:"none"}, gO);
+    const t = el("title", {}, gO.lastChild); t.textContent = d.label + (d.conf !== "vector" ? " (read by eye)" : "");
+  });
+  const gT = el("g", {}, root);
+  if ($("#cbDims").checked) f.rooms.forEach(r => {
+    const xs = r.poly.map(p=>p[0]), ys = r.poly.map(p=>p[1]);
+    const cx = (Math.min(...xs)+Math.max(...xs))/2, cy = (Math.min(...ys)+Math.max(...ys))/2;
+    const small = r.clear_w < 1200 || r.clear_d < 700;
+    const fs = small ? 150 : 260;
+    const t1 = el("text", {x:cx,y:cy-(small?0:30),"text-anchor":"middle",fill:"#33363a","font-size":fs,"font-weight":600}, gT); t1.textContent = r.name;
+    if (!small){ const t2 = el("text", {x:cx,y:cy+230,"text-anchor":"middle",fill:"#6b7076","font-size":200}, gT); t2.textContent = roomLabel(r); }
+  });
+  if ($("#cbElec").checked){
+    const gE = el("g", {}, root);
+    (f.elec||[]).forEach(e => {
+      const c = e.type==="gpo" ? "#2f6fed" : e.type==="switch" ? "#d64545" : "#e8a317";
+      if (e.type==="light") el("circle", {cx:e.x,cy:e.y,r:70,fill:"none",stroke:c,"stroke-width":18}, gE);
+      else if (e.type==="gpo") el("rect", {x:e.x-55,y:e.y-55,width:110,height:110,fill:c,opacity:.85}, gE);
+      else el("circle", {cx:e.x,cy:e.y,r:55,fill:c,opacity:.85}, gE);
+    });
+  }
+  // scale bar
+  const b = bounds(), sx = b.x0, sy = b.y1 + 350;
+  el("line", {x1:sx,y1:sy,x2:sx+2000,y2:sy,stroke:"#333","stroke-width":20}, gT);
+  el("line", {x1:sx,y1:sy-60,x2:sx,y2:sy+60,stroke:"#333","stroke-width":20}, gT);
+  el("line", {x1:sx+2000,y1:sy-60,x2:sx+2000,y2:sy+60,stroke:"#333","stroke-width":20}, gT);
+  const st = el("text", {x:sx+1000,y:sy-100,"text-anchor":"middle","font-size":170,fill:"#333"}, gT); st.textContent = "2,000 mm";
+  legend();
+}
+function legend(){
+  const kinds = [...new Set(H.floors[floor].rooms.map(r => r.kind))];
+  let h = kinds.map(k => `<span><i style="background:${KIND[k]};border:1px solid #c9c9c4"></i>${KIND_NAME[k]||k}</span>`).join("");
+  h += `<span><i style="background:#4a4d52"></i>Wall</span><span><i style="background:#2f9fd8"></i>Window / glazing</span><span><i style="background:#2e8b57"></i>Door + swing</span><span><i style="background:#f1dcc9;border:1px solid #c58a55"></i>Joinery</span><span><i style="background:#e2edf3;border:1px solid #7a9bb0"></i>Fixture</span>`;
+  $("#legend").innerHTML = h;
+}
+function select(id){
+  sel = id; draw();
+  const r = H.floors[floor].rooms.find(x => x.id === id); if (!r) return;
+  const f = H.floors[floor];
+  const inside = (pt, poly) => { let c=false; for (let i=0,j=poly.length-1;i<poly.length;j=i++){ const a=poly[i], b=poly[j]; if ((a[1]>pt[1])!==(b[1]>pt[1]) && pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; };
+  const bb = r.bbox, near = (x,y) => x>=bb[0]-300 && x<=bb[2]+300 && y>=bb[1]-300 && y<=bb[3]+300;
+  const doors = f.doors.filter(d => near(d.hinge[0], d.hinge[1]));
+  const wins = f.windows.filter(w => near((w.x0+w.x1)/2, (w.y0+w.y1)/2));
+  const jn = f.joinery.filter(j => near((j.rect[0]+j.rect[2])/2, (j.rect[1]+j.rect[3])/2) && inside([(j.rect[0]+j.rect[2])/2,(j.rect[1]+j.rect[3])/2], r.poly));
+  const e = (f.elec||[]).filter(q => near(q.x,q.y) && (inside([q.x,q.y], r.poly) || q.snapped));
+  const cnt = t => e.filter(q => q.type===t).length;
+  $("#info").innerHTML = `<h3>${r.name}</h3><dl>
+    <dt>Floor</dt><dd>${H.levels[floor].name}</dd>
+    <dt>Clear size</dt><dd>${fmt(r.clear_w)} × ${fmt(r.clear_d)} mm (bounding box)</dd>
+    <dt>Area</dt><dd>${r.area_m2} m²</dd>
+    <dt>Ceiling</dt><dd>${fmt(H.levels[floor].ceiling)} mm</dd>
+    <dt>Doors</dt><dd>${doors.length ? doors.map(d => d.label).join("<br>") : "–"}</dd>
+    <dt>Windows</dt><dd>${wins.length ? wins.map(w => w.label + (w.sill!=null ? ` (sill ${fmt(w.sill)})` : "")).join("<br>") : "–"}</dd>
+    <dt>Joinery</dt><dd>${jn.length ? jn.map(j => j.name).join("<br>") : "–"}</dd>
+    <dt>Electrical</dt><dd>${cnt("gpo")} GPO &middot; ${cnt("switch")} switch &middot; ${cnt("light")} light</dd>
+    ${r.note ? `<dt>Note</dt><dd>${r.note}</dd>` : ""}</dl>`;
+}
+$("#floorSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; floor = b.dataset.f; sel = null;
+  document.querySelectorAll("#floorSeg button").forEach(x => x.classList.toggle("on", x === b)); draw(); fit();
+  $("#info").innerHTML = `<h3>Click a room</h3><p class="note">Internal sizes are to the finished plaster face (stud face less the plaster allowance in the data).</p>`; });
+$("#cbElec").onchange = draw; $("#cbDims").onchange = draw;
+
+/* ---------- tables ---------- */
+function tbl(head, rows, nums){
+  nums = nums || [];
+  return `<table><thead><tr>${head.map((h,i) => `<th class="${nums.includes(i)?"num":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr class="${r.flag?"flag":""}">${r.c.map((c,i) => `<td class="${nums.includes(i)?"num":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function roomsTab(){
+  let out = `<p class="note">Clear sizes are the bounding box of each room after a ${H.meta.plaster} mm plaster allowance on every face. L-shaped and open-plan zones show area as well. Open-plan zone splits are drafting choices (see To confirm).</p>`;
+  ["GF","FF"].forEach(fl => {
+    const lv = H.levels[fl];
+    out += `<h2>${lv.name} <span class="pill">ceiling ${fmt(lv.ceiling)}</span> ${fl==="FF" ? `<span class="pill">floor level +${fmt(lv.z)}</span>` : ""}</h2>`;
+    out += tbl(["Room","Type","Clear W (mm)","Clear D (mm)","Area (m²)","Notes"],
+      H.floors[fl].rooms.map(r => ({c:[r.name, KIND_NAME[r.kind]||r.kind, fmt(r.clear_w), fmt(r.clear_d), r.area_m2.toFixed(2), r.note || (isRect(r.poly) ? "" : "Non-rectangular: bounding box shown")]})), [2,3,4]);
+  });
+  $("#roomsBody").innerHTML = out;
+}
+function openTab(){
+  let out = `<p class="note">Doors: <b>vector</b> = swing arc extracted from the PDF; <b>read</b> = hinge side read off the drawing (confirm). Window sill = head less height, using head heights from the elevations (confirm).</p>`;
+  ["GF","FF"].forEach(fl => {
+    const f = H.floors[fl];
+    out += `<h2>${H.levels[fl].name}: doors</h2>` + tbl(["Door","Type","Leaf (mm)","Hinge (x, y)","Source","Note"],
+      f.doors.map(d => ({c:[d.label, d.kind, d.w, `${fmt(d.hinge[0])}, ${fmt(d.hinge[1])}`, `<span class="pill ${d.conf==="vector"?"ok":"warn"}">${d.conf}</span>`, d.note||""]})), [2]);
+    out += `<h2>${H.levels[fl].name}: windows and openings</h2>` + tbl(["Opening","Type","Width (mm)","Height (mm)","Sill (mm)","Head (mm)","Source"],
+      f.windows.map(w => ({c:[w.label, w.kind, fmt(Math.hypot(w.x1-w.x0,w.y1-w.y0)), w.h!=null?fmt(w.h):"", w.sill!=null?fmt(w.sill):"", w.head!=null?fmt(w.head):"", w.conf]})), [2,3,4,5]);
+  });
+  $("#openBody").innerHTML = out;
+}
+function joineryTab(){
+  let out = `<p class="note">Footprints are the finished positions drawn on the plans. Heights are not on the plans (they come from the elevations); “–” means not yet read. Access = side a person stands or opens from.</p>`;
+  ["GF","FF"].forEach(fl => {
+    out += `<h2>${H.levels[fl].name}</h2>` + tbl(["Item","Type","Width","Depth","Height","Access","Source / note"],
+      H.floors[fl].joinery.map(j => { const w = j.rect[2]-j.rect[0], d = j.rect[3]-j.rect[1]; return {c:[j.name, j.kind, fmt(w), fmt(d), j.h?fmt(j.h):"–", j.access||"–", [j.src, j.note].filter(Boolean).join(". ")]}; }), [2,3,4]);
+    const s = H.floors[fl].stairs.map(s => `${fmt(s.rect[2]-s.rect[0])} × ${fmt(s.rect[3]-s.rect[1])} mm, ${s.risers} risers. ${s.note}`).join("");
+    out += `<p class="note"><b>Stair:</b> ${s}</p>`;
+  });
+  const cnt = fl => (t => (H.floors[fl].elec||[]).filter(e => e.type===t).length);
+  out += `<h2>Electrical reference symbols (found)</h2>` + tbl(["Floor","GPO-type","Switches","Lights"], ["GF","FF"].map(fl => ({c:[H.levels[fl].name, cnt(fl)("gpo"), cnt(fl)("switch"), cnt(fl)("light")]})), [1,2,3]);
+  $("#joineryBody").innerHTML = out;
+}
+function calibTab(){
+  const worst = Math.max(...H.calibration.map(c => Math.abs(c.delta)));
+  let out = `<p class="note">Scale: <b>${H.meta.scale_mm_per_pt} mm per PDF point</b> (the ground floor overall dimension of 21,575 mm measures 406.86 pt between its tick marks; this is about 1:150 on the letter-size print of an A3 1:100 sheet). Each line below compares a dimension printed on the plan with the distance measured between the same wall faces or ticks in the PDF drawing. Worst difference: <b>${worst} mm</b>. Anything over 20 mm is highlighted.</p>`;
+  out += tbl(["Floor","Dimension","Printed (mm)","Measured (mm)","Diff (mm)","How measured"], H.calibration.map(c => ({flag:c.flag, c:[c.floor, c.what, fmt(c.printed), fmt(c.measured), (c.delta>0?"+":"")+c.delta, c.how]})), [2,3,4]);
+  out += `<h2>Registration of the electrical plans</h2><p class="note">The electrical sheets are raster images at 1:80 on A3. Each was registered to the wall linework of its floor plan by cross-correlation (ground 94.5%, first 94.3% of wall pixels matched).</p>`;
+  $("#calibBody").innerHTML = out;
+}
+function uncTab(){
+  $("#uncBody").innerHTML = `<p class="note">Items I could not settle from the PDFs, or where I made a call. Nothing here has been invented; each has a stated basis. Tell me where a call is wrong and I'll change the data.</p>` +
+    tbl(["Topic","Detail"], H.uncertain.map(u => ({c:[`<b>${u.topic}</b>`, u.detail]})));
+}
+roomsTab(); openTab(); joineryTab(); calibTab(); uncTab();
+draw(); fit();
+window.HOUSE_VIEW = {fit, draw};
+})();
+</script>
+</body>
+</html>
