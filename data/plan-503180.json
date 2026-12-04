@@ -85,10 +85,12 @@
     "wall_line": {"a": [-1527, 11124], "b": [-1477, 24502], "source": "Sheet 1 survey linework, scaled. Drawn as dashed pieces; passes through the centre of both window symbols.", "status": "traced"},
     "eave_line": {"a": [-1095, 10717], "b": [-980, 25481], "source": "Sheet 1 survey linework, scaled; about 1,049 mm to the eave printed on the survey.", "status": "traced"},
     "windows": [
-      {"id": "W1", "label": "No. 10 window 1 (front)", "x": -1515, "y0": 12677, "y1": 13836, "habitable": true, "floor_offset": 0, "court_length": null,
-       "source": "Sheet 1 survey, scaled (about 100 mm). Annotated HABITABLE on the survey. A markup on the earlier (501625) plans said one of these may be a bathroom: not confirmed.", "status": "traced"},
-      {"id": "W2", "label": "No. 10 window 2 (rear)", "x": -1502, "y0": 16139, "y1": 17221, "habitable": true, "floor_offset": 0, "court_length": null,
-       "source": "Sheet 1 survey, scaled (about 100 mm). Annotated HABITABLE on the survey.", "status": "traced"}
+      {"id": "W1", "label": "No. 10 window 1 (front)", "x": -1515, "y0": 12677, "y1": 13836, "habitable": false, "lodged_habitable": true, "floor_offset": 0, "court_length": null,
+       "habitable_source": "Changed to non-habitable on your instruction (4 Dec 2026). The survey on sheet 1 annotates it HABITABLE, and the lodged baseline keeps it as habitable. No document supplied yet confirms the change.",
+       "source": "Sheet 1 survey, scaled (about 100 mm).", "status": "traced"},
+      {"id": "W2", "label": "No. 10 window 2 (rear)", "x": -1502, "y0": 16139, "y1": 17221, "habitable": true, "lodged_habitable": true, "floor_offset": 0, "court_length": null,
+       "habitable_source": "Annotated HABITABLE on the survey (sheet 1). Untick if it is a bathroom or other non-habitable room.",
+       "source": "Sheet 1 survey, scaled (about 100 mm).", "status": "traced"}
     ]
   },
   "inputs": {

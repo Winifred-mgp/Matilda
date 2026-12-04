@@ -7,7 +7,8 @@ const regs = require('../data/regulations.json');
 const vpp = require('../data/vpp.json');
 
 const near = (a, b, tol = 0.6, msg) => assert.ok(Math.abs(a - b) <= tol, (msg || '') + ' expected ' + b + ' got ' + a);
-const fresh = () => E.buildConfig(plan);
+const fresh = () => E.buildConfig(plan);                       // W1 non-habitable (current), W2 habitable
+const asSurveyed = () => { const c = E.buildConfig(plan); c.windows.forEach(w => { w.habitable = true; }); return c; };  // both habitable, as annotated
 const find = (res, id) => res.items.find(i => i.id === id);
 
 /* ---------- regulation text and thresholds ---------- */
@@ -87,8 +88,8 @@ test('Reg 79 side walls at the plan position meet Standard A2-3', () => {
   near(find(r, '79_f_W').margin, 2160 - 1949.5, 0.5);
 });
 
-test('Reg 81: half-height rule against the garage wall, both windows', () => {
-  const r = E.evaluate(fresh(), 0, 0);
+test('Reg 81: half-height rule against the garage wall, both windows (both habitable, as surveyed)', () => {
+  const r = E.evaluate(asSurveyed(), 0, 0);
   const a = find(r, '81h_W1_g_garage_W'), b = find(r, '81h_W2_g_garage_W');
   near(a.required, 1938, 0.5); near(a.actual, 1515, 0.5); near(a.shortfall, 423, 0.5);
   near(b.required, 1938, 0.5); near(b.actual, 1502, 0.5); near(b.shortfall, 436, 0.5);
@@ -97,7 +98,7 @@ test('Reg 81: half-height rule against the garage wall, both windows', () => {
 });
 
 test('Reg 81: light court passes with the court running the length of the opposite wall, and fails with a short court', () => {
-  const cfg = fresh();
+  const cfg = asSurveyed();
   let r = E.evaluate(cfg, 0, 0);
   assert.equal(find(r, '81c_W1').fail, false); assert.ok(find(r, '81a_W1').actual > 9);
   cfg.windows[0].court_length = 1159;            // window width only: 1.515 x 1.159 = 1.756 m2
@@ -106,10 +107,42 @@ test('Reg 81: light court passes with the court running the length of the opposi
 });
 
 test('Reg 81: a window that is not habitable drops out', () => {
-  const cfg = fresh(); cfg.windows[1].habitable = false;
+  const cfg = asSurveyed(); cfg.windows[1].habitable = false;
   const r = E.evaluate(cfg, 0, 0);
   assert.equal(find(r, '81h_W2_g_garage_W').fail, false);
   assert.equal(find(r, '81h_W1_g_garage_W').fail, true);
+});
+
+test('W1 is non-habitable by default: its Reg 81 items drop out and W2 still fails', () => {
+  const cfg = fresh();
+  assert.equal(cfg.windows[0].habitable, false);
+  assert.equal(cfg.windows[1].habitable, true);
+  const r = E.evaluate(cfg, 0, 0);
+  ['81c_W1', '81a_W1', '81h_W1_g_garage_W', '81h_W1_f_W'].forEach(id => { assert.equal(find(r, id).applicable, false, id); assert.equal(find(r, id).fail, false, id); });
+  assert.equal(find(r, '81h_W2_g_garage_W').fail, true);
+  near(find(r, '81h_W2_g_garage_W').shortfall, 436, 0.5);
+});
+
+test('the lodged baseline keeps W1 as habitable, so W1 reads "No longer required" while Reg 81 stays covered by W2', () => {
+  const cfg = fresh();
+  const bcfg = E.baselineConfig(cfg);
+  assert.equal(bcfg.windows[0].habitable, true);
+  assert.equal(cfg.windows[0].habitable, false);              // baselineConfig does not touch the working config
+  const base = E.evaluate(bcfg, 0, 0), cur = E.evaluate(cfg, 0, 0), cmp = E.compare(cfg, cur, base);
+  const st = id => cmp.items.find(i => i.id === id).status;
+  assert.equal(st('81h_W1_g_garage_W'), 'no_longer');
+  assert.equal(st('81h_W2_g_garage_W'), 'covered');
+  assert.equal(cmp.regs['81'].status, 'covered');
+  assert.equal(cmp.verdict, 'yes');
+});
+
+test('W1 stays clear of Reg 81 whatever the move, but W2 still needs 436 mm east', () => {
+  const cfg = fresh();
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0);
+  const at = dx => E.compare(cfg, E.evaluate(cfg, dx, 0), base).regs['81'].status;
+  assert.equal(at(0), 'covered');
+  assert.equal(at(435), 'covered');
+  assert.equal(at(436), 'no_longer');
 });
 
 test('Reg 81: window floor level offset reduces the wall height used (Reg 81(5))', () => {
@@ -159,7 +192,7 @@ test('Reg 74: front setback at the plan position and the Reg 74(3) porch allowan
 /* ---------- moving the house ---------- */
 test('moving east 436 mm clears Reg 81 and Reg 80, but newly triggers Reg 79 on the east first floor', () => {
   const cfg = fresh();
-  const base = E.evaluate(cfg, 0, 0), cur = E.evaluate(cfg, 436, 0), cmp = E.compare(cfg, cur, base);
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0), cur = E.evaluate(cfg, 436, 0), cmp = E.compare(cfg, cur, base);
   assert.equal(find(cur, '81h_W2_g_garage_W').fail, false);
   assert.equal(find(cur, '80_W_avg').applicable, false);   // 436 mm off the boundary: no longer a boundary wall
   near(find(cur, '79_f_E').shortfall, 1793.5 - (1930 - 436), 0.5);
@@ -176,7 +209,7 @@ test('moving east 436 mm clears Reg 81 and Reg 80, but newly triggers Reg 79 on 
 
 test('at the plan position every variation is "covered by lodged R&C"', () => {
   const cfg = fresh();
-  const base = E.evaluate(cfg, 0, 0), cmp = E.compare(cfg, base, base);
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0), cmp = E.compare(cfg, E.evaluate(cfg, 0, 0), base);
   assert.equal(cmp.regs['74'].status, 'not_required');
   assert.equal(cmp.regs['79'].status, 'covered');
   assert.equal(cmp.regs['80'].status, 'covered');
@@ -186,17 +219,17 @@ test('at the plan position every variation is "covered by lodged R&C"', () => {
 
 test('moving the garage wall west across the boundary is flagged, and a worse shortfall is "worse than lodged"', () => {
   const cfg = fresh();
-  const base = E.evaluate(cfg, 0, 0);
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0);
   const cur = E.evaluate(cfg, -50, 0), cmp = E.compare(cfg, cur, base);
   assert.equal(cur.warnings.length, 1);
   assert.match(cur.warnings[0], /over the west boundary by 50 mm/);
-  assert.equal(cmp.items.find(i => i.id === '81h_W1_g_garage_W').status, 'worse');  // 1,465 vs 1,515 before
+  assert.equal(cmp.items.find(i => i.id === '81h_W2_g_garage_W').status, 'worse');  // 1,452 vs 1,502 before
   assert.equal(cmp.regs['81'].status, 'worse');
 });
 
 test('moving the house forward 3.4 m trips Reg 74, which was not lodged', () => {
   const cfg = fresh();
-  const base = E.evaluate(cfg, 0, 0), cur = E.evaluate(cfg, 0, -3400), cmp = E.compare(cfg, cur, base);
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0), cur = E.evaluate(cfg, 0, -3400), cmp = E.compare(cfg, cur, base);
   near(cur.setbacks.S.value, 9331.5 - 3400, 1);
   assert.equal(cmp.regs['74'].status, 'new');
   assert.equal(cmp.verdict, 'no');
@@ -204,15 +237,15 @@ test('moving the house forward 3.4 m trips Reg 74, which was not lodged', () => 
 
 test('tolerance: a 3 mm drift on a lodged shortfall is still "covered"', () => {
   const cfg = fresh();
-  const base = E.evaluate(cfg, 0, 0), cur = E.evaluate(cfg, -3, 0), cmp = E.compare(cfg, cur, base);
-  assert.equal(cmp.items.find(i => i.id === '81h_W1_g_garage_W').status, 'covered');
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0), cur = E.evaluate(cfg, -3, 0), cmp = E.compare(cfg, cur, base);
+  assert.equal(cmp.items.find(i => i.id === '81h_W2_g_garage_W').status, 'covered');
 });
 
 test('clipboard text carries the position, statuses and the disclaimer, and no personal details', () => {
   const cfg = fresh();
-  const base = E.evaluate(cfg, 0, 0), cur = E.evaluate(cfg, 436, 0), cmp = E.compare(cfg, cur, base);
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0), cur = E.evaluate(cfg, 436, 0), cmp = E.compare(cfg, cur, base);
   const t = E.briefText(cfg, cur, base, cmp, { site: plan.site, job: plan.job, plan_revision: plan.plan_revision });
-  assert.match(t, /436 mm east/); assert.match(t, /Newly triggered/); assert.match(t, /indicative check only/i);
+  assert.match(t, /436 mm east/); assert.match(t, /Newly triggered/); assert.match(t, /W1 non-habitable \(lodged as habitable\)/); assert.match(t, /indicative check only/i);
   assert.doesNotMatch(t, /@|payne|fung|alisha|lachlan/i);
 });
 

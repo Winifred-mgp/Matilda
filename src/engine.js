@@ -71,6 +71,14 @@
     };
   }
 
+  /* The lodged baseline: the plan position with each window classified as it was when the R&Cs were lodged
+     (the survey annotation), whatever the habitable tick says now. Other edits carry through. */
+  function baselineConfig(cfg) {
+    var c = clone(cfg);
+    c.windows.forEach(function (w) { if (w.lodged_habitable !== undefined) w.habitable = w.lodged_habitable; });
+    return c;
+  }
+
   /* ---------- geometry ---------- */
   function lineY(p, q, x) { return p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]); }
   function frontY(cfg, x) { return lineY(cfg.lot[0], cfg.lot[1], x); }
@@ -352,7 +360,8 @@
       });
     });
     ln('');
-    ln('Assumptions to confirm: lodged R&Cs prepared at the Rev 02 siting; Reg 79 applied to the garage wall because it does not comply with Reg 80 (Reg 79(5)); No. 10 window positions scaled from the survey; both No. 10 windows treated as habitable as annotated; Reg 74 benchmark ' + (cur.reg74.benchmark != null ? fmt(cur.reg74.benchmark) + ' mm (' + cur.reg74.source + ')' : 'not derived') + '. Reg 79A (neighbour roof solar, Standard A5-2) is not assessed here.');
+    var wins = cfg.windows.map(function (w) { return w.id + ' ' + (w.habitable ? 'habitable' : 'non-habitable') + (w.lodged_habitable !== undefined && w.lodged_habitable !== w.habitable ? ' (lodged as ' + (w.lodged_habitable ? 'habitable' : 'non-habitable') + ')' : ''); }).join(', ');
+    ln('Assumptions to confirm: lodged R&Cs prepared at the Rev 02 siting; Reg 79 applied to the garage wall because it does not comply with Reg 80 (Reg 79(5)); No. 10 window positions scaled from the survey; No. 10 windows: ' + wins + '; Reg 74 benchmark ' + (cur.reg74.benchmark != null ? fmt(cur.reg74.benchmark) + ' mm (' + cur.reg74.source + ')' : 'not derived') + '. Reg 79A (neighbour roof solar, Standard A5-2) is not assessed here.');
     ln('');
     ln('This is an indicative check only. Darebin decides the R&C, and the building surveyor and the builder confirm. It is not legal or surveying advice.');
     ln('');
@@ -360,6 +369,6 @@
     return L.join('\n');
   }
 
-  return { THRESHOLDS: THRESHOLDS, STATUS_LABEL: STATUS_LABEL, RANK: RANK, thresholdDefaults: thresholdDefaults, buildConfig: buildConfig, evaluate: evaluate, compare: compare, briefText: briefText,
+  return { THRESHOLDS: THRESHOLDS, STATUS_LABEL: STATUS_LABEL, RANK: RANK, thresholdDefaults: thresholdDefaults, buildConfig: buildConfig, baselineConfig: baselineConfig, evaluate: evaluate, compare: compare, briefText: briefText,
     requiredA23: requiredA23, setbackOf: setbackOf, frontY: frontY, rearY: rearY, fmt: fmt, clone: clone };
 });

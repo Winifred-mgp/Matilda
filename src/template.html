@@ -184,7 +184,7 @@ var VIEWS = {
 /* ---------- computing ---------- */
 var cur, base, cmp;
 function compute() {
-  base = E.evaluate(cfg, 0, 0);
+  base = E.evaluate(E.baselineConfig(cfg), 0, 0);
   cur = E.evaluate(cfg, state.dx, state.dy);
   cmp = E.compare(cfg, cur, base);
 }
@@ -448,7 +448,7 @@ function renderInputs() {
   h += '</table><h4>No. 10 windows (Reg 81)</h4><table><tr><th>Window</th><th>Value</th><th></th><th>Source</th></tr>';
   cfg.windows.forEach(function (w, i) {
     var P = 'windows.' + i + '.', o = PLAN.no10.windows[i];
-    h += row(w.id + ' habitable room', ifield(P + 'habitable', { type: 'bool' }), 'assumed', 'Annotated HABITABLE on the survey (sheet 1). Untick if it is a bathroom or other non-habitable room.');
+    h += row(w.id + ' habitable room', ifield(P + 'habitable', { type: 'bool' }), 'assumed', o.habitable_source || 'Annotated HABITABLE on the survey (sheet 1).');
     h += row(w.id + ' wall plane, x', ifield(P + 'x'), o.status, 'Sheet 1 survey, scaled (about 100 mm). Negative = west of the boundary.', 'mm');
     h += row(w.id + ' south edge, y', ifield(P + 'y0'), o.status, 'Sheet 1 survey, scaled (about 100 mm).', 'mm');
     h += row(w.id + ' north edge, y', ifield(P + 'y1'), o.status, 'Sheet 1 survey, scaled (about 100 mm).', 'mm');
@@ -484,7 +484,7 @@ function renderNotes() {
   var L = [
     ['Baseline', PLAN.lodged.baseline],
     ['Reg 79 and the garage wall', 'Reg 79(5) exempts only a wall that complies with Reg 80. The garage boundary wall averages 3.88 m high against 3.2 m, so it does not comply, and this tool tests it under Reg 79 as well (required 1,237 mm, provided 0). That is probably what the lodged Reg 79 R&C is about, but it is an interpretation. Untick it in Inputs to see the effect.'],
-    ['No. 10 windows', 'Positions are scaled from the survey on sheet 1 (about 100 mm). Both are annotated HABITABLE on the survey. A markup on the earlier set of plans said one of them is a bathroom. Not confirmed: use the habitable tick in Inputs.'],
+    ['No. 10 windows', 'Positions are scaled from the survey on sheet 1 (about 100 mm). The survey annotates both HABITABLE. Window 1 is set to non-habitable on your instruction, and window 2 stays habitable. The lodged baseline keeps window 1 as habitable, so its Reg 81 items show as “No longer required” while window 2 still counts. No document has confirmed the change, so the Reg 81 position depends on it. Use the habitable tick in Inputs to test either way.'],
     ['The 9 m benchmark', 'Table A2-1 gives 6 m here (the lesser of the neighbours’ front-wall setback, 8.6 m, and 6 m). The 9 m figure is not in Table A2-1. The plans print 9,537 (front setback) and 9,000 (first floor projection setback). The HCTZ2 schedule text was not supplied, so Reg 74(1) is not applied. Enter it in Inputs when you have it.'],
     ['Wall heights', 'Heights are the printed figures from NGL on sheets 6 and 7. They are fixed to the wall, not re-read from the ground as you move the house. Where only the two ends are printed (first floor walls), the average is the mean of the two (assumed).'],
     ['First floor outline', 'East and west faces use the printed first floor setbacks (1,930 and 2,160). Front and rear faces are scaled from sheet 5 aligned to the garage on sheet 4 (about 100 mm).'],
