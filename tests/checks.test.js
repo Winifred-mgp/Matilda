@@ -249,6 +249,75 @@ test('clipboard text carries the position, statuses and the disclaimer, and no p
   assert.doesNotMatch(t, /@|payne|fung|alisha|lachlan/i);
 });
 
+/* ---------- extra site cut ---------- */
+test('Reg 5(1) height definition is stored verbatim: wall height runs from NGL at the base of the wall', () => {
+  const r = regs.regulations.find(x => x.reg === '5(1)');
+  assert.match(r.verbatim.replace(/\s+/g, ' '), /a wall at any point, means the vertical distance between the natural ground level at the base of the wall and the point at which the outer wall intersects the plane of the top of the roof covering or the top of the parapet, whichever is higher/);
+});
+
+test('a 400 mm cut takes 400 mm off every wall height and nothing off the setbacks', () => {
+  const cfg = fresh();
+  const a = E.evaluate(cfg, 0, 0, 0), b = E.evaluate(cfg, 0, 0, 400);
+  a.segs.forEach((s, i) => { near(b.segs[i].hmax, s.hmax - 400, 0.01, s.id); near(b.segs[i].havg, s.havg - 400, 0.01, s.id); near(b.segs[i].setback, s.setback, 0.01, s.id); });
+  near(b.r80.W.avg, 3876 - 400, 0.5); near(b.r80.W.hmax, 4389 - 400, 0.5);
+  near(find(b, '80_W_avg').shortfall, 276, 0.5); near(find(b, '80_W_max').shortfall, 389, 0.5);
+  near(find(b, '79_f_E').required, 1000 + 0.3 * (6245 - 400 - 3600), 0.5);       // 1,673.5
+  near(find(b, '79_f_W').required, 1000 + 0.3 * (6765 - 400 - 3600), 0.5);       // 1,809.5
+  near(find(b, '79_g_garage_W').required, 1000 + 0.3 * (4389 - 400 - 3600), 0.5); // 1,116.7
+  near(find(b, '81h_W2_g_garage_W').required, (3876 - 400) / 2, 0.5);            // 1,738
+  near(find(b, '81h_W2_g_garage_W').shortfall, 1738 - 1502, 0.5);                // 236
+});
+
+test('with a 400 mm cut every variation is smaller than lodged, so the lodged R&Cs still cover it', () => {
+  const cfg = fresh();
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0, 0), cmp = E.compare(cfg, E.evaluate(cfg, 0, 0, 400), base);
+  ['79', '80', '81'].forEach(r => assert.equal(cmp.regs[r].status, 'covered', r));
+  assert.equal(cmp.verdict, 'yes');
+});
+
+test('cut needed to clear each regulation at the plan position', () => {
+  const cfg = fresh();
+  assert.deepEqual(E.cutNeeded(cfg, 0, 0), { '74': 0, '79': 789, '80': 789, '81': 872 });
+  // worked: Reg 80 needs max height 4,389 - c <= 3,600 -> c >= 789 (average needs c >= 676)
+  // Reg 81 window 2: (3,876 - c) / 2 <= 1,502 -> c >= 872
+  const at = c => E.compare(cfg, E.evaluate(cfg, 0, 0, c), E.evaluate(E.baselineConfig(cfg), 0, 0, 0));
+  assert.equal(at(789).regs['80'].status, 'no_longer');
+  assert.equal(at(789).regs['79'].status, 'no_longer');   // garage wall now complies with Reg 80, so Reg 79(5) exempts it
+  assert.equal(at(788).regs['80'].status, 'covered');
+  assert.equal(at(872).regs['81'].status, 'no_longer');
+  assert.equal(at(871).regs['81'].status, 'covered');
+  assert.equal(at(872).verdict, 'none');
+});
+
+test('lowering the house only ever makes a rule easier (so the binary search for the cut is valid)', () => {
+  const cfg = fresh();
+  [[0, 0], [150, 0], [-40, 0], [300, 0]].forEach(([dx, dy]) => {
+    ['74', '79', '80', '81'].forEach(reg => {
+      let wasClear = false;
+      for (let c = 0; c <= 1500; c += 1) {
+        const clear = !E.evaluate(cfg, dx, dy, c).byReg[reg].some(i => i.fail);
+        if (wasClear) assert.ok(clear, 'reg ' + reg + ' went from clear to failing at cut ' + c + ' (dx ' + dx + ')');
+        wasClear = wasClear || clear;
+      }
+    });
+  });
+});
+
+test('cut and east move together: with a 400 mm cut the east ground floor wall limits the move to 158 mm', () => {
+  const cfg = fresh();
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0, 0);
+  const at = dx => E.compare(cfg, E.evaluate(cfg, dx, 0, 400), base);
+  assert.equal(at(158).regs['79'].status, 'covered');
+  assert.equal(at(159).regs['79'].status, 'new');   // garage 159 mm off the boundary is still within 200 mm; east wall 1,158 - 159 = 999 < 1,000
+});
+
+test('clipboard text states the extra site cut', () => {
+  const cfg = fresh();
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0, 0), cur = E.evaluate(cfg, 0, 0, 400), cmp = E.compare(cfg, cur, base);
+  const t = E.briefText(cfg, cur, base, cmp, { site: plan.site, job: plan.job, plan_revision: plan.plan_revision });
+  assert.match(t, /house lowered 400 mm/);
+});
+
 /* ---------- the shipped page ---------- */
 test('index.html is up to date with src/ and data/ (run: node tools/build.js)', () => {
   const fs = require('fs'), path = require('path');

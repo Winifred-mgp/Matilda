@@ -134,14 +134,20 @@
   }
 
   /* ---------- the evaluation at a given position ---------- */
-  function evaluate(cfg, dx, dy) {
+  /* cut = extra site cut in mm (house lowered by this much; negative = raised). Reg 5(1): a wall's height is measured from the
+     natural ground level at its base to the top of the wall, so lowering the house takes this much off every wall height
+     above NGL. The natural ground level itself does not change. */
+  function evaluate(cfg, dx, dy, cut) {
     var th = cfg.th;
+    cut = cut || 0;
+    var lower = function (v) { return Math.max(0, v - cut); };
     var segs = cfg.segments.map(function (s) {
       var m = moveSeg(s, dx, dy);
       var sb = setbackOf(cfg, s.faces, m.a, m.b);
-      var h = heightOf(s, cfg.reg79.height_basis);
+      var hmin = lower(s.hmin), hmax = lower(s.hmax), havg = lower(s.havg);
+      var h = cfg.reg79.height_basis === 'avg' ? havg : hmax;
       return { id: s.id, label: s.label, faces: s.faces, storey: s.storey, kind: s.kind, boundary_wall: !!s.boundary_wall,
-        a: m.a, b: m.b, setback: sb, hmin: s.hmin, hmax: s.hmax, havg: s.havg, h: h, eaves: s.eaves, length: segLen(m.a, m.b) };
+        a: m.a, b: m.b, setback: sb, hmin: hmin, hmax: hmax, havg: havg, h: h, eaves: s.eaves, length: segLen(m.a, m.b) };
     });
 
     var setbacks = {};
@@ -151,7 +157,7 @@
       setbacks[f] = best ? { value: best.setback, id: best.id, label: best.label } : null;
     });
 
-    var res = { offset: { dx: dx, dy: dy }, segs: segs, setbacks: setbacks, items: [], byReg: { '74': [], '79': [], '80': [], '81': [] } };
+    var res = { offset: { dx: dx, dy: dy }, cut: cut, segs: segs, setbacks: setbacks, items: [], byReg: { '74': [], '79': [], '80': [], '81': [] } };
     function add(it) { res.items.push(it); res.byReg[it.reg].push(it); }
     res.warnings = segs.filter(function (s) { return s.setback < -1e-9; }).map(function (s) {
       return s.label + ' is over the ' + { W: 'west', E: 'east', N: 'rear', S: 'front' }[s.faces] + ' boundary by ' + fmt(-s.setback) + ' mm. The plan position is no longer buildable here.';
@@ -292,7 +298,29 @@
           actual: s.setback + allow, required: bench }));
       });
     }
+    if (cut) {
+      res.items.forEach(function (it) {
+        if (/^81[ca]_/.test(it.id)) return;
+        it.inputs.push({ k: 'Wall heights already reduced by the extra site cut', v: cut, u: 'mm' });
+      });
+    }
     return res;
+  }
+
+  /* Smallest extra cut (mm, whole mm) at which no item of the regulation fails, at the given position.
+     Lower walls only ever make each rule easier to meet, so a binary search is enough (a test checks this).
+     Returns 0 if it already passes, or null if even maxCut does not clear it. */
+  function cutNeeded(cfg, dx, dy, maxCut) {
+    var max = maxCut || 3000, out = {};
+    ['74', '79', '80', '81'].forEach(function (reg) {
+      var clear = function (c) { return !evaluate(cfg, dx, dy, c).byReg[reg].some(function (i) { return i.fail; }); };
+      if (clear(0)) { out[reg] = 0; return; }
+      if (!clear(max)) { out[reg] = null; return; }
+      var lo = 0, hi = max;
+      while (hi - lo > 1) { var mid = Math.floor((lo + hi) / 2); if (clear(mid)) hi = mid; else lo = mid; }
+      out[reg] = hi;
+    });
+    return out;
   }
 
   /* ---------- compare with the baseline (the lodged position) ---------- */
@@ -342,6 +370,7 @@
     ln('Indicative R&C check for ' + meta.site + ' (Job ' + meta.job + '), using ' + meta.plan_revision + ' as the lodged position.');
     ln('');
     var moved = off.dx !== 0 || off.dy !== 0;
+    ln(cur.cut ? 'Extra site cut: house lowered ' + fmt(cur.cut) + ' mm, so every wall height above natural ground level is ' + fmt(cur.cut) + ' mm less than the plans (Reg 5(1) height definition). Retaining, floor levels and drainage are not checked here.' : 'No extra site cut.');
     ln(moved ? 'House moved ' + fmt(Math.abs(off.dx)) + ' mm ' + (off.dx >= 0 ? 'east' : 'west') + ' and ' + fmt(Math.abs(off.dy)) + ' mm ' + (off.dy >= 0 ? 'north (towards the rear)' : 'south (towards the street)') + ' from the plan position.' : 'House is at the plan position.');
     ln('Nearest setbacks: west ' + fmt(sb.W.value) + ' (' + sb.W.label + '), east ' + fmt(sb.E.value) + ' (' + sb.E.label + '), front ' + fmt(sb.S.value) + ', rear ' + fmt(sb.N.value) + ' mm.');
     ln('');
@@ -369,6 +398,6 @@
     return L.join('\n');
   }
 
-  return { THRESHOLDS: THRESHOLDS, STATUS_LABEL: STATUS_LABEL, RANK: RANK, thresholdDefaults: thresholdDefaults, buildConfig: buildConfig, baselineConfig: baselineConfig, evaluate: evaluate, compare: compare, briefText: briefText,
+  return { THRESHOLDS: THRESHOLDS, STATUS_LABEL: STATUS_LABEL, RANK: RANK, thresholdDefaults: thresholdDefaults, buildConfig: buildConfig, baselineConfig: baselineConfig, evaluate: evaluate, compare: compare, cutNeeded: cutNeeded, briefText: briefText,
     requiredA23: requiredA23, setbackOf: setbackOf, frontY: frontY, rearY: rearY, fmt: fmt, clone: clone };
 });

@@ -26,6 +26,17 @@
  "pending_versions": "None found on the in-force page on the fetch date (Version 032 is the latest listed).",
  "regulations": [
   {
+   "reg": "5(1)",
+   "heading": "5 Definitions (extract: habitable room window; height)",
+   "version": "032",
+   "verbatim": "Reg. 5(1) def. of habitable room window inserted by S.R. No. 173/2026 reg. 4(1).\n\nhabitable room window means a window fixed into the wall of a habitable room;\n\nheight in relation to—\n\n(a) a building (other than a wall or fence) at any point, means the vertical distance between natural ground level and the top of the roof covering; and\n\n(b) a wall at any point, means the vertical distance between the natural ground level at the base of the wall and the point at which the outer wall intersects the plane of the top of the roof covering or the top of the parapet, whichever is higher; and\n\n(c) a fence at any point, means the vertical distance between the natural ground level at the base of the fence and the top of the fence;",
+   "prior_version_031_verbatim": null,
+   "numbers_checked": [],
+   "short_quotes": [
+    "a wall at any point, means the vertical distance between the natural ground level at the base of the wall and the point at which the outer wall intersects the plane of the top of the roof covering or the top of the parapet, whichever is higher"
+   ]
+  },
+  {
    "reg": "74",
    "heading": "74 Minimum street setbacks",
    "version": "032",
