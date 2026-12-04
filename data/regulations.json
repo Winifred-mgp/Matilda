@@ -1,0 +1,199 @@
+{
+ "about": "Verbatim text of the Building Regulations 2018 (Vic) provisions used by the siting checker. Not edited. The decimal point in the source is a raised dot (· or ⋅); every number was checked against the Word source and the authorised PDF.",
+ "instrument": "Building Regulations 2018 (Vic)",
+ "version": "Version 032",
+ "in_force_from": "2026-10-27",
+ "prior_version": {
+  "version": "Version 031",
+  "in_force": "2026-09-01 to 2026-10-26"
+ },
+ "source_urls": {
+  "in_force_page": "https://www.legislation.vic.gov.au/in-force/statutory-rules/building-regulations-2018",
+  "version_032_word": "https://content.legislation.vic.gov.au/sites/default/files/2026-10/18-38sr032.docx",
+  "version_032_authorised_pdf": "https://content.legislation.vic.gov.au/sites/default/files/2026-10/18-38sra032-authorised.pdf",
+  "version_031_word": "https://content.legislation.vic.gov.au/sites/default/files/2026-09/18-38sr031.docx",
+  "amending_regulations_page": "https://www.legislation.vic.gov.au/as-made/statutory-rules/building-amendment-siting-and-other-matters-regulations-2026/173",
+  "amending_regulations_word": "https://content.legislation.vic.gov.au/sites/default/files/2026-10/26-173sr.docx",
+  "amending_regulations_authorised_pdf": "https://content.legislation.vic.gov.au/sites/default/files/2026-10/26-173sra-authorised.pdf"
+ },
+ "fetched": "2026-12-04",
+ "amending_instrument": {
+  "name": "Building Amendment (Siting and Other Matters) Regulations 2026",
+  "number": "S.R. No. 173/2026",
+  "made_and_commenced": "2026-10-27",
+  "transitional_provisions": "None found in S.R. No. 173/2026: it has no commencement, savings or transitional regulation of its own, so the amended text applies from 27 Oct 2026 on its face. To be confirmed with Brandon / the building surveyor (which version the lodged Reports and Consents were prepared against)."
+ },
+ "pending_versions": "None found on the in-force page on the fetch date (Version 032 is the latest listed).",
+ "regulations": [
+  {
+   "reg": "74",
+   "heading": "74 Minimum street setbacks",
+   "version": "032",
+   "verbatim": "74 Minimum street setbacks\n\n(1) If—\n\n(a) an allotment is in a zone of a planning scheme specified in Schedule 6; and\n\n(b) a schedule to that zone specifies a setback from a street alignment—\n\na building on that allotment must be set back from a street alignment not less than the relevant setback specified for the street alignment in the schedule.\n\nReg. 74(2) substituted by S.R. No. 173/2026 reg. 9.\n\n(2) If subregulation (1) does not apply, a building on an allotment must be set back from a street alignment by a distance not less than the distance specified in Table A2-1 in clause 54.02-1 of the Victoria Planning Provisions for the relevant development context described in that Table.\n\n(3) The following may encroach into the setback distance required by subregulation (1) or (2) by not more than 2·5 m—\n\n(a) porches, verandahs and pergolas that have a maximum height of less than 3·6 m above natural ground level;\n\n(b) eaves, fascia and gutters;\n\n(c) sunblinds and shade sails;\n\n(d) permanent and fixed screens referred to in regulation 84(5)(d) or 84(6);\n\n(e) decks, steps or landings less than 800 mm in height.\n\n(4) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.\n\n(5) In this regulation street does not include lane, footway, alley or right of way.\n\n(6) For the purposes of this regulation, an allotment does not adjoin another allotment if its boundary only touches the boundary of the other allotment at one point (for example, at a corner).",
+   "prior_version_031_verbatim": "74 Minimum street setbacks\n\n(1) If—\n\n(a) an allotment is in a zone of a planning scheme specified in Schedule 6; and\n\n(b) a schedule to that zone specifies a setback from a street alignment—\n\na building on that allotment must be set back from a street alignment not less than the relevant setback specified for the street alignment in the schedule.\n\n(2) If subregulation (1) does not apply, a building must be set back from a street alignment not less than the distance specified in respect of that alignment in Table 74.\n\nTable 74—Street setbacks\n\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| Adjoining development context                                                                                                               | Minimum setback from front street alignment                                                                                                                            | Minimum setback from side street alignment                                                                                                                    |\n+=============================================================================================================================================+========================================================================================================================================================================+===============================================================================================================================================================+\n| Existing dwellings on adjoining allotments facing the same street                                                                           | The average distance of the setbacks of the front walls of the existing buildings on the adjoining allotments facing the front street, or 9 m, whichever is the lesser | Not applicable                                                                                                                                                |\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| Existing dwelling on one adjoining allotment facing the same street and no building on the other adjoining allotment facing the same street | The same distance as the setback of the front wall of the existing building on the adjoining allotment facing the same street, or 9 m, whichever is the lesser         | Not applicable                                                                                                                                                |\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| No existing dwellings on adjoining allotments facing the same street                                                                        | 6 m for a building facing a declared road                                                                                                                              | Not applicable                                                                                                                                                |\n|                                                                                                                                             |                                                                                                                                                                        |                                                                                                                                                               |\n|                                                                                                                                             | 4 m for a building facing any other street                                                                                                                             |                                                                                                                                                               |\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| Corner allotment                                                                                                                            | The same distance as the setback of the front wall of the existing building on the adjoining allotment facing the front street, or 9 m, whichever is the lesser        | The same distance as the setback of the front wall of the existing building on the adjoining allotment facing the side street or 2 m, whichever is the lesser |\n|                                                                                                                                             |                                                                                                                                                                        |                                                                                                                                                               |\n| If there is a building on the adjoining allotment facing the same street                                                                    |                                                                                                                                                                        |                                                                                                                                                               |\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| Corner allotment                                                                                                                            | 6 m for a building facing a declared road                                                                                                                              | 2 m                                                                                                                                                           |\n|                                                                                                                                             |                                                                                                                                                                        |                                                                                                                                                               |\n| If there is no building on the adjoining allotment facing the same street                                                                   | 4 m for a building facing any other street                                                                                                                             |                                                                                                                                                               |\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n\n(3) The following may encroach into the setback distance required by subregulation (1) or (2) by not more than 2·5 m—\n\n(a) porches, verandahs and pergolas that have a maximum height of less than 3·6 m above natural ground level;\n\n(b) eaves, fascia and gutters;\n\n(c) sunblinds and shade sails;\n\n(d) permanent and fixed screens referred to in regulation 84(5)(d) or 84(6);\n\n(e) decks, steps or landings less than 800 mm in height.\n\n(4) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.\n\n(5) In this regulation street does not include lane, footway, alley or right of way.\n\n(6) For the purposes of this regulation, an allotment does not adjoin another allotment if its boundary only touches the boundary of the other allotment at one point (for example, at a corner).",
+   "numbers_checked": [
+    {
+     "text": "2·5 m",
+     "meaning": "Reg 74(3): encroachment limit into the street setback",
+     "found_in_source_text": true
+    },
+    {
+     "text": "3·6 m",
+     "meaning": "Reg 74(3)(a): porch/verandah/pergola maximum height",
+     "found_in_source_text": true
+    },
+    {
+     "text": "800 mm",
+     "meaning": "Reg 74(3)(e): decks, steps, landings height limit",
+     "found_in_source_text": true
+    }
+   ],
+   "short_quotes": [
+    "a building on an allotment must be set back from a street alignment by a distance not less than the distance specified in Table A2-1 in clause 54.02-1 of the Victoria Planning Provisions for the relevant development context described in that Table",
+    "may encroach into the setback distance required by subregulation (1) or (2) by not more than 2·5 m"
+   ]
+  },
+  {
+   "reg": "79",
+   "heading": "79 Side and rear setbacks",
+   "version": "032",
+   "verbatim": "79 Side and rear setbacks\n\nReg. 79(1) revoked by S.R. No. 173/2026 reg. 13(1).\n\n* * * * *\n\nReg. 79(2) substituted by S.R. No. 173/2026 reg. 13(2).\n\n(2) A building on an allotment must be set back from a side or rear boundary by a distance not less than the distance specified by Standard A2-3 in clause 54.02-3 of the Victoria Planning Provisions.\n\nReg. 79(3) amended by S.R. No. 173/2026 reg. 13(3).\n\n(3) The following may encroach into the setback distance required by subregulation (2)—\n\n(a) landings with an area of not more than 2 m² and less than 1 m in height;\n\n(b) unroofed stairways and ramps;\n\n(c) pergolas;\n\n(d) shade sails;\n\n(e) eaves, fascia and gutters, if the encroachment is not more than 600 mm;\n\n(f) carports that comply with regulation 80.\n\nReg. 79(4) amended by S.R. No. 173/2026 reg. 13(3).\n\n(4) The following may encroach into the setback distance required by subregulation (2) by not more than 500 mm—\n\na.  porches and verandas;\n\nb.  masonry chimneys;\n\nc.  sunblinds;\n\nd.  permanent and fixed screens referred to in regulation 84(5)(d) or (6);\n\ne.  flues, pipes and rainwater heads;\n\nf.  domestic fuel tanks and water tanks;\n\ng.  heating and cooling equipment and other services.\n\n(5) This regulation does not apply to a wall that complies with regulation 80.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.",
+   "prior_version_031_verbatim": "79 Side and rear setbacks\n\n(1) If—\n\n(a) an allotment is in a zone of a planning scheme specified in Schedule 6; and\n\n(b) a schedule to that zone in the planning scheme specifies minimum setbacks from side and rear boundaries—\n\na building on the allotment must be set back from a side or rear boundary not less than the relevant setback specified in that schedule.\n\n(2) If subregulation (1) does not apply, a building must be set back from a side or rear boundary not less than the distance specified in respect of that boundary in Table 79.\n\nTable 79—Side and rear setbacks\n\n  -------------------------------------------------------------------------------------------------------------------------------------------------\n  Building height at any point              Minimum setback from side or rear boundary at that point\n  ----------------------------------------- -------------------------------------------------------------------------------------------------------\n  3⋅6 m or less                             1 m\n\n  More than 3·6 m but not more than 6·9 m   1 m plus an additional distance calculated at the rate of 300 mm for every metre of height over 3·6 m\n\n  More than 6·9 m                           2 m plus an additional distance calculated at the rate of 1 m for every metre of height over 6·9 m\n  -------------------------------------------------------------------------------------------------------------------------------------------------\n\n(3) The following may encroach into the setback distance required by subregulation (1) or (2)—\n\n(a) landings with an area of not more than 2 m² and less than 1 m in height;\n\n(b) unroofed stairways and ramps;\n\n(c) pergolas;\n\n(d) shade sails;\n\n(e) eaves, fascia and gutters, if the encroachment is not more than 600 mm;\n\n(f) carports that comply with regulation 80.\n\n(4) The following may encroach into the setback distance required by subregulation (1) or (2) by not more than 500 mm—\n\na.  porches and verandas;\n\nb.  masonry chimneys;\n\nc.  sunblinds;\n\nd.  permanent and fixed screens referred to in regulation 84(5)(d) or (6);\n\ne.  flues, pipes and rainwater heads;\n\nf.  domestic fuel tanks and water tanks;\n\ng.  heating and cooling equipment and other services.\n\n(5) This regulation does not apply to a wall that complies with regulation 80.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.",
+   "numbers_checked": [
+    {
+     "text": "600 mm",
+     "meaning": "Reg 79(3)(e): eaves, fascia, gutters encroachment limit",
+     "found_in_source_text": true
+    },
+    {
+     "text": "500 mm",
+     "meaning": "Reg 79(4): porches, flues, services etc. encroachment limit",
+     "found_in_source_text": true
+    },
+    {
+     "text": "2 m²",
+     "meaning": "Reg 79(3)(a): landing area",
+     "found_in_source_text": true
+    },
+    {
+     "text": "1 m in height",
+     "meaning": "Reg 79(3)(a): landing height",
+     "found_in_source_text": true
+    }
+   ],
+   "short_quotes": [
+    "A building on an allotment must be set back from a side or rear boundary by a distance not less than the distance specified by Standard A2-3 in clause 54.02-3 of the Victoria Planning Provisions.",
+    "This regulation does not apply to a wall that complies with regulation 80."
+   ]
+  },
+  {
+   "reg": "79A",
+   "heading": "79A Solar access to existing domestic solar energy system on rooftop of adjoining allotment",
+   "version": "032",
+   "verbatim": "79A Solar access to existing domestic solar energy system on rooftop of adjoining allotment\n\n(1) This regulation applies if—\n\n(a) a building is proposed to be constructed on an allotment; and\n\n(b) the adjoining allotment is in a General Residential Zone, a Neighbourhood Residential Zone or a Township Zone of a planning scheme; and\n\n(c) there is a domestic solar energy system fixed to the rooftop of a building on the adjoining allotment.\n\n(2) Any part of the proposed building on an allotment that will reduce the sunlight at any time between 9 a.m. and 4 p.m. on 22 September to a solar panel of the domestic solar energy system on the rooftop of a building on the adjoining allotment must be set back from the boundary to the adjoining allotment by a distance that is equal to or greater than the distance specified by Standard A5-2 in clause 54.05-2 of the Victoria Planning Provisions.\n\n(3) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.",
+   "prior_version_031_verbatim": null,
+   "numbers_checked": [
+    {
+     "text": "9 a.m.",
+     "meaning": "Reg 79A(2): start of the sunlight window",
+     "found_in_source_text": true
+    },
+    {
+     "text": "4 p.m.",
+     "meaning": "Reg 79A(2): end of the sunlight window",
+     "found_in_source_text": true
+    },
+    {
+     "text": "22 September",
+     "meaning": "Reg 79A(2): date",
+     "found_in_source_text": true
+    }
+   ],
+   "short_quotes": [
+    "must be set back from the boundary to the adjoining allotment by a distance that is equal to or greater than the distance specified by Standard A5-2 in clause 54.05-2 of the Victoria Planning Provisions."
+   ]
+  },
+  {
+   "reg": "80",
+   "heading": "80 Walls and carports on boundaries",
+   "version": "032",
+   "verbatim": "80 Walls and carports on boundaries\n\n(1) This regulation applies to the construction of—\n\n(a) a wall of a building constructed on or within 200 mm of a side or rear boundary of an allotment; or\n\n(b) a carport constructed on or within 1 m of a side or rear boundary of an allotment and which is open on the side facing the boundary or boundaries.\n\nReg. 80(2) revoked by S.R. No. 173/2026 reg. 15(1).\n\n* * * * *\n\nReg. 80(3) amended by S.R. No. 173/2026 reg. 15(2).\n\n(3) The length of the wall, or of the carport, or of the wall and carport, or any of those lengths combined with the length of any existing wall or carport, must not exceed the greater of the following—\n\n(a) the length of any existing wall or carport constructed on an adjoining allotment, which is within 200 mm of the boundary of that allotment, if the proposed construction abuts the existing wall or carport;\n\n(b) 10 m plus 25% of the remaining length of the boundary of the adjoining allotment, in any other case.\n\n(4) The wall or carport must not exceed—\n\n(a) an average height of 3⋅2 m where the average is calculated after excluding any length that is less than 2 m in height; and\n\n(b) a maximum height of 3⋅6 m.\n\n(5) Despite subregulation (4), if the wall or carport abuts an existing wall or carport it may be constructed to the same height as that wall or carport.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.",
+   "prior_version_031_verbatim": "80 Walls and carports on boundaries\n\n(1) This regulation applies to the construction of—\n\n(a) a wall of a building constructed on or within 200 mm of a side or rear boundary of an allotment; or\n\n(b) a carport constructed on or within 1 m of a side or rear boundary of an allotment and which is open on the side facing the boundary or boundaries.\n\n(2) If—\n\n(a) an allotment is in a zone of a planning scheme specified in Schedule 6; and\n\n(b) a schedule to that zone specifies the maximum length of the wall, or of the carport, or of the wall and carport, or the maximum of any of those lengths combined with the length of any existing wall or carport—\n\nthat length must not exceed any such maximum length specified in that schedule.\n\n(3) If subregulation (2) does not apply, the length of the wall, or of the carport, or of the wall and carport, or any of those lengths combined with the length of any existing wall or carport, must not exceed the greater of the following—\n\n(a) the length of any existing wall or carport constructed on an adjoining allotment, which is within 200 mm of the boundary of that allotment, if the proposed construction abuts the existing wall or carport;\n\n(b) 10 m plus 25% of the remaining length of the boundary of the adjoining allotment, in any other case.\n\n(4) The wall or carport must not exceed—\n\n(a) an average height of 3⋅2 m where the average is calculated after excluding any length that is less than 2 m in height; and\n\n(b) a maximum height of 3⋅6 m.\n\n(5) Despite subregulation (4), if the wall or carport abuts an existing wall or carport it may be constructed to the same height as that wall or carport.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.",
+   "numbers_checked": [
+    {
+     "text": "200 mm",
+     "meaning": "Reg 80(1)(a): wall on or within 200 mm of a boundary",
+     "found_in_source_text": true
+    },
+    {
+     "text": "10 m plus 25%",
+     "meaning": "Reg 80(3)(b): length limit",
+     "found_in_source_text": true
+    },
+    {
+     "text": "3·2 m",
+     "meaning": "Reg 80(4)(a): average height limit",
+     "found_in_source_text": true
+    },
+    {
+     "text": "2 m in height",
+     "meaning": "Reg 80(4)(a): lengths under 2 m excluded from the average",
+     "found_in_source_text": true
+    },
+    {
+     "text": "3·6 m",
+     "meaning": "Reg 80(4)(b): maximum height",
+     "found_in_source_text": true
+    }
+   ],
+   "short_quotes": [
+    "an average height of 3⋅2 m where the average is calculated after excluding any length that is less than 2 m in height",
+    "a maximum height of 3⋅6 m",
+    "10 m plus 25% of the remaining length of the boundary of the adjoining allotment, in any other case"
+   ]
+  },
+  {
+   "reg": "81",
+   "heading": "81 Daylight to existing habitable room windows",
+   "version": "032",
+   "verbatim": "81 Daylight to existing habitable room windows\n\n(1) A building must be set back from a habitable room window in an existing dwelling on an adjoining allotment to provide for a light court to the window that has a minimum area of 3 m² and a minimum dimension of 1 m clear to the sky.\n\n(2) The area of the light court required under subregulation (1) may include land on the adjoining allotment.\n\n(3) A wall or carport with an average height of more than 3 m opposite a habitable room window in an existing dwelling on an adjoining allotment must be set back from that window at least half the height of the wall or carport if the wall or carport is within a 55° angle in the horizontal plane about a vertical axis through the centre of the window.\n\n(4) For the purposes of subregulation (3), the angle may be swung to not less than 35° from the plane of the wall containing the window.\n\n(5) If the window referred to in subregulation (3) is above ground floor level, then for the purposes of that subregulation, the wall or carport height is to be measured from the floor level of the room containing the window.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.\n\n  Note\n\n  The following diagram illustrates the operation of aspects of regulation 81(3).\n\n  Regulation 81: Daylight to existing habitable room windows\n\n  [4-81_2]",
+   "prior_version_031_verbatim": "81 Daylight to existing habitable room windows\n\n(1) A building must be set back from a habitable room window in an existing dwelling on an adjoining allotment to provide for a light court to the window that has a minimum area of 3 m² and a minimum dimension of 1 m clear to the sky.\n\n(2) The area of the light court required under subregulation (1) may include land on the adjoining allotment.\n\n(3) A wall or carport with an average height of more than 3 m opposite a habitable room window in an existing dwelling on an adjoining allotment must be set back from that window at least half the height of the wall or carport if the wall or carport is within a 55° angle in the horizontal plane about a vertical axis through the centre of the window.\n\n(4) For the purposes of subregulation (3), the angle may be swung to not less than 35° from the plane of the wall containing the window.\n\n(5) If the window referred to in subregulation (3) is above ground floor level, then for the purposes of that subregulation, the wall or carport height is to be measured from the floor level of the room containing the window.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.\n\n  Note\n\n  The following diagram illustrates the operation of aspects of regulation 81(3).\n\n  Regulation 81: Daylight to existing habitable room windows\n\n  [4-81_2]",
+   "numbers_checked": [
+    {
+     "text": "3 m²",
+     "meaning": "Reg 81(1): light court minimum area",
+     "found_in_source_text": true
+    },
+    {
+     "text": "1 m clear to the sky",
+     "meaning": "Reg 81(1): light court minimum dimension",
+     "found_in_source_text": true
+    },
+    {
+     "text": "3 m",
+     "meaning": "Reg 81(3): applies to walls with an average height of more than 3 m",
+     "found_in_source_text": true
+    },
+    {
+     "text": "half the height",
+     "meaning": "Reg 81(3): setback from the window",
+     "found_in_source_text": true
+    },
+    {
+     "text": "55°",
+     "meaning": "Reg 81(3): arc",
+     "found_in_source_text": true
+    },
+    {
+     "text": "35°",
+     "meaning": "Reg 81(4): swing limit",
+     "found_in_source_text": true
+    }
+   ],
+   "short_quotes": [
+    "A wall or carport with an average height of more than 3 m opposite a habitable room window in an existing dwelling on an adjoining allotment must be set back from that window at least half the height of the wall or carport if the wall or carport is within a 55° angle in the horizontal plane about a vertical axis through the centre of the window.",
+    "a minimum area of 3 m² and a minimum dimension of 1 m clear to the sky"
+   ]
+  }
+ ]
+}

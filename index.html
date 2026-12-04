@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R&amp;C siting check – Lot 1 (#8) Powell Street, Reservoir</title>
+<style>
+:root{--ink:#1f2328;--mute:#5b6470;--line:#d5d9de;--bg:#f4f5f7;--card:#fff;--accent:#1f4e79;--warn:#7a4b00;--warnbg:#fff4d9;--bad:#8a1c10;--badbg:#fde4e0;--ok:#1d5b2f;--okbg:#e3f3e7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px}
+header h1{font-size:18px;margin:0 0 2px}
+header .sub{color:var(--mute);font-size:12.5px}
+.banner{background:var(--warnbg);color:var(--warn);border-bottom:1px solid #ecd9a8;padding:7px 16px;font-size:13px}
+.banner b{color:#5c3800}
+.wrap{display:grid;grid-template-columns:minmax(380px,1fr) minmax(420px,1fr);gap:12px;padding:12px 16px;align-items:start}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}}
+.wrap>*{min-width:0}
+.card{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.card h2{font-size:14px;margin:0 0 6px}
+#planBox{position:sticky;top:8px}
+@media (max-width:1000px){#planBox{position:static}}
+svg#plan{width:100%;height:min(66vh,720px);background:#fbfbf9;border:1px solid var(--line);border-radius:6px;touch-action:none;outline:none;display:block}
+svg#plan:focus-visible{outline:2px solid var(--accent)}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin:8px 0 4px}
+.controls label{display:flex;flex-direction:column;font-size:12px;color:var(--mute)}
+.controls input,.controls select{font:inherit;padding:4px 6px;border:1px solid #b9c0c8;border-radius:5px;width:112px}
+button{font:inherit;padding:5px 10px;border:1px solid #9aa4af;border-radius:5px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#eef2f6}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary:hover{background:#173d5f}
+button.sel{background:#dfe9f3;border-color:var(--accent)}
+.nudge{display:inline-grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(2,26px);gap:2px}
+.nudge button{padding:0}
+.views button{margin-right:4px}
+.hint{font-size:12px;color:var(--mute)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:3px 6px;border-bottom:1px solid #eceff2;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.s-not_required{background:#e8ebee;color:#38414b}
+.s-covered{background:var(--warnbg);color:var(--warn);border-color:#ecd9a8}
+.s-worse{background:var(--badbg);color:var(--bad);border-color:#f2b8b0}
+.s-new{background:#b3261e;color:#fff}
+.s-no_longer{background:#dbeafe;color:#1e3a8a;border-color:#b6cdf3}
+.chip{display:inline-block;padding:0 6px;border-radius:4px;font-size:11px;font-weight:600;margin-left:4px;white-space:nowrap}
+.c-printed{background:var(--okbg);color:var(--ok)}
+.c-traced{background:var(--warnbg);color:var(--warn)}
+.c-derived{background:#dbeafe;color:#1e3a8a}
+.c-assumed,.c-missing{background:var(--badbg);color:var(--bad)}
+.c-edited{background:#e6defa;color:#4a2f9e}
+.c-over{background:#e6defa;color:#4a2f9e}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.strip div{border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12px}
+.strip b{display:block;margin-bottom:2px}
+.verdict{border-radius:8px;padding:10px 12px;margin:6px 0 10px;border:1px solid}
+.verdict.yes{background:var(--warnbg);border-color:#ecd9a8}
+.verdict.no{background:var(--badbg);border-color:#f2b8b0}
+.verdict.none{background:var(--okbg);border-color:#b7dcc0}
+.verdict h3{margin:0 0 3px;font-size:15px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border-radius:6px 6px 0 0}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.panel[hidden]{display:none}
+details.item{border:1px solid var(--line);border-radius:6px;margin:5px 0;background:#fff}
+details.item>summary{cursor:pointer;padding:5px 8px;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+details.item>summary::-webkit-details-marker{display:none}
+details.item>summary::before{content:"\25B8";color:var(--mute)}
+details.item[open]>summary::before{content:"\25BE"}
+details.item .body{padding:2px 10px 8px 22px;font-size:13px}
+details.item.na{opacity:.65}
+.res{color:var(--mute);font-size:12.5px}
+.rule,.formula{margin:3px 0}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#f3f5f7;padding:3px 6px;border-radius:4px}
+.quote{border-left:3px solid #b9c7d6;margin:6px 0;padding:2px 8px;color:#2d3742;font-size:13px}
+.quote small{display:block;color:var(--mute)}
+.reghead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
+.reghead h3{margin:0;font-size:15px}
+.thr{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0;font-size:12px;color:var(--mute)}
+.thr span{background:#f1f3f5;border-radius:4px;padding:1px 6px}
+.thr span.over{background:#e6defa;color:#4a2f9e}
+pre.reg{white-space:pre-wrap;background:#f6f7f9;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:340px;overflow:auto}
+textarea#brief{width:100%;min-height:210px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid #b9c0c8;border-radius:6px}
+input.v{width:92px;font:inherit;padding:2px 5px;border:1px solid #b9c0c8;border-radius:4px;text-align:right}
+input.v.edited,select.edited{background:#f1ecfd;border-color:#8b6fd6}
+td.src{color:var(--mute);font-size:12px}
+td.h{white-space:nowrap}
+td.h input.v{width:66px}
+.warn{background:var(--badbg);color:var(--bad);border:1px solid #f2b8b0;border-radius:6px;padding:6px 9px;margin:6px 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;vertical-align:-1px;margin-right:4px;border:1px solid #556}
+ul.plain{margin:4px 0 4px 18px;padding:0}
+ul.plain li{margin:3px 0}
+h4{margin:12px 0 4px;font-size:13px}
+.small{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>R&amp;C siting check &ndash; Lot 1 (#8) Powell Street, Reservoir VIC 3073</h1>
+  <div class="sub" id="subline"></div>
+</header>
+<div class="banner"><b>Indicative check only.</b> Darebin Council decides the Report and Consent. The building surveyor and the builder confirm. This is not legal or surveying advice. Plan values are scaled from the contract plans, not surveyed.</div>
+
+<div class="wrap">
+  <section class="card" id="planBox" aria-label="Site plan">
+    <h2>Site plan <span class="hint">&ndash; drag the house, or click the plan and use the arrow keys</span></h2>
+    <svg id="plan" tabindex="0" role="img" aria-label="Scaled site plan showing the lot, the house footprint and the neighbour's windows"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="controls">
+      <label>East (+) / west (&minus;) mm<input type="number" id="dx" step="1" value="0"></label>
+      <label>North (+) / south (&minus;) mm<input type="number" id="dy" step="1" value="0"></label>
+      <label>Arrow key step<select id="step"><option value="1">1 mm</option><option value="5">5 mm</option><option value="10" selected>10 mm</option><option value="50">50 mm</option><option value="100">100 mm</option></select></label>
+      <div class="nudge" aria-label="Nudge buttons"><span></span><button data-n="up" aria-label="North">&uarr;</button><span></span><button data-n="left" aria-label="West">&larr;</button><button data-n="down" aria-label="South">&darr;</button><button data-n="right" aria-label="East">&rarr;</button></div>
+      <button id="reset">Reset to plan position</button>
+    </div>
+    <div class="views"><span class="hint">View:</span> <button data-v="house">House</button><button data-v="windows">No. 10 windows</button><button data-v="lot">Whole lot</button> <span class="hint">Shift + arrow = 10 x step</span></div>
+    <h4>Live setbacks (mm, measured parallel to the side boundaries, as the plan prints them)</h4>
+    <div id="setbacks"></div>
+    <div class="strip" id="strip" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="rightBox">
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-t="summary">Summary</button>
+      <button role="tab" data-t="checks">Checks</button>
+      <button role="tab" data-t="inputs">Inputs</button>
+      <button role="tab" data-t="rules">Rules and sources</button>
+      <button role="tab" data-t="notes">Assumptions</button>
+    </div>
+    <div class="panel" id="p-summary"></div>
+    <div class="panel" id="p-checks" hidden></div>
+    <div class="panel" id="p-inputs" hidden></div>
+    <div class="panel" id="p-rules" hidden></div>
+    <div class="panel" id="p-notes" hidden></div>
+  </section>
+</div>
+
+<script>
+/* Siting checker engine: pure functions, no DOM. All lengths in mm unless stated.
+   Frame: x = mm east of the west boundary, y = mm north of the front boundary line at the west corner.
+   Rules come from data/regulations.json (Building Regulations 2018, Version 032) and data/vpp.json (VPP cl 54.02).
+   Every threshold below is the default read from that text; the page lets the user override each one. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Engine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ---------- thresholds (defaults; each cites the regulation text it comes from) ---------- */
+  var THRESHOLDS = [
+    { id: 'a23_base', label: 'Side/rear setback, base', value: 1000, unit: 'mm', reg: '79(2) / Std A2-3', quote: 'at least 1 metre' },
+    { id: 'a23_start', label: 'Height above which the setback grows', value: 3600, unit: 'mm', reg: '79(2) / Std A2-3', quote: '0.3 metres for every metre of height over 3.6 metres' },
+    { id: 'a23_rate1', label: 'Added setback per metre of height (3.6 to 6.9 m)', value: 0.3, unit: 'm per m', reg: '79(2) / Std A2-3', quote: '0.3 metres for every metre of height over 3.6 metres up to 6.9 metres' },
+    { id: 'a23_mid', label: 'Height above which the steeper rate applies', value: 6900, unit: 'mm', reg: '79(2) / Std A2-3', quote: 'up to 6.9 metres, plus 1 metre for every metre of height over 6.9 metres' },
+    { id: 'a23_rate2', label: 'Added setback per metre of height (over 6.9 m)', value: 1.0, unit: 'm per m', reg: '79(2) / Std A2-3', quote: '1 metre for every metre of height over 6.9 metres' },
+    { id: 'eave_enc', label: 'Eaves, fascia, gutters: encroachment limit', value: 600, unit: 'mm', reg: '79(3)(e)', quote: 'eaves, fascia and gutters, if the encroachment is not more than 600 mm' },
+    { id: 'porch_enc79', label: 'Porches, flues, services: encroachment limit', value: 500, unit: 'mm', reg: '79(4)', quote: 'may encroach into the setback distance required by subregulation (2) by not more than 500 mm' },
+    { id: 'wall_within', label: 'Wall counts as on the boundary within', value: 200, unit: 'mm', reg: '80(1)(a)', quote: 'on or within 200 mm of a side or rear boundary' },
+    { id: 'r80_len_base', label: 'Boundary wall length: fixed part', value: 10000, unit: 'mm', reg: '80(3)(b)', quote: '10 m plus 25% of the remaining length of the boundary of the adjoining allotment' },
+    { id: 'r80_len_pct', label: 'Boundary wall length: share of remaining boundary', value: 25, unit: '%', reg: '80(3)(b)', quote: '10 m plus 25% of the remaining length of the boundary' },
+    { id: 'r80_avg', label: 'Boundary wall: maximum average height', value: 3200, unit: 'mm', reg: '80(4)(a)', quote: 'an average height of 3⋅2 m' },
+    { id: 'r80_skip', label: 'Lengths lower than this are left out of the average', value: 2000, unit: 'mm', reg: '80(4)(a)', quote: 'after excluding any length that is less than 2 m in height' },
+    { id: 'r80_max', label: 'Boundary wall: maximum height', value: 3600, unit: 'mm', reg: '80(4)(b)', quote: 'a maximum height of 3⋅6 m' },
+    { id: 'r81_court_area', label: 'Light court: minimum area', value: 3, unit: 'm²', reg: '81(1)', quote: 'a minimum area of 3 m²' },
+    { id: 'r81_court_dim', label: 'Light court: minimum dimension', value: 1000, unit: 'mm', reg: '81(1)', quote: 'a minimum dimension of 1 m clear to the sky' },
+    { id: 'r81_avg_h', label: 'Wall average height above which the half-height rule applies', value: 3000, unit: 'mm', reg: '81(3)', quote: 'A wall or carport with an average height of more than 3 m' },
+    { id: 'r81_half', label: 'Setback from the window, as a share of wall height', value: 0.5, unit: 'x height', reg: '81(3)', quote: 'at least half the height of the wall or carport' },
+    { id: 'r81_arc', label: 'Arc angle about the window', value: 55, unit: 'deg', reg: '81(3)', quote: 'within a 55° angle in the horizontal plane about a vertical axis through the centre of the window' },
+    { id: 'r81_swing', label: 'Arc may be swung to no less than', value: 35, unit: 'deg', reg: '81(4)', quote: 'swung to not less than 35° from the plane of the wall containing the window' },
+    { id: 'r74_cap', label: 'Table A2-1 cap on the front setback', value: 6000, unit: 'mm', reg: '74(2) / Table A2-1', quote: 'or 6 metres, whichever is the lesser' },
+    { id: 'r74_enc', label: 'Front encroachment limit (porches, eaves and similar)', value: 2500, unit: 'mm', reg: '74(3)', quote: 'may encroach into the setback distance required by subregulation (1) or (2) by not more than 2·5 m' },
+    { id: 'r74_porch_h', label: 'Porch/verandah height for the front encroachment', value: 3600, unit: 'mm', reg: '74(3)(a)', quote: 'a maximum height of less than 3·6 m above natural ground level' }
+  ];
+
+  var RANK = { new: 5, worse: 4, covered: 3, no_longer: 2, not_required: 1 };
+  var STATUS_LABEL = {
+    not_required: 'Not required',
+    covered: 'Required, covered by lodged R&C',
+    worse: 'Required, variation now worse than lodged',
+    new: 'Newly triggered',
+    no_longer: 'No longer required'
+  };
+
+  function thresholdDefaults() { var o = {}; THRESHOLDS.forEach(function (t) { o[t.id] = t.value; }); return o; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /* Working configuration built from plan-503180.json */
+  function buildConfig(plan) {
+    var i = plan.inputs;
+    return {
+      lot: clone(plan.lot.polygon),
+      pieces: clone(plan.pieces),
+      segments: clone(plan.segments).map(function (s) {
+        s.havg_auto = s.havg == null;
+        if (s.havg_auto) s.havg = (s.hmin + s.hmax) / 2;
+        return s;
+      }),
+      windows: clone(plan.no10.windows),
+      eaves: { W: i.eaves.W.value, E: i.eaves.E.value, N: i.eaves.N.value, S: i.eaves.S.value },
+      reg74: {
+        schedule_mm: i.reg74.schedule_mm.value, override_mm: i.reg74.override_mm.value,
+        nbr_east_front_mm: i.reg74.nbr_east_front_mm.value, nbr_west_front_mm: i.reg74.nbr_west_front_mm.value
+      },
+      reg80: { boundary_length_mm: i.reg80.boundary_length_mm.value, existing_wall_mm: i.reg80.existing_wall_mm.value },
+      reg79: { treat_boundary_wall: i.reg79.treat_boundary_wall.value, height_basis: i.reg79.height_basis.value },
+      th: thresholdDefaults(),
+      tolerance_mm: i.baseline_tolerance_mm.value,
+      lodged: clone(plan.lodged)
+    };
+  }
+
+  /* ---------- geometry ---------- */
+  function lineY(p, q, x) { return p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]); }
+  function frontY(cfg, x) { return lineY(cfg.lot[0], cfg.lot[1], x); }
+  function rearY(cfg, x) { return lineY(cfg.lot[3], cfg.lot[2], x); }
+  function westX(cfg) { return cfg.lot[0][0]; }
+  function eastX(cfg) { return cfg.lot[1][0]; }
+  function moveSeg(s, dx, dy) { return { a: [s.a[0] + dx, s.a[1] + dy], b: [s.b[0] + dx, s.b[1] + dy] }; }
+  function segLen(a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1]); }
+
+  /* Setback of a segment from the boundary it faces, measured parallel to the side boundaries (as the plan prints it). */
+  function setbackOf(cfg, faces, a, b) {
+    switch (faces) {
+      case 'W': return Math.min(a[0], b[0]) - westX(cfg);
+      case 'E': return eastX(cfg) - Math.max(a[0], b[0]);
+      case 'S': return Math.min(a[1] - frontY(cfg, a[0]), b[1] - frontY(cfg, b[0]));
+      case 'N': return Math.min(rearY(cfg, a[0]) - a[1], rearY(cfg, b[0]) - b[1]);
+    }
+    return NaN;
+  }
+
+  /* Standard A2-3 (cl 54.02-3) / Reg 79(2): required setback for a wall of height h (mm). */
+  function requiredA23(h, th) {
+    var base = th.a23_base, start = th.a23_start, mid = th.a23_mid;
+    if (h <= start) return base;
+    if (h <= mid) return base + th.a23_rate1 * (h - start);
+    return base + th.a23_rate1 * (mid - start) + th.a23_rate2 * (h - mid);
+  }
+
+  function heightOf(seg, basis) { return basis === 'avg' ? seg.havg : seg.hmax; }
+
+  function fmt(n, dp) {
+    if (n === null || n === undefined || !isFinite(n)) return '–';
+    var d = dp === undefined ? 0 : dp;
+    var s = Math.abs(n).toFixed(d);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (n < 0 && Number(s) !== 0 ? '-' : '') + parts.join('.');
+  }
+  function r1(n) { return Math.round(n * 10) / 10; }
+
+  function item(o) {
+    // o: id, reg, label, rule, formula, inputs[], actual, required, unit, applicable, note, mode ('min' actual >= required, 'max' actual <= required)
+    var mode = o.mode || 'min';
+    var applicable = o.applicable !== false;
+    var shortfall = mode === 'min' ? Math.max(0, o.required - o.actual) : Math.max(0, o.actual - o.required);
+    var pass = shortfall <= 1e-9;
+    return {
+      id: o.id, reg: o.reg, label: o.label, rule: o.rule, formula: o.formula, inputs: o.inputs || [],
+      actual: o.actual, required: o.required, unit: o.unit || 'mm', mode: mode, applicable: applicable,
+      pass: pass, fail: applicable && !pass, shortfall: applicable ? shortfall : 0,
+      margin: mode === 'min' ? o.actual - o.required : o.required - o.actual, note: o.note || ''
+    };
+  }
+
+  /* ---------- the evaluation at a given position ---------- */
+  function evaluate(cfg, dx, dy) {
+    var th = cfg.th;
+    var segs = cfg.segments.map(function (s) {
+      var m = moveSeg(s, dx, dy);
+      var sb = setbackOf(cfg, s.faces, m.a, m.b);
+      var h = heightOf(s, cfg.reg79.height_basis);
+      return { id: s.id, label: s.label, faces: s.faces, storey: s.storey, kind: s.kind, boundary_wall: !!s.boundary_wall,
+        a: m.a, b: m.b, setback: sb, hmin: s.hmin, hmax: s.hmax, havg: s.havg, h: h, eaves: s.eaves, length: segLen(m.a, m.b) };
+    });
+
+    var setbacks = {};
+    ['W', 'E', 'N', 'S'].forEach(function (f) {
+      var best = null;
+      segs.forEach(function (s) { if (s.faces === f && (best === null || s.setback < best.setback)) best = s; });
+      setbacks[f] = best ? { value: best.setback, id: best.id, label: best.label } : null;
+    });
+
+    var res = { offset: { dx: dx, dy: dy }, segs: segs, setbacks: setbacks, items: [], byReg: { '74': [], '79': [], '80': [], '81': [] } };
+    function add(it) { res.items.push(it); res.byReg[it.reg].push(it); }
+    res.warnings = segs.filter(function (s) { return s.setback < -1e-9; }).map(function (s) {
+      return s.label + ' is over the ' + { W: 'west', E: 'east', N: 'rear', S: 'front' }[s.faces] + ' boundary by ' + fmt(-s.setback) + ' mm. The plan position is no longer buildable here.';
+    });
+
+    /* ----- Reg 80 first, because Reg 79(5) depends on it ----- */
+    var r80 = {}, within = th.wall_within;
+    ['W', 'E', 'N'].forEach(function (f) {
+      var ws = segs.filter(function (s) { return s.faces === f && s.kind === 'wall' && s.setback <= within + 1e-9; });
+      var len = 0, area = 0, hmax = 0, lenAvg = 0;
+      ws.forEach(function (s) {
+        len += s.length; if (s.hmax > hmax) hmax = s.hmax;
+        if (s.hmax >= th.r80_skip) { area += s.length * s.havg; lenAvg += s.length; }
+      });
+      var avg = lenAvg > 0 ? area / lenAvg : 0;
+      var rest = Math.max(0, cfg.reg80.boundary_length_mm - th.r80_len_base);
+      var limit = Math.max(cfg.reg80.existing_wall_mm || 0, th.r80_len_base + th.r80_len_pct / 100 * rest);
+      var applies = ws.length > 0;
+      var side = { W: 'west', E: 'east', N: 'rear' }[f];
+      var common = [
+        { k: 'Wall length on or within ' + fmt(within) + ' mm of the ' + side + ' boundary', v: len, u: 'mm' },
+        { k: 'Walls counted', v: ws.map(function (s) { return s.label; }).join('; ') || 'none', u: '' }
+      ];
+      var iLen = item({ id: '80_' + f + '_len', reg: '80', applicable: applies, mode: 'max',
+        label: 'Wall on ' + side + ' boundary: length', rule: 'Reg 80(3)(b): length must not exceed the greater of the abutting existing wall length and 10 m + 25% of the remaining boundary length',
+        formula: 'limit = max(existing abutting wall, 10,000 + 25% × (boundary length − 10,000))',
+        inputs: common.concat([{ k: 'Boundary length of adjoining allotment', v: cfg.reg80.boundary_length_mm, u: 'mm' }, { k: 'Existing abutting wall', v: cfg.reg80.existing_wall_mm, u: 'mm' }, { k: 'Limit', v: limit, u: 'mm' }]),
+        actual: len, required: limit });
+      var iAvg = item({ id: '80_' + f + '_avg', reg: '80', applicable: applies, mode: 'max',
+        label: 'Wall on ' + side + ' boundary: average height', rule: 'Reg 80(4)(a): average height must not exceed 3⋅2 m (lengths under 2 m high left out)',
+        formula: 'average = sum(length × average height) / sum(length)',
+        inputs: common.concat([{ k: 'Average height', v: avg, u: 'mm' }, { k: 'Limit', v: th.r80_avg, u: 'mm' }]),
+        actual: avg, required: th.r80_avg });
+      var iMax = item({ id: '80_' + f + '_max', reg: '80', applicable: applies, mode: 'max',
+        label: 'Wall on ' + side + ' boundary: maximum height', rule: 'Reg 80(4)(b): maximum height must not exceed 3⋅6 m',
+        formula: 'maximum height of any counted wall',
+        inputs: common.concat([{ k: 'Maximum height', v: hmax, u: 'mm' }, { k: 'Limit', v: th.r80_max, u: 'mm' }]),
+        actual: hmax, required: th.r80_max });
+      r80[f] = { applies: applies, length: len, avg: avg, hmax: hmax, limit: limit, complies: applies ? (iLen.pass && iAvg.pass && iMax.pass) : true, segIds: ws.map(function (s) { return s.id; }) };
+      add(iLen); add(iAvg); add(iMax);
+    });
+    res.r80 = r80;
+
+    /* ----- Reg 79 ----- */
+    segs.forEach(function (s) {
+      if ((s.faces !== 'W' && s.faces !== 'E' && s.faces !== 'N') || (s.kind !== 'wall' && s.kind !== 'porch')) return;
+      var onBoundary = s.setback <= within + 1e-9;
+      var req = requiredA23(s.h, th);
+      var allow = s.kind === 'porch' ? th.porch_enc79 : 0;
+      var applicable = true, note = '';
+      if (onBoundary) {
+        if (s.kind === 'wall' && r80[s.faces].complies) { applicable = false; note = 'Reg 79(5): this wall complies with Reg 80, so Reg 79 does not apply.'; }
+        else if (s.kind === 'wall' && cfg.reg79.treat_boundary_wall) { note = 'Reg 79(5) does not exempt this wall because it does not comply with Reg 80, so Reg 79 is applied to it (interpretation, confirm).'; }
+        else if (s.kind === 'wall') { applicable = false; note = 'Boundary wall not tested under Reg 79 (setting turned off).'; }
+      }
+      add(item({ id: '79_' + s.id, reg: '79', applicable: applicable, label: s.label + ' – setback',
+        rule: 'Reg 79(2): set back at least the Standard A2-3 distance (cl 54.02-3)',
+        formula: 'required = 1,000 + 0.3 × (h − 3,600) for h up to 6,900; then + 1.0 per metre over 6,900' + (allow ? '; porch may encroach ' + allow + ' (Reg 79(4)(a))' : ''),
+        inputs: [{ k: 'Wall height used (' + (cfg.reg79.height_basis === 'avg' ? 'average' : 'maximum') + ')', v: s.h, u: 'mm' }, { k: 'Required by A2-3', v: req, u: 'mm' }, { k: 'Encroachment allowed', v: allow, u: 'mm' }, { k: 'Setback to ' + { W: 'west', E: 'east', N: 'rear' }[s.faces] + ' boundary', v: s.setback, u: 'mm' }],
+        actual: s.setback + allow, required: req, note: note }));
+      var eaveP = s.eaves && s.eaves !== 'none' ? cfg.eaves[s.eaves] : 0;
+      if (s.kind === 'wall' && !onBoundary && eaveP > 0) {
+        var enc = Math.max(0, req - (s.setback - eaveP));
+        add(item({ id: '79e_' + s.id, reg: '79', label: s.label + ' – eaves', mode: 'max',
+          rule: 'Reg 79(3)(e): eaves, fascia and gutters may encroach not more than 600 mm',
+          formula: 'encroachment = max(0, required − (setback − eave projection))',
+          inputs: [{ k: 'Required by A2-3', v: req, u: 'mm' }, { k: 'Setback to wall', v: s.setback, u: 'mm' }, { k: 'Eave projection', v: eaveP, u: 'mm' }, { k: 'Encroachment', v: enc, u: 'mm' }],
+          actual: enc, required: th.eave_enc }));
+      }
+    });
+
+    /* ----- Reg 81 ----- */
+    var opp = segs.filter(function (s) { return s.faces === 'W' && (s.kind === 'wall' || s.kind === 'porch'); });
+    res.reg81 = [];
+    cfg.windows.forEach(function (w) {
+      var yc = (w.y0 + w.y1) / 2, ww = Math.abs(w.y1 - w.y0);
+      var rec = { id: w.id, label: w.label, habitable: w.habitable, yc: yc, xw: w.x, width: ww, opposite: [], depth: Infinity, area: Infinity };
+      var half = th.r81_arc / 2, swing = th.r81_swing;
+      var cMin = swing + half, cMax = 180 - swing - half; // allowed arc centres, measured from the plane of the window wall
+      opp.forEach(function (s) {
+        var d = s.a[0] - w.x; if (d <= 0 && s.b[0] - w.x <= 0) return;
+        var ya = Math.min(s.a[1], s.b[1]), yb = Math.max(s.a[1], s.b[1]);
+        var ang = function (p) { return Math.atan2(p[0] - w.x, p[1] - yc) * 180 / Math.PI; };
+        var t1 = ang(s.a), t2 = ang(s.b), lo = Math.min(t1, t2), hi = Math.max(t1, t2);
+        // The arc can be swung between centres cMin and cMax. It cannot be avoided only when the wall spans the direction straight out from the window.
+        var unavoidable = (lo <= cMin + half + 1e-9) && (hi >= cMax - half - 1e-9);
+        var ep = s.eaves && s.eaves !== 'none' && s.setback > within ? cfg.eaves[s.eaves] : 0;
+        rec.opposite.push({ id: s.id, label: s.label, dist: Math.min(s.a[0], s.b[0]) - w.x, angLo: lo, angHi: hi, inArc: unavoidable, havg: s.havg, h: s.havg, length: s.length, eave: ep, spans: ya <= yc && yc <= yb });
+      });
+      rec.opposite = rec.opposite.filter(function (o) { return o.inArc; });
+      res.reg81.push(rec);
+      var hab = w.habitable;
+      var nearest = null;
+      rec.opposite.forEach(function (o) { var clear = o.dist - o.eave; if (nearest === null || clear < nearest.clear) nearest = { clear: clear, o: o }; });
+      var depth = nearest ? nearest.clear : Infinity;
+      var clen = w.court_length != null ? w.court_length : (nearest ? nearest.o.length : Infinity);
+      rec.depth = depth; rec.courtLength = clen; rec.area = isFinite(depth) && isFinite(clen) ? depth * clen / 1e6 : Infinity;
+      if (nearest) {
+        add(item({ id: '81c_' + w.id, reg: '81', applicable: hab, label: w.label + ' – light court, minimum dimension',
+          rule: 'Reg 81(1): light court with a minimum dimension of 1 m clear to the sky',
+          formula: 'court depth = distance from window to the nearest wall opposite it (less any eave overhang)',
+          inputs: [{ k: 'Nearest opposite wall', v: nearest.o.label, u: '' }, { k: 'Distance window to wall', v: nearest.o.dist, u: 'mm' }, { k: 'Eave overhang', v: nearest.o.eave, u: 'mm' }, { k: 'Court depth', v: depth, u: 'mm' }],
+          actual: depth, required: th.r81_court_dim }));
+        add(item({ id: '81a_' + w.id, reg: '81', applicable: hab, unit: 'm²', label: w.label + ' – light court, area',
+          rule: 'Reg 81(1): light court with a minimum area of 3 m²',
+          formula: 'area = court depth × court length. The regulation does not define the length: default is the length of the opposite wall, editable.',
+          inputs: [{ k: 'Court depth', v: depth, u: 'mm' }, { k: 'Court length' + (w.court_length != null ? ' (your override)' : ' (length of opposite wall, assumed)'), v: clen, u: 'mm' }, { k: 'Area', v: rec.area, u: 'm²' }],
+          actual: rec.area, required: th.r81_court_area, note: 'Court length is an assumption; see Inputs.' }));
+      }
+      rec.opposite.forEach(function (o) {
+        var hEff = o.havg - (w.floor_offset || 0);
+        var applies = hab && hEff > th.r81_avg_h;
+        var req = th.r81_half * hEff;
+        add(item({ id: '81h_' + w.id + '_' + o.id, reg: '81', applicable: applies, label: w.label + ' – ' + o.label,
+          rule: 'Reg 81(3): a wall averaging more than 3 m high, within the 55° arc, must be at least half its height from the window',
+          formula: 'required distance = 0.5 × (average wall height − window floor level offset)',
+          inputs: [{ k: 'Average wall height', v: o.havg, u: 'mm' }, { k: 'Window floor level above ground (Reg 81(5))', v: w.floor_offset || 0, u: 'mm' }, { k: 'Required distance', v: req, u: 'mm' }, { k: 'Distance window to wall', v: o.dist, u: 'mm' }, { k: 'Wall spans angles (from plane of window wall)', v: r1(o.angLo) + '° to ' + r1(o.angHi) + '°', u: '' }],
+          actual: o.dist, required: req, note: applies ? '' : (hab ? 'Average height is not more than 3 m, so the half-height rule does not apply.' : 'Window treated as non-habitable.') }));
+      });
+    });
+
+    /* ----- Reg 74 ----- */
+    var nbr = [cfg.reg74.nbr_west_front_mm, cfg.reg74.nbr_east_front_mm].filter(function (v) { return v != null && v > 0; });
+    var tableA21 = nbr.length ? Math.min(Math.min.apply(null, nbr), th.r74_cap) : null;
+    var bench = null, benchSrc = '';
+    if (cfg.reg74.override_mm != null && cfg.reg74.override_mm > 0) { bench = cfg.reg74.override_mm; benchSrc = 'your override'; }
+    else if (cfg.reg74.schedule_mm != null && cfg.reg74.schedule_mm > 0) { bench = cfg.reg74.schedule_mm; benchSrc = 'zone schedule distance, Reg 74(1)'; }
+    else if (tableA21 != null) { bench = tableA21; benchSrc = 'Table A2-1 (cl 54.02-1), Reg 74(2)'; }
+    res.reg74 = { benchmark: bench, source: benchSrc, tableA21: tableA21, neighbours: nbr };
+    if (bench != null) {
+      segs.filter(function (s) { return s.faces === 'S'; }).forEach(function (s) {
+        var isPorch = s.kind === 'porch';
+        var allow = isPorch && s.h < th.r74_porch_h ? th.r74_enc : 0;
+        add(item({ id: '74_' + s.id, reg: '74', label: s.label + ' – front setback',
+          rule: 'Reg 74(1)/(2): set back from the street at least the benchmark; Reg 74(3): porches under 3⋅6 m high may encroach up to 2·5 m',
+          formula: 'required = benchmark' + (isPorch ? ' − porch allowance (only if under 3,600 high)' : ''),
+          inputs: [{ k: 'Benchmark (' + benchSrc + ')', v: bench, u: 'mm' }, { k: 'Wall/porch height', v: s.h, u: 'mm' }, { k: 'Encroachment allowed', v: allow, u: 'mm' }, { k: 'Setback to front boundary', v: s.setback, u: 'mm' }],
+          actual: s.setback + allow, required: bench }));
+      });
+    }
+    return res;
+  }
+
+  /* ---------- compare with the baseline (the lodged position) ---------- */
+  function compare(cfg, cur, base) {
+    var tolMm = cfg.tolerance_mm;
+    var baseById = {}; base.items.forEach(function (it) { baseById[it.id] = it; });
+    var curById = {}; cur.items.forEach(function (it) { curById[it.id] = it; });
+    var all = {}; cur.items.concat(base.items).forEach(function (it) { all[it.id] = it; });
+    var out = { items: [], regs: {} };
+    Object.keys(all).forEach(function (id) {
+      var c = curById[id], b = baseById[id], proto = all[id];
+      var nowFail = !!(c && c.fail), baseFail = !!(b && b.fail);
+      var tol = proto.unit === 'mm' ? tolMm : 0.01;
+      var status;
+      if (nowFail) {
+        if (baseFail) status = c.shortfall <= b.shortfall + tol ? 'covered' : 'worse';
+        else status = 'new';
+      } else status = baseFail ? 'no_longer' : 'not_required';
+      out.items.push({ id: id, reg: proto.reg, status: status, cur: c || null, base: b || null, label: proto.label });
+    });
+    ['74', '79', '80', '81'].forEach(function (reg) {
+      var its = out.items.filter(function (x) { return x.reg === reg; });
+      var worst = 'not_required';
+      its.forEach(function (x) { if (RANK[x.status] > RANK[worst]) worst = x.status; });
+      // A regulation that was not lodged and now fails is "newly triggered" even if an item matched.
+      out.regs[reg] = { status: worst, items: its, lodged: !!cfg.lodged['reg' + reg] };
+    });
+    var statuses = Object.keys(out.regs).map(function (k) { return out.regs[k].status; });
+    var worstAll = 'not_required';
+    statuses.forEach(function (s) { if (RANK[s] > RANK[worstAll]) worstAll = s; });
+    var verdict;
+    if (worstAll === 'new' || worstAll === 'worse') verdict = 'no';
+    else if (worstAll === 'covered') verdict = 'yes';
+    else verdict = 'none';
+    out.worst = worstAll; out.verdict = verdict;
+    return out;
+  }
+
+  /* ---------- text for Brandon ---------- */
+  function briefText(cfg, cur, base, cmp, meta) {
+    var L = [];
+    var off = cur.offset;
+    var sb = cur.setbacks;
+    function ln(s) { L.push(s); }
+    ln('Hi,');
+    ln('');
+    ln('Indicative R&C check for ' + meta.site + ' (Job ' + meta.job + '), using ' + meta.plan_revision + ' as the lodged position.');
+    ln('');
+    var moved = off.dx !== 0 || off.dy !== 0;
+    ln(moved ? 'House moved ' + fmt(Math.abs(off.dx)) + ' mm ' + (off.dx >= 0 ? 'east' : 'west') + ' and ' + fmt(Math.abs(off.dy)) + ' mm ' + (off.dy >= 0 ? 'north (towards the rear)' : 'south (towards the street)') + ' from the plan position.' : 'House is at the plan position.');
+    ln('Nearest setbacks: west ' + fmt(sb.W.value) + ' (' + sb.W.label + '), east ' + fmt(sb.E.value) + ' (' + sb.E.label + '), front ' + fmt(sb.S.value) + ', rear ' + fmt(sb.N.value) + ' mm.');
+    ln('');
+    ln(cmp.verdict === 'no' ? 'Short answer: the lodged R&Cs do not cover this position.' : cmp.verdict === 'yes' ? 'Short answer: every variation is no worse than lodged, so the lodged R&Cs still look to cover this position.' : 'Short answer: no variation is needed at this position.');
+    ln('');
+    ['74', '79', '80', '81'].forEach(function (reg) {
+      var r = cmp.regs[reg];
+      ln('Reg ' + reg + ': ' + STATUS_LABEL[r.status] + (r.lodged ? ' (lodged)' : ' (not lodged)'));
+      r.items.filter(function (x) { return x.status !== 'not_required'; }).forEach(function (x) {
+        var c = x.cur, b = x.base;
+        var u = (c || b).unit;
+        var d = u === 'mm' ? 0 : 2;
+        var cur_ = c && c.fail ? 'short by ' + fmt(c.shortfall, d) + ' ' + u : 'meets the rule';
+        var base_ = b && b.fail ? 'lodged position short by ' + fmt(b.shortfall, d) + ' ' + u : 'lodged position meets the rule';
+        ln('  - ' + x.label + ': ' + STATUS_LABEL[x.status] + '. Now ' + cur_ + '; ' + base_ + '.');
+      });
+    });
+    ln('');
+    ln('Assumptions to confirm: lodged R&Cs prepared at the Rev 02 siting; Reg 79 applied to the garage wall because it does not comply with Reg 80 (Reg 79(5)); No. 10 window positions scaled from the survey; both No. 10 windows treated as habitable as annotated; Reg 74 benchmark ' + (cur.reg74.benchmark != null ? fmt(cur.reg74.benchmark) + ' mm (' + cur.reg74.source + ')' : 'not derived') + '. Reg 79A (neighbour roof solar, Standard A5-2) is not assessed here.');
+    ln('');
+    ln('This is an indicative check only. Darebin decides the R&C, and the building surveyor and the builder confirm. It is not legal or surveying advice.');
+    ln('');
+    ln('Can you confirm the siting you want me to test next, and which version of the Regulations the lodged R&Cs were prepared against?');
+    return L.join('\n');
+  }
+
+  return { THRESHOLDS: THRESHOLDS, STATUS_LABEL: STATUS_LABEL, RANK: RANK, thresholdDefaults: thresholdDefaults, buildConfig: buildConfig, evaluate: evaluate, compare: compare, briefText: briefText,
+    requiredA23: requiredA23, setbackOf: setbackOf, frontY: frontY, rearY: rearY, fmt: fmt, clone: clone };
+});
+
+</script>
+<script>
+(function () {
+'use strict';
+var PLAN = {"about":"Dimensions for the siting checker, read from the 503180 contract plans (HIA contract plans, sheets 1 to 7, Rev 02 'Contract check' 14/10/26). Every value carries a status: printed (dimension or note printed on the plan), traced (scaled from the vector linework on the sheet and reconciled to a printed dimension), derived (calculated from printed values) or assumed (not on the plans; shown in the tool and flagged). Nothing here is surveyed. Edit any value in the tool.","job":"503180","site":"Lot 1 (#8) Powell Street, Reservoir VIC 3073","plan_revision":"Rev 02, 14/10/26 (contract check)","frame":{"x":"mm east of the west boundary at the front corner","y":"mm north (towards the rear), measured from the front boundary line at the west corner","note":"The front and rear boundaries are skewed (about 1.08 degrees). Setbacks are measured parallel to the side boundaries, which is how the plan prints them."},"lot":{"polygon":[[0,0],[12181,229],[12181,41379],[0,41150]],"source":"Sheet 1 site plan, traced; west boundary 41,150 reconciles to the printed length","status":"traced"},"pieces":[{"id":"garage","label":"Garage","storey":"G","kind":"garage","poly":[[0,11353],[5982,11353],[5982,11837],[5842,11837],[5842,17679],[2151,17679],[2151,17819],[0,17819]],"source":"Sheet 1 outline, traced; boundary wall length 6,466 vs 6.47 m printed on Elevation D (sheet 7)","status":"traced"},{"id":"house_g","label":"Ground floor","storey":"G","kind":"house","poly":[[2151,17679],[5842,17679],[5842,11837],[7319,11837],[7319,10030],[9635,10030],[9635,9571],[11201,9571],[11201,10424],[11023,10424],[11023,18481],[10310,18481],[10310,29466],[5155,29466],[5155,25151],[2151,25151]],"source":"Sheet 1 outline, traced; reconciled to printed setbacks 1,158 / 1,871 / 2,151 / 980","status":"traced"},{"id":"porch","label":"Porch and blade pier","storey":"G","kind":"porch","poly":[[5511,9444],[5982,9444],[5982,9673],[9635,9673],[9635,10030],[7319,10030],[7319,11837],[5982,11837],[5982,11353],[5511,11353]],"source":"Sheet 1 outline, traced","status":"traced"},{"id":"outdoor","label":"Outdoor living (roofed, open)","storey":"G","kind":"outdoor","poly":[[2151,25151],[5155,25151],[5155,29466],[5626,29466],[5626,31031],[2151,31031]],"source":"Sheet 1 outline, traced; sheet 4 prints outdoor living 5,400 deep","status":"traced"},{"id":"first","label":"First floor","storey":"F","kind":"first","poly":[[2160,11512],[5680,11512],[5680,10178],[10251,10178],[10251,29298],[2160,29298]],"source":"Sheet 5. East and west faces from the printed first-floor setbacks (1,930 east, 2,160 west). Front and rear faces scaled from the sheet 5 linework aligned to the garage on sheet 4 (about 100 mm). The 19,130 overall stud frame on sheet 5 is within 100 mm of the scaled length.","status":"traced"},{"id":"pier_e","label":"Pier (east)","storey":"G","kind":"pier","poly":[[10310,25163],[11112,25163],[11112,25965],[10310,25965]],"source":"Sheet 1 outline, traced. Height not dimensioned, so it is drawn but not checked.","status":"traced"}],"segments":[{"id":"g_garage_W","label":"Garage west wall","a":[0,11353],"b":[0,17819],"faces":"W","storey":"G","kind":"wall","boundary_wall":true,"hmin":3625,"hmax":4389,"havg":3876,"eaves":"none","source":"Sheet 7 Elev D: min 3,625, max 4,389 garage wall height from NGL; area 25.08 m2 / length 6.47 m = 3.876 m (printed average 3.88 m). Gutter on brickwork. On the boundary at the plan position.","status":"printed"},{"id":"g_house_W","label":"Ground floor west wall (behind garage)","a":[2151,17819],"b":[2151,25151],"faces":"W","storey":"G","kind":"wall","hmin":3268,"hmax":3268,"havg":3268,"eaves":"W","source":"Sheet 7 Elev D: 3,268 brick wall. Height at the front end of this wall not separately dimensioned (assumed the same).","status":"printed"},{"id":"f_W","label":"First floor west wall","a":[2160,11512],"b":[2160,29298],"faces":"W","storey":"F","kind":"wall","hmin":5592,"hmax":6765,"havg":null,"eaves":"W","source":"Sheet 7 Elev D: wall height from NGL 6,765 at the front end, 5,592 at the rear end. Average = mean of the two (assumed; NGL profile between them is not dimensioned).","status":"printed"},{"id":"g_porch_E","label":"Porch east face","a":[11201,9571],"b":[11201,10424],"faces":"E","storey":"G","kind":"porch","hmin":4139,"hmax":4139,"havg":4139,"eaves":"none","source":"Sheet 7 Elev D: porch encroaching height from NGL 4,139 (assumed the same on the east face). East setback 980 / 985 printed on sheet 1.","status":"printed"},{"id":"g_front_E","label":"Ground floor east wall (front part)","a":[11023,10424],"b":[11023,18481],"faces":"E","storey":"G","kind":"wall","hmin":3444,"hmax":3444,"havg":3444,"eaves":"E","source":"Sheet 6 Elev B: wall height from NGL 3,444. East setback 1,158 / 1,160 printed on sheet 1.","status":"printed"},{"id":"g_rear_E","label":"Ground floor east wall (rear part)","a":[10310,18481],"b":[10310,29466],"faces":"E","storey":"G","kind":"wall","hmin":3268,"hmax":3268,"havg":3268,"eaves":"E","source":"Sheet 6 Elev B: 3,268 wall height. East setback 1,871 / 1,880 printed on sheet 1.","status":"printed"},{"id":"f_E","label":"First floor east wall","a":[10251,10178],"b":[10251,29298],"faces":"E","storey":"F","kind":"wall","hmin":5565,"hmax":6245,"havg":null,"eaves":"E","source":"Sheet 6 Elev B: wall height from NGL 6,245 at the front end, 5,565 at the rear end. First floor east setback 1,930 printed on sheet 1. Average = mean of the two (assumed).","status":"printed"},{"id":"g_main_N","label":"Ground floor rear wall","a":[5155,29466],"b":[10310,29466],"faces":"N","storey":"G","kind":"wall","hmin":3268,"hmax":3268,"havg":3268,"eaves":"N","source":"Sheet 7 Elev C: 3,268 wall height.","status":"printed"},{"id":"f_N","label":"First floor rear wall","a":[2160,29298],"b":[10251,29298],"faces":"N","storey":"F","kind":"wall","hmin":5565,"hmax":5592,"havg":null,"eaves":"N","source":"Rear-end heights from Elev B (5,565) and Elev D (5,592).","status":"printed"},{"id":"g_pier_S","label":"Blade pier (front)","a":[5511,9444],"b":[5982,9444],"faces":"S","storey":"G","kind":"wall","hmin":4065,"hmax":4065,"havg":4065,"eaves":"none","source":"Sheet 7 Elev D: blade wall height from NGL 4,065.","status":"printed"},{"id":"g_porch_S","label":"Porch beam (front)","a":[5982,9673],"b":[9635,9673],"faces":"S","storey":"G","kind":"porch","hmin":4139,"hmax":4139,"havg":4139,"eaves":"none","source":"Sheet 7 Elev D: porch encroaching height from NGL 4,139.","status":"printed"},{"id":"g_blade_S","label":"Porch box (front, east)","a":[9635,9571],"b":[11201,9571],"faces":"S","storey":"G","kind":"porch","hmin":4139,"hmax":4139,"havg":4139,"eaves":"none","source":"Height assumed to match the porch (4,139).","status":"assumed"},{"id":"g_garage_S","label":"Garage front wall","a":[0,11353],"b":[5842,11353],"faces":"S","storey":"G","kind":"wall","hmin":4389,"hmax":4389,"havg":4389,"eaves":"none","source":"Sheet 7 Elev D: max garage wall height from NGL 4,389 (at the front end).","status":"printed"},{"id":"f_S_bed1","label":"First floor front (Bed 1)","a":[5680,10178],"b":[10251,10178],"faces":"S","storey":"F","kind":"wall","hmin":6245,"hmax":6245,"havg":6245,"eaves":"S","source":"Height assumed to match the east front end (6,245).","status":"assumed"},{"id":"f_S_retreat","label":"First floor front (Retreat)","a":[2160,11512],"b":[5680,11512],"faces":"S","storey":"F","kind":"wall","hmin":6765,"hmax":6765,"havg":6765,"eaves":"S","source":"Height assumed to match the west front end (6,765).","status":"assumed"}],"no10":{"label":"No. 10 Powell Street (adjoining, west)","wall_line":{"a":[-1527,11124],"b":[-1477,24502],"source":"Sheet 1 survey linework, scaled. Drawn as dashed pieces; passes through the centre of both window symbols.","status":"traced"},"eave_line":{"a":[-1095,10717],"b":[-980,25481],"source":"Sheet 1 survey linework, scaled; about 1,049 mm to the eave printed on the survey.","status":"traced"},"windows":[{"id":"W1","label":"No. 10 window 1 (front)","x":-1515,"y0":12677,"y1":13836,"habitable":true,"floor_offset":0,"court_length":null,"source":"Sheet 1 survey, scaled (about 100 mm). Annotated HABITABLE on the survey. A markup on the earlier (501625) plans said one of these may be a bathroom: not confirmed.","status":"traced"},{"id":"W2","label":"No. 10 window 2 (rear)","x":-1502,"y0":16139,"y1":17221,"habitable":true,"floor_offset":0,"court_length":null,"source":"Sheet 1 survey, scaled (about 100 mm). Annotated HABITABLE on the survey.","status":"traced"}]},"inputs":{"eaves":{"W":{"value":600,"source":"Sheets 6 and 7: 600 eave from frame","status":"printed"},"E":{"value":600,"source":"Sheet 6 Elev B: 600 eave from frame","status":"printed"},"N":{"value":600,"source":"Sheet 7 Elev C: 600 eave from frame","status":"printed"},"S":{"value":450,"source":"Sheet 6 Elev A: 450 eave from frame (one of 450 / 600 shown)","status":"printed"}},"reg74":{"schedule_mm":{"value":null,"source":"Zone schedule (HCTZ2) street setback: schedule text not supplied. Leave blank to use Table A2-1.","status":"missing"},"override_mm":{"value":null,"source":"Your own benchmark (for example the 9 m the plans refer to). Blank = not used.","status":"assumed"},"nbr_east_front_mm":{"value":8600,"source":"Sheet 1: front wall setback of the east neighbour, read at 8.6 m","status":"printed"},"nbr_west_front_mm":{"value":null,"source":"No. 10 front wall setback: not dimensioned. Scales at roughly 11 m on sheet 1. It does not change the result while it is 6 m or more.","status":"missing"}},"reg80":{"boundary_length_mm":{"value":41150,"source":"Length of the shared west boundary (lot polygon). Assumed to be 'the boundary of the adjoining allotment' for Reg 80(3)(b): confirm.","status":"assumed"},"existing_wall_mm":{"value":0,"source":"Existing wall of No. 10 on or within 200 mm of the boundary: none seen on the survey. Assumed 0.","status":"assumed"},"printed_area_m2":{"value":25.08,"source":"Sheet 7 Elev D: area on boundary 25.08 m2","status":"printed"},"printed_length_m":{"value":6.47,"source":"Sheet 7 Elev D: length on boundary 6.47 m","status":"printed"},"printed_average_m":{"value":3.88,"source":"Sheet 7 Elev D: average wall height on boundary 3.88 m","status":"printed"}},"reg79":{"treat_boundary_wall":{"value":true,"source":"Reg 79(5) exempts only a wall that complies with Reg 80. The garage wall does not (average and maximum height), so this tool applies Reg 79 to it. Interpretation: confirm with Brandon / the surveyor.","status":"assumed"},"height_basis":{"value":"max","source":"Setback is tested at the highest point of each wall (conservative). Switch to 'avg' to test at the average.","status":"assumed"}},"baseline_tolerance_mm":{"value":5,"source":"A variation is called 'worse than lodged' only if the shortfall grows by more than this.","status":"assumed"}},"lodged":{"reg74":false,"reg79":true,"reg80":true,"reg81":true,"baseline":"The Rev 02 (14/10/26) siting of 503180 is used as the lodged baseline. The lodged Reports and Consents themselves have not been seen, so their stated shortfalls are not used. Confirm.","source":"Brief: Reg 79, 80 and 81 lodged; Brandon says Reg 74 is not required."},"printed_refs":[{"label":"Front setback printed on Elev D","value":"9,537","source":"Sheet 7"},{"label":"First floor projection setback printed on Elev D","value":"9,000","source":"Sheet 7"},{"label":"Wall on boundary (area / length / average height)","value":"25.08 m2 / 6.47 m / 3.88 m","source":"Sheet 7"},{"label":"Garage wall height from NGL (min / max)","value":"3,625 / 4,389","source":"Sheet 7"},{"label":"First floor wall height from NGL, west (front / rear)","value":"6,765 / 5,592","source":"Sheet 7"},{"label":"First floor wall height from NGL, east (front / rear)","value":"6,245 / 5,565","source":"Sheet 6"}],"reconciliation":[{"what":"East setback, front ground floor wall","printed":"1,158 / 1,160","traced":1158},{"what":"East setback, rear ground floor wall","printed":"1,871 / 1,880","traced":1871},{"what":"East setback, porch box","printed":"980 / 985","traced":980},{"what":"West setback, ground floor behind garage","printed":"2,151 / 2,160","traced":2151},{"what":"Garage wall on boundary, length","printed":"6.47 m (6,466 on sheet 1)","traced":6466},{"what":"Garage front, setback parallel to the side boundary","printed":"11,250 / 11,353","traced":11353}]};
+var REGS = {"about":"Verbatim text of the Building Regulations 2018 (Vic) provisions used by the siting checker. Not edited. The decimal point in the source is a raised dot (· or ⋅); every number was checked against the Word source and the authorised PDF.","instrument":"Building Regulations 2018 (Vic)","version":"Version 032","in_force_from":"2026-10-27","prior_version":{"version":"Version 031","in_force":"2026-09-01 to 2026-10-26"},"source_urls":{"in_force_page":"https://www.legislation.vic.gov.au/in-force/statutory-rules/building-regulations-2018","version_032_word":"https://content.legislation.vic.gov.au/sites/default/files/2026-10/18-38sr032.docx","version_032_authorised_pdf":"https://content.legislation.vic.gov.au/sites/default/files/2026-10/18-38sra032-authorised.pdf","version_031_word":"https://content.legislation.vic.gov.au/sites/default/files/2026-09/18-38sr031.docx","amending_regulations_page":"https://www.legislation.vic.gov.au/as-made/statutory-rules/building-amendment-siting-and-other-matters-regulations-2026/173","amending_regulations_word":"https://content.legislation.vic.gov.au/sites/default/files/2026-10/26-173sr.docx","amending_regulations_authorised_pdf":"https://content.legislation.vic.gov.au/sites/default/files/2026-10/26-173sra-authorised.pdf"},"fetched":"2026-12-04","amending_instrument":{"name":"Building Amendment (Siting and Other Matters) Regulations 2026","number":"S.R. No. 173/2026","made_and_commenced":"2026-10-27","transitional_provisions":"None found in S.R. No. 173/2026: it has no commencement, savings or transitional regulation of its own, so the amended text applies from 27 Oct 2026 on its face. To be confirmed with Brandon / the building surveyor (which version the lodged Reports and Consents were prepared against)."},"pending_versions":"None found on the in-force page on the fetch date (Version 032 is the latest listed).","regulations":[{"reg":"74","heading":"74 Minimum street setbacks","version":"032","verbatim":"74 Minimum street setbacks\n\n(1) If—\n\n(a) an allotment is in a zone of a planning scheme specified in Schedule 6; and\n\n(b) a schedule to that zone specifies a setback from a street alignment—\n\na building on that allotment must be set back from a street alignment not less than the relevant setback specified for the street alignment in the schedule.\n\nReg. 74(2) substituted by S.R. No. 173/2026 reg. 9.\n\n(2) If subregulation (1) does not apply, a building on an allotment must be set back from a street alignment by a distance not less than the distance specified in Table A2-1 in clause 54.02-1 of the Victoria Planning Provisions for the relevant development context described in that Table.\n\n(3) The following may encroach into the setback distance required by subregulation (1) or (2) by not more than 2·5 m—\n\n(a) porches, verandahs and pergolas that have a maximum height of less than 3·6 m above natural ground level;\n\n(b) eaves, fascia and gutters;\n\n(c) sunblinds and shade sails;\n\n(d) permanent and fixed screens referred to in regulation 84(5)(d) or 84(6);\n\n(e) decks, steps or landings less than 800 mm in height.\n\n(4) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.\n\n(5) In this regulation street does not include lane, footway, alley or right of way.\n\n(6) For the purposes of this regulation, an allotment does not adjoin another allotment if its boundary only touches the boundary of the other allotment at one point (for example, at a corner).","prior_version_031_verbatim":"74 Minimum street setbacks\n\n(1) If—\n\n(a) an allotment is in a zone of a planning scheme specified in Schedule 6; and\n\n(b) a schedule to that zone specifies a setback from a street alignment—\n\na building on that allotment must be set back from a street alignment not less than the relevant setback specified for the street alignment in the schedule.\n\n(2) If subregulation (1) does not apply, a building must be set back from a street alignment not less than the distance specified in respect of that alignment in Table 74.\n\nTable 74—Street setbacks\n\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| Adjoining development context                                                                                                               | Minimum setback from front street alignment                                                                                                                            | Minimum setback from side street alignment                                                                                                                    |\n+=============================================================================================================================================+========================================================================================================================================================================+===============================================================================================================================================================+\n| Existing dwellings on adjoining allotments facing the same street                                                                           | The average distance of the setbacks of the front walls of the existing buildings on the adjoining allotments facing the front street, or 9 m, whichever is the lesser | Not applicable                                                                                                                                                |\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| Existing dwelling on one adjoining allotment facing the same street and no building on the other adjoining allotment facing the same street | The same distance as the setback of the front wall of the existing building on the adjoining allotment facing the same street, or 9 m, whichever is the lesser         | Not applicable                                                                                                                                                |\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| No existing dwellings on adjoining allotments facing the same street                                                                        | 6 m for a building facing a declared road                                                                                                                              | Not applicable                                                                                                                                                |\n|                                                                                                                                             |                                                                                                                                                                        |                                                                                                                                                               |\n|                                                                                                                                             | 4 m for a building facing any other street                                                                                                                             |                                                                                                                                                               |\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| Corner allotment                                                                                                                            | The same distance as the setback of the front wall of the existing building on the adjoining allotment facing the front street, or 9 m, whichever is the lesser        | The same distance as the setback of the front wall of the existing building on the adjoining allotment facing the side street or 2 m, whichever is the lesser |\n|                                                                                                                                             |                                                                                                                                                                        |                                                                                                                                                               |\n| If there is a building on the adjoining allotment facing the same street                                                                    |                                                                                                                                                                        |                                                                                                                                                               |\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| Corner allotment                                                                                                                            | 6 m for a building facing a declared road                                                                                                                              | 2 m                                                                                                                                                           |\n|                                                                                                                                             |                                                                                                                                                                        |                                                                                                                                                               |\n| If there is no building on the adjoining allotment facing the same street                                                                   | 4 m for a building facing any other street                                                                                                                             |                                                                                                                                                               |\n+---------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+\n\n(3) The following may encroach into the setback distance required by subregulation (1) or (2) by not more than 2·5 m—\n\n(a) porches, verandahs and pergolas that have a maximum height of less than 3·6 m above natural ground level;\n\n(b) eaves, fascia and gutters;\n\n(c) sunblinds and shade sails;\n\n(d) permanent and fixed screens referred to in regulation 84(5)(d) or 84(6);\n\n(e) decks, steps or landings less than 800 mm in height.\n\n(4) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.\n\n(5) In this regulation street does not include lane, footway, alley or right of way.\n\n(6) For the purposes of this regulation, an allotment does not adjoin another allotment if its boundary only touches the boundary of the other allotment at one point (for example, at a corner).","numbers_checked":[{"text":"2·5 m","meaning":"Reg 74(3): encroachment limit into the street setback","found_in_source_text":true},{"text":"3·6 m","meaning":"Reg 74(3)(a): porch/verandah/pergola maximum height","found_in_source_text":true},{"text":"800 mm","meaning":"Reg 74(3)(e): decks, steps, landings height limit","found_in_source_text":true}],"short_quotes":["a building on an allotment must be set back from a street alignment by a distance not less than the distance specified in Table A2-1 in clause 54.02-1 of the Victoria Planning Provisions for the relevant development context described in that Table","may encroach into the setback distance required by subregulation (1) or (2) by not more than 2·5 m"]},{"reg":"79","heading":"79 Side and rear setbacks","version":"032","verbatim":"79 Side and rear setbacks\n\nReg. 79(1) revoked by S.R. No. 173/2026 reg. 13(1).\n\n* * * * *\n\nReg. 79(2) substituted by S.R. No. 173/2026 reg. 13(2).\n\n(2) A building on an allotment must be set back from a side or rear boundary by a distance not less than the distance specified by Standard A2-3 in clause 54.02-3 of the Victoria Planning Provisions.\n\nReg. 79(3) amended by S.R. No. 173/2026 reg. 13(3).\n\n(3) The following may encroach into the setback distance required by subregulation (2)—\n\n(a) landings with an area of not more than 2 m² and less than 1 m in height;\n\n(b) unroofed stairways and ramps;\n\n(c) pergolas;\n\n(d) shade sails;\n\n(e) eaves, fascia and gutters, if the encroachment is not more than 600 mm;\n\n(f) carports that comply with regulation 80.\n\nReg. 79(4) amended by S.R. No. 173/2026 reg. 13(3).\n\n(4) The following may encroach into the setback distance required by subregulation (2) by not more than 500 mm—\n\na.  porches and verandas;\n\nb.  masonry chimneys;\n\nc.  sunblinds;\n\nd.  permanent and fixed screens referred to in regulation 84(5)(d) or (6);\n\ne.  flues, pipes and rainwater heads;\n\nf.  domestic fuel tanks and water tanks;\n\ng.  heating and cooling equipment and other services.\n\n(5) This regulation does not apply to a wall that complies with regulation 80.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.","prior_version_031_verbatim":"79 Side and rear setbacks\n\n(1) If—\n\n(a) an allotment is in a zone of a planning scheme specified in Schedule 6; and\n\n(b) a schedule to that zone in the planning scheme specifies minimum setbacks from side and rear boundaries—\n\na building on the allotment must be set back from a side or rear boundary not less than the relevant setback specified in that schedule.\n\n(2) If subregulation (1) does not apply, a building must be set back from a side or rear boundary not less than the distance specified in respect of that boundary in Table 79.\n\nTable 79—Side and rear setbacks\n\n  -------------------------------------------------------------------------------------------------------------------------------------------------\n  Building height at any point              Minimum setback from side or rear boundary at that point\n  ----------------------------------------- -------------------------------------------------------------------------------------------------------\n  3⋅6 m or less                             1 m\n\n  More than 3·6 m but not more than 6·9 m   1 m plus an additional distance calculated at the rate of 300 mm for every metre of height over 3·6 m\n\n  More than 6·9 m                           2 m plus an additional distance calculated at the rate of 1 m for every metre of height over 6·9 m\n  -------------------------------------------------------------------------------------------------------------------------------------------------\n\n(3) The following may encroach into the setback distance required by subregulation (1) or (2)—\n\n(a) landings with an area of not more than 2 m² and less than 1 m in height;\n\n(b) unroofed stairways and ramps;\n\n(c) pergolas;\n\n(d) shade sails;\n\n(e) eaves, fascia and gutters, if the encroachment is not more than 600 mm;\n\n(f) carports that comply with regulation 80.\n\n(4) The following may encroach into the setback distance required by subregulation (1) or (2) by not more than 500 mm—\n\na.  porches and verandas;\n\nb.  masonry chimneys;\n\nc.  sunblinds;\n\nd.  permanent and fixed screens referred to in regulation 84(5)(d) or (6);\n\ne.  flues, pipes and rainwater heads;\n\nf.  domestic fuel tanks and water tanks;\n\ng.  heating and cooling equipment and other services.\n\n(5) This regulation does not apply to a wall that complies with regulation 80.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.","numbers_checked":[{"text":"600 mm","meaning":"Reg 79(3)(e): eaves, fascia, gutters encroachment limit","found_in_source_text":true},{"text":"500 mm","meaning":"Reg 79(4): porches, flues, services etc. encroachment limit","found_in_source_text":true},{"text":"2 m²","meaning":"Reg 79(3)(a): landing area","found_in_source_text":true},{"text":"1 m in height","meaning":"Reg 79(3)(a): landing height","found_in_source_text":true}],"short_quotes":["A building on an allotment must be set back from a side or rear boundary by a distance not less than the distance specified by Standard A2-3 in clause 54.02-3 of the Victoria Planning Provisions.","This regulation does not apply to a wall that complies with regulation 80."]},{"reg":"79A","heading":"79A Solar access to existing domestic solar energy system on rooftop of adjoining allotment","version":"032","verbatim":"79A Solar access to existing domestic solar energy system on rooftop of adjoining allotment\n\n(1) This regulation applies if—\n\n(a) a building is proposed to be constructed on an allotment; and\n\n(b) the adjoining allotment is in a General Residential Zone, a Neighbourhood Residential Zone or a Township Zone of a planning scheme; and\n\n(c) there is a domestic solar energy system fixed to the rooftop of a building on the adjoining allotment.\n\n(2) Any part of the proposed building on an allotment that will reduce the sunlight at any time between 9 a.m. and 4 p.m. on 22 September to a solar panel of the domestic solar energy system on the rooftop of a building on the adjoining allotment must be set back from the boundary to the adjoining allotment by a distance that is equal to or greater than the distance specified by Standard A5-2 in clause 54.05-2 of the Victoria Planning Provisions.\n\n(3) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.","prior_version_031_verbatim":null,"numbers_checked":[{"text":"9 a.m.","meaning":"Reg 79A(2): start of the sunlight window","found_in_source_text":true},{"text":"4 p.m.","meaning":"Reg 79A(2): end of the sunlight window","found_in_source_text":true},{"text":"22 September","meaning":"Reg 79A(2): date","found_in_source_text":true}],"short_quotes":["must be set back from the boundary to the adjoining allotment by a distance that is equal to or greater than the distance specified by Standard A5-2 in clause 54.05-2 of the Victoria Planning Provisions."]},{"reg":"80","heading":"80 Walls and carports on boundaries","version":"032","verbatim":"80 Walls and carports on boundaries\n\n(1) This regulation applies to the construction of—\n\n(a) a wall of a building constructed on or within 200 mm of a side or rear boundary of an allotment; or\n\n(b) a carport constructed on or within 1 m of a side or rear boundary of an allotment and which is open on the side facing the boundary or boundaries.\n\nReg. 80(2) revoked by S.R. No. 173/2026 reg. 15(1).\n\n* * * * *\n\nReg. 80(3) amended by S.R. No. 173/2026 reg. 15(2).\n\n(3) The length of the wall, or of the carport, or of the wall and carport, or any of those lengths combined with the length of any existing wall or carport, must not exceed the greater of the following—\n\n(a) the length of any existing wall or carport constructed on an adjoining allotment, which is within 200 mm of the boundary of that allotment, if the proposed construction abuts the existing wall or carport;\n\n(b) 10 m plus 25% of the remaining length of the boundary of the adjoining allotment, in any other case.\n\n(4) The wall or carport must not exceed—\n\n(a) an average height of 3⋅2 m where the average is calculated after excluding any length that is less than 2 m in height; and\n\n(b) a maximum height of 3⋅6 m.\n\n(5) Despite subregulation (4), if the wall or carport abuts an existing wall or carport it may be constructed to the same height as that wall or carport.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.","prior_version_031_verbatim":"80 Walls and carports on boundaries\n\n(1) This regulation applies to the construction of—\n\n(a) a wall of a building constructed on or within 200 mm of a side or rear boundary of an allotment; or\n\n(b) a carport constructed on or within 1 m of a side or rear boundary of an allotment and which is open on the side facing the boundary or boundaries.\n\n(2) If—\n\n(a) an allotment is in a zone of a planning scheme specified in Schedule 6; and\n\n(b) a schedule to that zone specifies the maximum length of the wall, or of the carport, or of the wall and carport, or the maximum of any of those lengths combined with the length of any existing wall or carport—\n\nthat length must not exceed any such maximum length specified in that schedule.\n\n(3) If subregulation (2) does not apply, the length of the wall, or of the carport, or of the wall and carport, or any of those lengths combined with the length of any existing wall or carport, must not exceed the greater of the following—\n\n(a) the length of any existing wall or carport constructed on an adjoining allotment, which is within 200 mm of the boundary of that allotment, if the proposed construction abuts the existing wall or carport;\n\n(b) 10 m plus 25% of the remaining length of the boundary of the adjoining allotment, in any other case.\n\n(4) The wall or carport must not exceed—\n\n(a) an average height of 3⋅2 m where the average is calculated after excluding any length that is less than 2 m in height; and\n\n(b) a maximum height of 3⋅6 m.\n\n(5) Despite subregulation (4), if the wall or carport abuts an existing wall or carport it may be constructed to the same height as that wall or carport.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.","numbers_checked":[{"text":"200 mm","meaning":"Reg 80(1)(a): wall on or within 200 mm of a boundary","found_in_source_text":true},{"text":"10 m plus 25%","meaning":"Reg 80(3)(b): length limit","found_in_source_text":true},{"text":"3·2 m","meaning":"Reg 80(4)(a): average height limit","found_in_source_text":true},{"text":"2 m in height","meaning":"Reg 80(4)(a): lengths under 2 m excluded from the average","found_in_source_text":true},{"text":"3·6 m","meaning":"Reg 80(4)(b): maximum height","found_in_source_text":true}],"short_quotes":["an average height of 3⋅2 m where the average is calculated after excluding any length that is less than 2 m in height","a maximum height of 3⋅6 m","10 m plus 25% of the remaining length of the boundary of the adjoining allotment, in any other case"]},{"reg":"81","heading":"81 Daylight to existing habitable room windows","version":"032","verbatim":"81 Daylight to existing habitable room windows\n\n(1) A building must be set back from a habitable room window in an existing dwelling on an adjoining allotment to provide for a light court to the window that has a minimum area of 3 m² and a minimum dimension of 1 m clear to the sky.\n\n(2) The area of the light court required under subregulation (1) may include land on the adjoining allotment.\n\n(3) A wall or carport with an average height of more than 3 m opposite a habitable room window in an existing dwelling on an adjoining allotment must be set back from that window at least half the height of the wall or carport if the wall or carport is within a 55° angle in the horizontal plane about a vertical axis through the centre of the window.\n\n(4) For the purposes of subregulation (3), the angle may be swung to not less than 35° from the plane of the wall containing the window.\n\n(5) If the window referred to in subregulation (3) is above ground floor level, then for the purposes of that subregulation, the wall or carport height is to be measured from the floor level of the room containing the window.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.\n\n  Note\n\n  The following diagram illustrates the operation of aspects of regulation 81(3).\n\n  Regulation 81: Daylight to existing habitable room windows\n\n  [4-81_2]","prior_version_031_verbatim":"81 Daylight to existing habitable room windows\n\n(1) A building must be set back from a habitable room window in an existing dwelling on an adjoining allotment to provide for a light court to the window that has a minimum area of 3 m² and a minimum dimension of 1 m clear to the sky.\n\n(2) The area of the light court required under subregulation (1) may include land on the adjoining allotment.\n\n(3) A wall or carport with an average height of more than 3 m opposite a habitable room window in an existing dwelling on an adjoining allotment must be set back from that window at least half the height of the wall or carport if the wall or carport is within a 55° angle in the horizontal plane about a vertical axis through the centre of the window.\n\n(4) For the purposes of subregulation (3), the angle may be swung to not less than 35° from the plane of the wall containing the window.\n\n(5) If the window referred to in subregulation (3) is above ground floor level, then for the purposes of that subregulation, the wall or carport height is to be measured from the floor level of the room containing the window.\n\n(6) The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.\n\n  Note\n\n  The following diagram illustrates the operation of aspects of regulation 81(3).\n\n  Regulation 81: Daylight to existing habitable room windows\n\n  [4-81_2]","numbers_checked":[{"text":"3 m²","meaning":"Reg 81(1): light court minimum area","found_in_source_text":true},{"text":"1 m clear to the sky","meaning":"Reg 81(1): light court minimum dimension","found_in_source_text":true},{"text":"3 m","meaning":"Reg 81(3): applies to walls with an average height of more than 3 m","found_in_source_text":true},{"text":"half the height","meaning":"Reg 81(3): setback from the window","found_in_source_text":true},{"text":"55°","meaning":"Reg 81(3): arc","found_in_source_text":true},{"text":"35°","meaning":"Reg 81(4): swing limit","found_in_source_text":true}],"short_quotes":["A wall or carport with an average height of more than 3 m opposite a habitable room window in an existing dwelling on an adjoining allotment must be set back from that window at least half the height of the wall or carport if the wall or carport is within a 55° angle in the horizontal plane about a vertical axis through the centre of the window.","a minimum area of 3 m² and a minimum dimension of 1 m clear to the sky"]}]};
+var VPP = {"about":"Verbatim text of VPP clause 54.02 standards used by the checker (Table A2-1 for Reg 74(2); Standard A2-3 for Reg 79(2)). Supplied by the user as a PDF printed 4 Dec 2026. The original URL was not recorded. planning-schemes.app.planning.vic.gov.au returned HTTP 403 through this session's proxy and was not retrieved directly.","source":"User-supplied PDF \"vpp_54_02.pdf\" (VPP clause 54.02 Neighbourhood character, printed 2026-12-04)","source_urls":[],"supplied":"2026-12-04","clauses":[{"clause":"54.02-1","heading":"Street setback objective","version":"VC315","in_force_from":"2026-09-24","verbatim":"54.02-1      Street setback objective\n24/09/2026\nVC315\n             To ensure that the setbacks of buildings from a street respond to the existing or preferred\n             neighbourhood character and make efficient use of the site.\n\n             Standard A2-1\n\n             Walls of new buildings are set back from streets:\n\n               At least the distance specified in a schedule to the zone if the distance specified in the\n               schedule is less than the distance specified in Table A2-1; or\n               If no distance is specified in a schedule to the zone, the distance specified in Table A2-1.\n\n             Porches, pergolas and verandahs that are less than 3.6 metres high and eaves may encroach not\n             more than 2.5 metres into the setbacks of this standard.\n\n             Table A2-1 Street setback\n              Development context                Minimum setback from front             Minimum setback from a side\n                                                 street                                 street\n\n             There is an existing building on    The same distance as the lesser        Not applicable\n             both the abutting allotments        front wall setback of the existing\n             facing the same street, and the     buildings on the abutting\n             site is not on a corner.            allotments facing the front street\n                                                 or 6 metres, whichever is the\n                                                 lesser.\n\n             There is an existing building on    The same distance as the             Not applicable\n             one abutting allotment facing the   setback of the front wall of the\n             same street and no existing         existing building on the abutting\n             building on the other abutting      allotment facing the front street or\n             allotment facing the same street,   6 metres, whichever is the lesser.\n             and the site is not on a corner.\n\n             There is no existing building on    6 metres for streets in a Transport Not applicable\n             either of the abutting allotments   Zone 2 and 4 metres for other\n             facing the same street, and the     streets.\n             site is not on a corner.\n\n             The site is on a corner.            If there is a building on the          The same distance as the\n                                                 abutting allotment facing the front    setback of the front wall of any\n                                                 street, the same distance as the       existing building on the abutting\n                                                 setback of the front wall of the       allotment facing the side street or\n                                                 existing building on the abutting      2 metres, whichever is the lesser.\n                                                 allotment facing the front street or\n                                                 6 metres, whichever is the\n                                                 lesser.\n                                                 If there is no building on the\n                                                 abutting allotment facing the front\n                                                 street, 6 metres for streets in a\n                                                 Transport Zone 2 and 4 metres for\n                                                 other streets.","short_quotes":["If no distance is specified in a schedule to the zone, the distance specified in Table A2-1.","or 6 metres, whichever is the lesser."]},{"clause":"54.02-3","heading":"Side and rear setbacks objective","version":"VC282","in_force_from":"2025-09-08","verbatim":"54.02-3      Side and rear setbacks objective\n08/09/2025\nVC282\n             To ensure that the height and setback of a building from a boundary responds to the existing or\n             preferred neighbourhood character and limits the impact on the amenity of existing dwellings or\n             small second dwellings.\n\n             Standard A2-3\n\n             A new building not on or within 200mm of a boundary is set back from side or rear boundaries\n             at least 1 metre, plus 0.3 metres for every metre of height over 3.6 metres up to 6.9 metres, plus\n             1 metre for every metre of height over 6.9 metres.\n             Sunblinds, verandahs, porches, eaves, facias, gutters, masonry chimneys, flues, pipes, domestic\n             fuel or water tanks, and heating or cooling equipment or other services may encroach not more\n             than 0.5 metres into the side and rear setbacks.\n             Landings that have an area of not more than 2 square metres and less than 1 metre high,\n             stairways, ramps, pergolas, shade sails and carports may encroach into the side and rear\n             setbacks.","short_quotes":["at least 1 metre, plus 0.3 metres for every metre of height over 3.6 metres up to 6.9 metres, plus 1 metre for every metre of height over 6.9 metres."]}]};
+var E = Engine;
+var cfg = E.buildConfig(PLAN);
+var defaults = E.buildConfig(PLAN);
+var state = { dx: 0, dy: 0, view: 'house', tab: 'summary', open: {}, typing: false };
+var fmt = E.fmt;
+
+/* ---------- helpers ---------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function getPath(o, p) { return p.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+function setPath(o, p, v) { var ks = p.split('.'), last = ks.pop(); var t = ks.reduce(function (a, k) { return a[k]; }, o); t[last] = v; }
+function same(a, b) { return a === b || (typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) < 1e-9); }
+function edited(path) { return !same(getPath(cfg, path), getPath(defaults, path)); }
+var NS = 'http://www.w3.org/2000/svg';
+function S(name, attrs, parent, text) {
+  var n = document.createElementNS(NS, name);
+  for (var k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function pts(poly) { return poly.map(function (p) { return p[0] + ',' + (-p[1]); }).join(' '); }
+var STATUS_LABEL = E.STATUS_LABEL;
+function pill(st) { return '<span class="pill s-' + st + '">' + esc(STATUS_LABEL[st]) + '</span>'; }
+var CHIP = { printed: ['printed', 'on plan'], traced: ['traced', 'scaled: check'], derived: ['derived', 'derived'], assumed: ['assumed', 'ASSUMED'], missing: ['missing', 'MISSING'] };
+function chip(st) { var c = CHIP[st] || CHIP.assumed; return '<span class="chip c-' + c[0] + '">' + c[1] + '</span>'; }
+
+/* ---------- views ---------- */
+var VIEWS = {
+  house: { x: -3800, y: 8200, w: 17400, h: 25200 },
+  windows: { x: -4200, y: 9600, w: 11600, h: 10600 },
+  lot: { x: -2600, y: -1800, w: 17400, h: 45800 }
+};
+
+/* ---------- computing ---------- */
+var cur, base, cmp;
+function compute() {
+  base = E.evaluate(cfg, 0, 0);
+  cur = E.evaluate(cfg, state.dx, state.dy);
+  cmp = E.compare(cfg, cur, base);
+}
+function nearest(res, face, storey) {
+  var best = null;
+  res.segs.forEach(function (s) { if (s.faces === face && (!storey || s.storey === storey) && (best === null || s.setback < best.setback)) best = s; });
+  return best;
+}
+
+/* ---------- plan drawing ---------- */
+var drag = null;
+function scaleInfo() {
+  var svg = $('#plan'), r = svg.getBoundingClientRect(), vb = VIEWS[state.view];
+  var sc = Math.min(r.width / vb.w, r.height / vb.h) || 0.03;
+  return { sc: sc, mmpp: 1 / sc };
+}
+function segStatusMap() {
+  var m = {};
+  var rank = E.RANK;
+  function put(id, st) { if (!m[id] || rank[st] > rank[m[id]]) m[id] = st; }
+  cmp.items.forEach(function (it) {
+    if (it.status === 'not_required' || it.status === 'no_longer') return;
+    var id = it.id, mm;
+    if ((mm = /^(79|79e|74)_(.+)$/.exec(id))) put(mm[2], it.status);
+    else if ((mm = /^81h_W\d+_(.+)$/.exec(id))) put(mm[1], it.status);
+    else if ((mm = /^80_([WEN])_/.exec(id))) { (cur.r80[mm[1]].segIds || []).forEach(function (sid) { put(sid, it.status); }); }
+  });
+  return m;
+}
+function drawPlan() {
+  var svg = $('#plan'), vb = VIEWS[state.view], si = scaleInfo(), u = si.mmpp;
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('viewBox', vb.x + ' ' + (-(vb.y + vb.h)) + ' ' + vb.w + ' ' + vb.h);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  var defs = S('defs', {}, svg);
+  var pat = S('pattern', { id: 'hatch', width: 8 * u, height: 8 * u, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+  S('rect', { width: 8 * u, height: 8 * u, fill: '#c9d3df' }, pat);
+  S('line', { x1: 0, y1: 0, x2: 0, y2: 8 * u, stroke: '#8796a8', 'stroke-width': 1.4 * u }, pat);
+  var sw = function (n) { return n * u; };
+  var FS = 11 * u;
+  function txt(x, y, s, o, parent) {
+    o = o || {};
+    return S('text', { x: x, y: -y, 'font-size': (o.fs || FS), fill: o.fill || '#222', 'text-anchor': o.anchor || 'start', 'font-weight': o.bold ? 700 : 400, stroke: o.halo === false ? null : '#fff', 'stroke-width': o.halo === false ? null : 3 * u, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, parent || gStatic, s);
+  }
+  var gStatic = S('g', {}, svg);
+  // lot
+  S('polygon', { points: pts(cfg.lot), fill: '#ffffff', stroke: '#333', 'stroke-width': sw(1.6) }, gStatic);
+  var L = cfg.lot;
+  if (view('lot')) txt(L[0][0] + 300, 650, 'Front boundary (Powell Street, south)', { fill: '#555' });
+  // No. 10
+  var n10 = PLAN.no10;
+  S('line', { x1: n10.wall_line.a[0], y1: -n10.wall_line.a[1], x2: n10.wall_line.b[0], y2: -n10.wall_line.b[1], stroke: '#6b7280', 'stroke-width': sw(2.2) }, gStatic);
+  S('line', { x1: n10.eave_line.a[0], y1: -n10.eave_line.a[1], x2: n10.eave_line.b[0], y2: -n10.eave_line.b[1], stroke: '#6b7280', 'stroke-width': sw(1.2), 'stroke-dasharray': sw(5) + ' ' + sw(4) }, gStatic);
+  txt(-1700, n10.wall_line.b[1] + 500, 'No. 10', { fill: '#4b5563', anchor: 'end', bold: true });
+  // house group
+  var gH = S('g', { id: 'gHouse', transform: 'translate(' + state.dx + ',' + (-state.dy) + ')', style: 'cursor:grab' }, svg);
+  cfg.pieces.forEach(function (p) {
+    var f = { garage: 'url(#hatch)', house: '#d4dde8', porch: '#e2e9f1', outdoor: '#edf1f5', first: 'rgba(125,90,200,.10)', pier: '#7b8794' }[p.kind] || '#ddd';
+    var st = p.kind === 'first' ? '#6b4fb3' : (p.kind === 'outdoor' ? '#8a96a3' : '#34495e');
+    S('polygon', { points: pts(p.poly), fill: f, stroke: st, 'stroke-width': sw(p.kind === 'first' ? 1.8 : 1.2), 'stroke-dasharray': p.kind === 'first' ? sw(6) + ' ' + sw(4) : (p.kind === 'outdoor' ? sw(4) + ' ' + sw(3) : null), 'stroke-linejoin': 'round' }, gH);
+  });
+  txt(2900, 14500, 'Garage', { fill: '#34495e', halo: false }, gH);
+  txt(5000, 21500, 'House', { fill: '#34495e', halo: false, fs: 14 * u }, gH);
+  txt(2600, 28000, 'First floor (dashed)', { fill: '#4b3a8c', halo: false }, gH);
+  var sm = segStatusMap();
+  cfg.segments.forEach(function (s) {
+    var st = sm[s.id]; if (!st) return;
+    var col = (st === 'covered') ? '#d98e04' : '#c8241b';
+    S('line', { x1: s.a[0], y1: -s.a[1], x2: s.b[0], y2: -s.b[1], stroke: col, 'stroke-width': sw(4.2), 'stroke-linecap': 'round', opacity: .9 }, gH);
+  });
+  // window overlays and dimension lines (not moved)
+  var gO = S('g', {}, svg);
+  cfg.windows.forEach(function (w) {
+    var yc = (w.y0 + w.y1) / 2, half = cfg.th.r81_arc / 2, sw2 = cfg.th.r81_swing, R = 6200;
+    var col = w.habitable ? '#1d4ed8' : '#9aa1ab';
+    function wedge(a1, a2, fill, stroke, dash) {
+      var p1 = [w.x + R * Math.cos(a1 * Math.PI / 180), yc + R * Math.sin(a1 * Math.PI / 180)];
+      var p2 = [w.x + R * Math.cos(a2 * Math.PI / 180), yc + R * Math.sin(a2 * Math.PI / 180)];
+      S('path', { d: 'M' + w.x + ',' + (-yc) + ' L' + p1[0] + ',' + (-p1[1]) + ' A' + R + ',' + R + ' 0 0 0 ' + p2[0] + ',' + (-p2[1]) + ' Z', fill: fill, stroke: stroke, 'stroke-width': sw(1), 'stroke-dasharray': dash || null }, gO);
+    }
+    if (w.habitable) {
+      wedge(-(90 - sw2), 90 - sw2, 'none', '#7c9be0', sw(5) + ' ' + sw(4));        // the full range the arc can be swung over
+      wedge(-half, half, 'rgba(37,99,235,.13)', '#2563eb');                         // the 55 degree arc, centred on the normal
+    }
+    S('rect', { x: w.x - 100, y: -w.y1, width: 200, height: w.y1 - w.y0, fill: col, stroke: '#0b1f5c', 'stroke-width': sw(1) }, gO);
+    txt(w.x - 160, yc, w.id + (w.habitable ? ' habitable' : ' non-habitable'), { anchor: 'end', fill: col, bold: true }, gO);
+    var rec = cur.reg81.filter(function (r) { return r.id === w.id; })[0];
+    if (rec && w.habitable && rec.opposite.length) {
+      var near = rec.opposite.slice().sort(function (a, b) { return a.dist - b.dist; })[0];
+      var it = cur.items.filter(function (x) { return x.id === '81h_' + w.id + '_' + near.id; })[0];
+      S('line', { x1: w.x, y1: -yc, x2: w.x + near.dist, y2: -yc, stroke: '#0b1f5c', 'stroke-width': sw(1.4), 'marker-end': null }, gO);
+      if (it && it.applicable) {
+        var okc = it.pass ? '#1d5b2f' : '#c8241b';
+        S('line', { x1: w.x + it.required, y1: -yc - 160, x2: w.x + it.required, y2: -yc + 160, stroke: okc, 'stroke-width': sw(2.4) }, gO);
+        txt(w.x + 120, yc + 230, fmt(near.dist) + ' to wall, needs ' + fmt(it.required), { fill: okc, bold: true }, gO);
+      } else txt(w.x + 120, yc + 230, fmt(near.dist) + ' to wall', { fill: '#0b1f5c' }, gO);
+    }
+  });
+  // setback dimension lines for the nearest wall on each boundary
+  function dim(x1, y1, x2, y2, label, col, dash) {
+    S('line', { x1: x1, y1: -y1, x2: x2, y2: -y2, stroke: col, 'stroke-width': sw(1.3), 'stroke-dasharray': dash || null }, gO);
+    var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    txt(mx + (x1 === x2 ? 120 : 0), my + (x1 === x2 ? 0 : 130), label, { fill: col, anchor: x1 === x2 ? 'start' : 'middle', bold: true }, gO);
+  }
+  [['W', 'G'], ['W', 'F'], ['E', 'G'], ['E', 'F'], ['N', 'G'], ['S', 'G']].forEach(function (fs) {
+    var s = nearest(cur, fs[0], fs[1]); if (!s) return;
+    var first = fs[1] === 'F', col = first ? '#6b4fb3' : '#0f5132', dash = first ? sw(4) + ' ' + sw(3) : null;
+    var ym = (s.a[1] + s.b[1]) / 2, xm = (s.a[0] + s.b[0]) / 2;
+    if (first) { ym += 1800; }
+    if (fs[0] === 'W') dim(0, ym, Math.min(s.a[0], s.b[0]), ym, fmt(s.setback), col, dash);
+    if (fs[0] === 'E') dim(Math.max(s.a[0], s.b[0]), ym, cfg.lot[1][0], ym, fmt(s.setback), col, dash);
+    if (fs[0] === 'N') { var xx = xm; var yy = Math.max(s.a[1], s.b[1]); dim(xx, yy, xx, E.rearY(cfg, xx), fmt(s.setback), col, dash); }
+    if (fs[0] === 'S') { var x2 = (s.a[0] + s.b[0]) / 2, y2 = Math.min(s.a[1], s.b[1]); dim(x2, E.frontY(cfg, x2), x2, y2, fmt(s.setback), col, dash); }
+  });
+  // scale bar and north arrow
+  var bx = vb.x + 500, by = vb.y + 500;
+  S('line', { x1: bx, y1: -by, x2: bx + 5000, y2: -by, stroke: '#222', 'stroke-width': sw(2.4) }, gO);
+  S('line', { x1: bx, y1: -by - 90, x2: bx, y2: -by + 90, stroke: '#222', 'stroke-width': sw(1.6) }, gO);
+  S('line', { x1: bx + 5000, y1: -by - 90, x2: bx + 5000, y2: -by + 90, stroke: '#222', 'stroke-width': sw(1.6) }, gO);
+  txt(bx + 2500, by + 150, '5 m', { anchor: 'middle' }, gO);
+  var nx = vb.x + vb.w - 700, ny = vb.y + vb.h - 1700;
+  S('polygon', { points: (nx) + ',' + (-(ny + 900)) + ' ' + (nx - 220) + ',' + (-(ny)) + ' ' + (nx + 220) + ',' + (-(ny)), fill: '#222' }, gO);
+  txt(nx, ny + 1200, 'N', { anchor: 'middle', bold: true, fs: 13 * u }, gO);
+  if (cur.warnings.length) txt(vb.x + 300, vb.y + vb.h - 400, 'House is over a boundary', { fill: '#c8241b', bold: true, fs: 14 * u }, gO);
+  function view(v) { return state.view === v; }
+}
+
+/* ---------- panels ---------- */
+function renderLegend() {
+  $('#legend').innerHTML = '<span><i style="background:#d4dde8"></i>Ground floor</span><span><i style="background:#c9d3df"></i>Garage</span><span><i style="background:rgba(125,90,200,.2);border-style:dashed;border-color:#6b4fb3"></i>First floor</span><span><i style="background:#9aa1ab"></i>No. 10 wall line (solid) and eave line (dashed), scaled from the survey</span><span><i style="background:#1d4ed8"></i>No. 10 window (blue wedge = 55&deg; arc, dashed = swing range)</span><span><i style="background:#c8241b"></i>Wall needing R&amp;C more than lodged</span><span><i style="background:#d98e04"></i>Wall covered by lodged R&amp;C</span>';
+}
+function renderSetbacks() {
+  var rows = [['W', 'West (No. 10)'], ['E', 'East'], ['N', 'Rear'], ['S', 'Front (street)']];
+  var h = '<table><tr><th>Boundary</th><th class="n">Ground floor</th><th class="n">First floor</th><th class="n">Plan position</th><th>Nearest element</th></tr>';
+  rows.forEach(function (r) {
+    var g = nearest(cur, r[0], 'G'), f = nearest(cur, r[0], 'F'), bg = nearest(base, r[0]);
+    var b = nearest(cur, r[0]);
+    h += '<tr><td>' + r[1] + '</td><td class="n">' + (g ? fmt(g.setback) : '–') + '</td><td class="n">' + (f ? fmt(f.setback) : '–') + '</td><td class="n">' + (bg ? fmt(bg.setback) : '–') + '</td><td class="src">' + esc(b.label) + '</td></tr>';
+  });
+  $('#setbacks').innerHTML = h + '</table>' + (cur.warnings.length ? '<div class="warn">' + cur.warnings.map(esc).join('<br>') + '</div>' : '');
+}
+function renderStrip() {
+  var h = '';
+  ['74', '79', '80', '81'].forEach(function (r) {
+    h += '<div><b>Reg ' + r + '</b>' + pill(cmp.regs[r].status) + '</div>';
+  });
+  $('#strip').innerHTML = h;
+}
+function itemLine(x) {
+  var c = x.cur, b = x.base, u = (c || b).unit, d = u === 'mm' ? 0 : 2;
+  var now = c && c.applicable ? (c.fail ? 'short by ' + fmt(c.shortfall, d) + ' ' + u : 'meets the rule (margin ' + fmt(c.margin, d) + ' ' + u + ')') : 'not applicable here';
+  var was = b && b.applicable ? (b.fail ? 'short by ' + fmt(b.shortfall, d) + ' ' + u : 'meets the rule') : 'not applicable';
+  return 'Now: ' + now + '. Plan position (lodged): ' + was + '.';
+}
+function renderSummary() {
+  var cls = cmp.verdict, head, sub;
+  if (cmp.verdict === 'yes') { head = 'Yes, on these numbers. Every variation is no worse than the lodged position.'; sub = 'The lodged Reports and Consents should still cover this position, if they were prepared at the plan siting.'; }
+  else if (cmp.verdict === 'no') { head = 'No. At least one variation is new, or bigger than the lodged position.'; sub = 'Brandon would need to confirm with Darebin whether the lodged R&Cs can be amended, or whether a new one is needed.'; }
+  else { head = 'No R&C is needed at this position on these numbers.'; sub = 'Every check meets the rule, so the lodged R&Cs would not be needed.'; }
+  var nEdit = countEdited();
+  var h = '<div class="verdict ' + cls + '"><h3>Are the lodged R&amp;Cs still valid at this position?</h3><div><b>' + esc(head) + '</b></div><div class="small">' + esc(sub) + '</div></div>';
+  var moved = state.dx !== 0 || state.dy !== 0;
+  h += '<p>' + (moved ? 'House moved <b>' + fmt(Math.abs(state.dx)) + ' mm ' + (state.dx >= 0 ? 'east' : 'west') + '</b> and <b>' + fmt(Math.abs(state.dy)) + ' mm ' + (state.dy >= 0 ? 'north' : 'south') + '</b> from the plan position.' : 'House is at the plan position (Rev 02 siting, used as the lodged baseline).') + '</p>';
+  if (cur.warnings.length) h += '<div class="warn">' + cur.warnings.map(esc).join('<br>') + '</div>';
+  if (nEdit) h += '<div class="warn" style="background:#f1ecfd;color:#3b2a85;border-color:#cdbff2">' + nEdit + ' input' + (nEdit > 1 ? 's' : '') + ' edited from the plan values or the regulation text. Results use your values. See Inputs.</div>';
+  h += '<table><tr><th>Regulation</th><th>Status</th><th>What drives it</th></tr>';
+  var names = { '74': 'Reg 74 Front setback', '79': 'Reg 79 Side and rear setbacks', '80': 'Reg 80 Wall on boundary', '81': 'Reg 81 Daylight to No. 10 windows' };
+  ['74', '79', '80', '81'].forEach(function (r) {
+    var R = cmp.regs[r];
+    var ch = R.items.filter(function (x) { return x.status !== 'not_required'; });
+    ch.sort(function (a, b) { return E.RANK[b.status] - E.RANK[a.status]; });
+    h += '<tr><td><b>' + names[r] + '</b><div class="small">' + (R.lodged ? 'lodged' : 'not lodged (builder: not required)') + '</div></td><td>' + pill(R.status) + '</td><td class="small">' +
+      (ch.length ? ch.slice(0, 4).map(function (x) { return esc(x.label) + ' – ' + esc(STATUS_LABEL[x.status]); }).join('<br>') + (ch.length > 4 ? '<br>and ' + (ch.length - 4) + ' more (see Checks)' : '') : 'Nothing to report.') + '</td></tr>';
+  });
+  h += '</table>';
+  h += '<p class="small">Not assessed here: Reg 79A (No. 10 has roof solar; Standard A5-2 in cl 54.05-2 text not supplied) and the other Reg 82–84 provisions. See Assumptions.</p>';
+  var text = E.briefText(cfg, cur, base, cmp, PLAN);
+  h += '<h4>Text for Brandon</h4><textarea id="brief" readonly>' + esc(text) + '</textarea><p><button class="primary" id="copy">Copy to clipboard</button> <span class="small" id="copied"></span></p>';
+  $('#p-summary').innerHTML = h;
+}
+function countEdited() {
+  var n = 0;
+  E.THRESHOLDS.forEach(function (t) { if (edited('th.' + t.id)) n++; });
+  ['reg74.schedule_mm', 'reg74.override_mm', 'reg74.nbr_east_front_mm', 'reg74.nbr_west_front_mm', 'reg80.boundary_length_mm', 'reg80.existing_wall_mm', 'reg79.treat_boundary_wall', 'reg79.height_basis', 'eaves.W', 'eaves.E', 'eaves.N', 'eaves.S', 'tolerance_mm'].forEach(function (p) { if (edited(p)) n++; });
+  cfg.segments.forEach(function (s, i) { ['hmin', 'hmax', 'havg'].forEach(function (k) { if (edited('segments.' + i + '.' + k)) n++; }); });
+  cfg.windows.forEach(function (w, i) { ['x', 'y0', 'y1', 'habitable', 'floor_offset', 'court_length'].forEach(function (k) { if (edited('windows.' + i + '.' + k)) n++; }); });
+  return n;
+}
+function itemHtml(x) {
+  var c = x.cur || x.base, b = x.base;
+  var u = c.unit, d = u === 'mm' ? 0 : 2;
+  var isOpen = state.open[x.id] !== undefined ? state.open[x.id] : (x.status === 'new' || x.status === 'worse');
+  var na = !(x.cur && x.cur.applicable);
+  var resTxt = na ? 'not applicable here' : fmt(c.actual, d) + ' ' + u + (c.mode === 'min' ? ' against ' : ' against a limit of ') + fmt(c.required, d) + ' ' + u + (c.fail ? ' (short by ' + fmt(c.shortfall, d) + ')' : ' (margin ' + fmt(c.margin, d) + ')');
+  var h = '<details class="item' + (na ? ' na' : '') + '" data-id="' + esc(x.id) + '"' + (isOpen ? ' open' : '') + '><summary>' + pill(x.status) + '<b>' + esc(x.label) + '</b><span class="res">' + esc(resTxt) + '</span></summary><div class="body">';
+  h += '<p class="rule"><b>Rule:</b> ' + esc(c.rule) + '</p><p class="formula">' + esc(c.formula) + '</p><table>';
+  c.inputs.forEach(function (i) { h += '<tr><td>' + esc(i.k) + '</td><td class="n">' + (typeof i.v === 'number' ? fmt(i.v, i.u === 'mm' ? 0 : 2) : esc(i.v)) + ' ' + esc(i.u) + '</td></tr>'; });
+  h += '</table><p><b>Result:</b> ' + esc(itemLine(x)) + '</p>';
+  if (c.note) h += '<p class="small">' + esc(c.note) + '</p>';
+  return h + '</div></details>';
+}
+var THR_BY_REG = { '74': ['r74_cap', 'r74_enc', 'r74_porch_h'], '79': ['a23_base', 'a23_start', 'a23_rate1', 'a23_mid', 'a23_rate2', 'eave_enc', 'porch_enc79'], '80': ['wall_within', 'r80_len_base', 'r80_len_pct', 'r80_avg', 'r80_skip', 'r80_max'], '81': ['r81_court_area', 'r81_court_dim', 'r81_avg_h', 'r81_half', 'r81_arc', 'r81_swing'] };
+var TITLES = { '74': 'Reg 74 – Minimum street setbacks (front)', '79': 'Reg 79 – Side and rear setbacks', '80': 'Reg 80 – Walls and carports on boundaries', '81': 'Reg 81 – Daylight to existing habitable room windows' };
+function regQuotes(r) {
+  var R = REGS.regulations.filter(function (x) { return x.reg === r; })[0];
+  var h = '';
+  R.short_quotes.forEach(function (q) { h += '<div class="quote">“' + esc(q) + '”<small>Building Regulations 2018 reg ' + r + ', ' + esc(REGS.version) + ', in force from 27 Oct 2026 (fetched ' + esc(REGS.fetched) + ')</small></div>'; });
+  var v = r === '74' ? '54.02-1' : (r === '79' ? '54.02-3' : null);
+  if (v) { var V = VPP.clauses.filter(function (c) { return c.clause === v; })[0]; V.short_quotes.forEach(function (q) { h += '<div class="quote">“' + esc(q) + '”<small>VPP clause ' + v + ', ' + esc(V.version) + ', in force from ' + (v === '54.02-1' ? '24 Sep 2026' : '8 Sep 2025') + '. Supplied by you as a PDF printed 4 Dec 2026.</small></div>'; }); }
+  return h;
+}
+function renderChecks() {
+  var h = '<p class="small">Each check shows the rule, the formula, the inputs used and the result, with the lodged (plan position) result alongside. Open a row for detail.</p>';
+  ['74', '79', '80', '81'].forEach(function (r) {
+    var R = cmp.regs[r];
+    h += '<div class="reghead"><h3>' + TITLES[r] + '</h3>' + pill(R.status) + '<span class="small">' + (R.lodged ? 'R&amp;C lodged' : 'no R&amp;C lodged') + '</span></div>' + regQuotes(r);
+    var thr = THR_BY_REG[r].map(function (id) {
+      var t = E.THRESHOLDS.filter(function (x) { return x.id === id; })[0], ov = edited('th.' + id);
+      return '<span class="' + (ov ? 'over' : '') + '" title="' + esc(t.quote) + '">' + esc(t.label) + ': <b>' + fmt(cfg.th[id], t.unit === 'mm' ? 0 : 2) + ' ' + esc(t.unit) + '</b>' + (ov ? ' (overridden, regulation text: ' + fmt(defaults.th[id], t.unit === 'mm' ? 0 : 2) + ')' : '') + '</span>';
+    }).join('');
+    h += '<div class="thr">' + thr + '</div>';
+    if (r === '74') {
+      var b = cur.reg74;
+      h += '<p><b>Benchmark front setback: ' + (b.benchmark != null ? fmt(b.benchmark) + ' mm' : 'not derived') + '</b> (' + esc(b.source || 'no neighbour setbacks entered') + ').<br><span class="small">Table A2-1, first row: the lesser front-wall setback of the buildings on the abutting allotments, or 6 metres, whichever is the lesser. Neighbours used: ' + (b.neighbours.length ? b.neighbours.map(fmt).join(' and ') + ' mm' : 'none') + '. Zone schedule (HCTZ2) distance: ' + (cfg.reg74.schedule_mm != null ? fmt(cfg.reg74.schedule_mm) + ' mm' : 'not supplied') + '. Plan prints 9,537 (front setback) and 9,000 (first floor projection setback) on sheet 7; the scaled front setback is ' + fmt(base.setbacks.S.value) + '. Edit the benchmark in Inputs.</span></p>';
+    }
+    if (r === '81') {
+      cur.reg81.forEach(function (w) { h += '<p class="small"><b>' + esc(w.label) + '</b>: ' + (w.opposite.length ? 'walls straight out from the window within the arc: ' + w.opposite.map(function (o) { return esc(o.label) + ' (' + fmt(o.dist) + ' away, spans ' + Math.round(o.angLo) + '° to ' + Math.round(o.angHi) + '° from the plane of the window wall)'; }).join('; ') : 'no wall within the arc.') + '</p>'; });
+    }
+    var sorted = R.items.slice().sort(function (a, b2) { return E.RANK[b2.status] - E.RANK[a.status]; });
+    var shown = sorted.filter(function (x) { return x.status !== 'not_required' || (x.cur && x.cur.applicable); });
+    var hidden = sorted.filter(function (x) { return shown.indexOf(x) < 0; });
+    shown.forEach(function (x) { h += itemHtml(x); });
+    if (hidden.length) h += '<details class="item na"><summary><span class="res">' + hidden.length + ' item' + (hidden.length > 1 ? 's' : '') + ' not applicable here (open to see them)</span></summary><div class="body">' + hidden.map(itemHtml).join('') + '</div></details>';
+    if (!R.items.length) h += '<p class="small">No items: benchmark missing.</p>';
+  });
+  $('#p-checks').innerHTML = h;
+}
+
+/* inputs */
+function ifield(path, opts) {
+  opts = opts || {};
+  var v = getPath(cfg, path), ed = edited(path);
+  if (opts.type === 'bool') return '<input type="checkbox" data-path="' + path + '"' + (v ? ' checked' : '') + '>' + (ed ? '<span class="chip c-edited">edited</span>' : '');
+  if (opts.type === 'select') return '<select data-path="' + path + '" class="' + (ed ? 'edited' : '') + '">' + opts.options.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' + (ed ? '<span class="chip c-edited">edited</span>' : '');
+  return '<input class="v' + (ed ? ' edited' : '') + '" type="number" step="' + (opts.step || 'any') + '" data-path="' + path + '" data-null="' + (opts.nullable ? 1 : 0) + '" value="' + (v == null ? '' : v) + '" placeholder="' + (opts.nullable ? 'blank' : '') + '">' + (ed ? '<span class="chip c-edited">edited</span> <button data-reset="' + path + '" title="Back to ' + esc(String(getPath(defaults, path))) + '">↺</button>' : '');
+}
+function renderInputs() {
+  var I = PLAN.inputs, h = '<p class="small">Every figure below shows where it came from. Amber or red chips mean the value is scaled from the plan, assumed or missing, so check it. Purple means you have changed it. Reset restores the plan or regulation value.</p><p><button id="resetAll">Reset all inputs</button></p>';
+  function row(label, field, st, src, unit) { return '<tr><td>' + label + '</td><td>' + field + (unit ? ' <span class="small">' + unit + '</span>' : '') + '</td><td>' + chip(st) + '</td><td class="src">' + esc(src) + '</td></tr>'; }
+  h += '<h4>Reg 74 front setback benchmark</h4><table><tr><th>Input</th><th>Value</th><th></th><th>Source</th></tr>';
+  [['schedule_mm', 'Zone schedule street setback (HCTZ2)'], ['override_mm', 'Your own benchmark (overrides everything)'], ['nbr_east_front_mm', 'East neighbour: front wall setback'], ['nbr_west_front_mm', 'No. 10: front wall setback']].forEach(function (k) {
+    var o = I.reg74[k[0]]; h += row(k[1], ifield('reg74.' + k[0], { nullable: true }), o.status, o.source, 'mm');
+  });
+  h += '</table><h4>Reg 79 and eaves</h4><table><tr><th>Input</th><th>Value</th><th></th><th>Source</th></tr>';
+  h += row('Apply Reg 79 to a boundary wall that fails Reg 80', ifield('reg79.treat_boundary_wall', { type: 'bool' }), I.reg79.treat_boundary_wall.status, I.reg79.treat_boundary_wall.source);
+  h += row('Wall height used for the setback', ifield('reg79.height_basis', { type: 'select', options: [['max', 'Highest point'], ['avg', 'Average']] }), I.reg79.height_basis.status, I.reg79.height_basis.source);
+  ['W', 'E', 'N', 'S'].forEach(function (k) { h += row('Eave projection, ' + { W: 'west', E: 'east', N: 'rear', S: 'front' }[k], ifield('eaves.' + k), I.eaves[k].status, I.eaves[k].source, 'mm'); });
+  h += '</table><h4>Reg 80 boundary wall</h4><table><tr><th>Input</th><th>Value</th><th></th><th>Source</th></tr>';
+  h += row('Boundary length of the adjoining allotment', ifield('reg80.boundary_length_mm'), I.reg80.boundary_length_mm.status, I.reg80.boundary_length_mm.source, 'mm');
+  h += row('Existing abutting wall on No. 10', ifield('reg80.existing_wall_mm'), I.reg80.existing_wall_mm.status, I.reg80.existing_wall_mm.source, 'mm');
+  h += '</table><h4>No. 10 windows (Reg 81)</h4><table><tr><th>Window</th><th>Value</th><th></th><th>Source</th></tr>';
+  cfg.windows.forEach(function (w, i) {
+    var P = 'windows.' + i + '.', o = PLAN.no10.windows[i];
+    h += row(w.id + ' habitable room', ifield(P + 'habitable', { type: 'bool' }), 'assumed', 'Annotated HABITABLE on the survey (sheet 1). Untick if it is a bathroom or other non-habitable room.');
+    h += row(w.id + ' wall plane, x', ifield(P + 'x'), o.status, 'Sheet 1 survey, scaled (about 100 mm). Negative = west of the boundary.', 'mm');
+    h += row(w.id + ' south edge, y', ifield(P + 'y0'), o.status, 'Sheet 1 survey, scaled (about 100 mm).', 'mm');
+    h += row(w.id + ' north edge, y', ifield(P + 'y1'), o.status, 'Sheet 1 survey, scaled (about 100 mm).', 'mm');
+    h += row(w.id + ' floor level above ground', ifield(P + 'floor_offset'), 'assumed', 'Reg 81(5): if the window is above ground floor level, wall height is measured from that floor. Assumed ground floor (0).', 'mm');
+    h += row(w.id + ' light court length', ifield(P + 'court_length', { nullable: true }), 'assumed', 'Reg 81(1) gives area and minimum dimension only. Blank = length of the opposite wall.', 'mm');
+  });
+  h += '</table><h4>Wall heights from NGL (not re-sampled when you move the house)</h4><table><tr><th>Wall</th><th>Min / max / average</th><th></th><th>Source</th></tr>';
+  cfg.segments.forEach(function (s, i) {
+    var P = 'segments.' + i + '.';
+    h += '<tr><td>' + esc(s.label) + '<div class="small">faces ' + { W: 'west', E: 'east', N: 'rear', S: 'front' }[s.faces] + ', ' + (s.storey === 'G' ? 'ground' : 'first') + ' floor, ' + s.kind + '</div></td><td class="h">' + ifield(P + 'hmin') + ' ' + ifield(P + 'hmax') + ' ' + ifield(P + 'havg') + ' <span class="small">mm</span></td><td>' + chip(s.status) + '</td><td class="src">' + esc(s.source) + '</td></tr>';
+  });
+  h += '</table><p class="small">Footprint coordinates are fixed in data/plan-503180.json (scaled from the sheet 1 and sheet 5 linework). Pieces: ' + PLAN.pieces.map(function (p) { return esc(p.label) + ' ' + chip(p.status); }).join('; ') + '.</p>';
+  h += '<h4>Thresholds (from the regulation text; override to test a different reading)</h4><table><tr><th>Threshold</th><th>Value</th><th>Reg</th><th>Regulation wording</th></tr>';
+  E.THRESHOLDS.forEach(function (t) {
+    h += '<tr><td>' + esc(t.label) + '</td><td>' + ifield('th.' + t.id) + ' <span class="small">' + esc(t.unit) + '</span></td><td class="small">' + esc(t.reg) + '</td><td class="src">“' + esc(t.quote) + '”</td></tr>';
+  });
+  h += '</table><h4>Other</h4><table>' + row('Tolerance for “worse than lodged”', ifield('tolerance_mm'), 'assumed', I.baseline_tolerance_mm.source, 'mm') + '</table>';
+  $('#p-inputs').innerHTML = h;
+}
+function renderRules() {
+  var h = '<h4>Which version applies</h4><ul class="plain"><li>Building Regulations 2018 <b>' + esc(REGS.version) + '</b> is the latest on the in-force page (in force from 27 Oct 2026). Version 031 ran 1 Sep to 26 Oct 2026. ' + esc(REGS.pending_versions) + '</li><li>' + esc(REGS.amending_instrument.name) + ' (' + esc(REGS.amending_instrument.number) + ') made Regs 74(2), 79 and 80(3) read as they do now (Reg 79 now points to Standard A2-3; Table 79 and the schedule route in 79(1) and 80(2) are gone; Reg 79A is new). ' + esc(REGS.amending_instrument.transitional_provisions) + '</li><li>Standard A2-3 gives 1 m plus 0.3 m per metre over 3.6 m up to 6.9 m, then 1 m per metre. The old Table 79 (Version 031) gave 1 m plus 300 mm per metre between 3.6 m and 6.9 m, then 2 m plus 1 m per metre above 6.9 m: the same result to within 10 mm. The tallest wall on 503180 is about 6.8 m.</li></ul>';
+  h += '<p class="small">Source pages: ' + Object.keys(REGS.source_urls).map(function (k) { return esc(k.replace(/_/g, ' ')) + ': ' + esc(REGS.source_urls[k]); }).join('<br>') + '</p>';
+  REGS.regulations.forEach(function (r) {
+    h += '<h4>Reg ' + esc(r.reg) + ' – ' + esc(r.heading.replace(/^\S+\s/, '')) + ' <span class="small">(' + esc(REGS.version) + ', in force from 27 Oct 2026, fetched ' + esc(REGS.fetched) + ')</span></h4><pre class="reg">' + esc(r.verbatim) + '</pre>';
+    h += '<div class="small">Numbers checked against the source: ' + r.numbers_checked.map(function (n) { return esc(n.text) + ' (' + esc(n.meaning) + ')'; }).join('; ') + '.</div>';
+    if (r.prior_version_031_verbatim) h += '<details class="item"><summary><span class="res">Version 031 text of Reg ' + esc(r.reg) + ' (superseded 27 Oct 2026)</span></summary><div class="body"><pre class="reg">' + esc(r.prior_version_031_verbatim) + '</pre></div></details>';
+  });
+  VPP.clauses.forEach(function (c) { h += '<h4>VPP clause ' + esc(c.clause) + ' – ' + esc(c.heading) + ' <span class="small">(' + esc(c.version) + ', in force from ' + esc(c.in_force_from) + ')</span></h4><pre class="reg">' + esc(c.verbatim) + '</pre>'; });
+  h += '<p class="small">' + esc(VPP.about) + '</p>';
+  $('#p-rules').innerHTML = h;
+}
+function renderNotes() {
+  var L = [
+    ['Baseline', PLAN.lodged.baseline],
+    ['Reg 79 and the garage wall', 'Reg 79(5) exempts only a wall that complies with Reg 80. The garage boundary wall averages 3.88 m high against 3.2 m, so it does not comply, and this tool tests it under Reg 79 as well (required 1,237 mm, provided 0). That is probably what the lodged Reg 79 R&C is about, but it is an interpretation. Untick it in Inputs to see the effect.'],
+    ['No. 10 windows', 'Positions are scaled from the survey on sheet 1 (about 100 mm). Both are annotated HABITABLE on the survey. A markup on the earlier set of plans said one of them is a bathroom. Not confirmed: use the habitable tick in Inputs.'],
+    ['The 9 m benchmark', 'Table A2-1 gives 6 m here (the lesser of the neighbours’ front-wall setback, 8.6 m, and 6 m). The 9 m figure is not in Table A2-1. The plans print 9,537 (front setback) and 9,000 (first floor projection setback). The HCTZ2 schedule text was not supplied, so Reg 74(1) is not applied. Enter it in Inputs when you have it.'],
+    ['Wall heights', 'Heights are the printed figures from NGL on sheets 6 and 7. They are fixed to the wall, not re-read from the ground as you move the house. Where only the two ends are printed (first floor walls), the average is the mean of the two (assumed).'],
+    ['First floor outline', 'East and west faces use the printed first floor setbacks (1,930 and 2,160). Front and rear faces are scaled from sheet 5 aligned to the garage on sheet 4 (about 100 mm).'],
+    ['Light court (Reg 81(1))', 'The regulation gives an area (3 m²) and a minimum dimension (1 m) but no length. The tool uses the length of the opposite wall as the court length. Override it per window in Inputs.'],
+    ['The 55° arc (Reg 81(3) and (4))', 'A wall is treated as inside the arc when it lies straight out from the window centre, because the arc can be swung to 35° from the window wall to avoid anything else. The half-height rule is then tested against the distance from the window to that wall.'],
+    ['Eaves', 'The garage boundary wall has the gutter on the brickwork, so no eave is added. If it is moved off the boundary the tool still adds none.'],
+    ['Not assessed', 'Reg 79A (neighbour roof solar: No. 10 has panels on sheet 1; Standard A5-2 in cl 54.05-2 text not supplied). Reg 84(8A) (bedroom window overlooking exemption: worth asking whether it removes the need for the 1.7 m translucent film). Regs 82 and 83.'],
+    ['Skewed boundaries', 'The front and rear boundaries run about 1 degree off square. Setbacks are measured parallel to the side boundaries, as the plan prints them. Printed pairs such as 11,250 / 11,353 for the garage front are the same wall measured two ways.'],
+    ['Which version the lodged R&Cs used', 'Not known. The text changed on 27 Oct 2026 (Version 031 to 032). Ask Brandon which version Darebin assessed against.'],
+    ['Personal details', 'This file holds the site address only.']
+  ];
+  var h = '<ul class="plain">' + L.map(function (x) { return '<li><b>' + esc(x[0]) + '.</b> ' + esc(x[1]) + '</li>'; }).join('') + '</ul>';
+  h += '<h4>Plan figures printed for reference</h4><table>' + PLAN.printed_refs.map(function (p) { return '<tr><td>' + esc(p.label) + '</td><td>' + esc(p.value) + '</td><td class="src">' + esc(p.source) + '</td></tr>'; }).join('') + '</table>';
+  h += '<h4>How the traced footprint reconciles to printed setbacks</h4><table><tr><th>Dimension</th><th>Printed</th><th class="n">This tool</th></tr>' + PLAN.reconciliation.map(function (p) { return '<tr><td>' + esc(p.what) + '</td><td>' + esc(p.printed) + '</td><td class="n">' + fmt(p.traced) + '</td></tr>'; }).join('') + '</table>';
+  $('#p-notes').innerHTML = h;
+}
+
+/* ---------- render ---------- */
+var pending = false;
+function render(opts) {
+  opts = opts || {};
+  compute();
+  drawPlan(); renderSetbacks(); renderStrip(); renderLegend();
+  $('#dx').value = state.dx; $('#dy').value = state.dy;
+  $$('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === state.tab ? 'true' : 'false'); });
+  ['summary', 'checks', 'inputs', 'rules', 'notes'].forEach(function (t) { $('#p-' + t).hidden = state.tab !== t; });
+  $$('.views button').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-v') === state.view); });
+  if (state.tab === 'summary') renderSummary();
+  if (state.tab === 'checks') renderChecks();
+  if (state.tab === 'inputs' && !opts.keepInputs) renderInputs();
+  if (state.tab === 'rules' && !$('#p-rules').firstChild) renderRules();
+  if (state.tab === 'notes' && !$('#p-notes').firstChild) renderNotes();
+}
+function schedule() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; render(); }); }
+function move(dx, dy) { state.dx = Math.round(dx); state.dy = Math.round(dy); schedule(); }
+
+/* ---------- events ---------- */
+$('#subline').textContent = PLAN.site + ' – Airlie 30, Job ' + PLAN.job + ' – plans ' + PLAN.plan_revision + ' – rules: Building Regulations 2018 ' + REGS.version + ' (in force from 27 Oct 2026), VPP cl 54.02-1 (' + VPP.clauses[0].version + ') and 54.02-3 (' + VPP.clauses[1].version + '), fetched 4 Dec 2026';
+var svg = $('#plan');
+svg.addEventListener('pointerdown', function (e) {
+  if (!e.target.closest || !e.target.closest('#gHouse')) return;
+  svg.setPointerCapture(e.pointerId); svg.focus();
+  drag = { x: e.clientX, y: e.clientY, dx: state.dx, dy: state.dy, sc: scaleInfo().sc };
+  e.preventDefault();
+});
+svg.addEventListener('pointermove', function (e) {
+  if (!drag) return;
+  move(drag.dx + (e.clientX - drag.x) / drag.sc, drag.dy - (e.clientY - drag.y) / drag.sc);
+});
+function endDrag() { drag = null; }
+svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+document.addEventListener('keydown', function (e) {
+  var t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  var k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+  if (!k) return;
+  var st = Number($('#step').value) * (e.shiftKey ? 10 : 1);
+  e.preventDefault(); move(state.dx + k[0] * st, state.dy + k[1] * st);
+});
+$$('.nudge button').forEach(function (b) { b.addEventListener('click', function () {
+  var k = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] }[b.getAttribute('data-n')], st = Number($('#step').value);
+  move(state.dx + k[0] * st, state.dy + k[1] * st); }); });
+$('#dx').addEventListener('input', function () { var v = Number(this.value); if (isFinite(v)) { state.dx = Math.round(v); compute(); drawPlan(); renderSetbacks(); renderStrip(); refreshPanel(); } });
+$('#dy').addEventListener('input', function () { var v = Number(this.value); if (isFinite(v)) { state.dy = Math.round(v); compute(); drawPlan(); renderSetbacks(); renderStrip(); refreshPanel(); } });
+function refreshPanel() { if (state.tab === 'summary') renderSummary(); if (state.tab === 'checks') renderChecks(); }
+$('#reset').addEventListener('click', function () { state.dx = 0; state.dy = 0; render(); });
+$$('.views button').forEach(function (b) { b.addEventListener('click', function () { state.view = b.getAttribute('data-v'); render({ keepInputs: true }); }); });
+$('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.tab = b.getAttribute('data-t'); render(); });
+window.addEventListener('resize', function () { drawPlan(); });
+$('#rightBox').addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('item') && d.getAttribute('data-id')) state.open[d.getAttribute('data-id')] = d.open; }, true);
+$('#rightBox').addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.id === 'copy') {
+    var ta = $('#brief'); ta.select();
+    var done = function () { $('#copied').textContent = 'Copied.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { document.execCommand('copy'); done(); });
+    else { document.execCommand('copy'); done(); }
+  }
+  if (t.id === 'resetAll') { cfg = E.buildConfig(PLAN); render(); }
+  var rp = t.getAttribute && t.getAttribute('data-reset');
+  if (rp) { setPath(cfg, rp, getPath(defaults, rp)); autoAvg(rp); render(); }
+});
+function autoAvg(path) {
+  var m = /^segments\.(\d+)\.(hmin|hmax|havg)$/.exec(path); if (!m) return;
+  var s = cfg.segments[Number(m[1])];
+  if (m[2] === 'havg') s.havg_auto = false; else if (s.havg_auto) s.havg = (s.hmin + s.hmax) / 2;
+}
+$('#p-inputs').addEventListener('change', function (e) {
+  var t = e.target, p = t.getAttribute('data-path'); if (!p) return;
+  var v;
+  if (t.type === 'checkbox') v = t.checked;
+  else if (t.tagName === 'SELECT') v = t.value;
+  else { var raw = t.value.trim(); if (raw === '') { if (t.getAttribute('data-null') === '1') v = null; else { t.value = getPath(cfg, p); return; } } else { v = Number(raw); if (!isFinite(v)) { t.value = getPath(cfg, p); return; } } }
+  setPath(cfg, p, v); autoAvg(p);
+  var ae = document.activeElement, key = ae && ae.getAttribute ? ae.getAttribute('data-path') : null;
+  render();
+  if (key) { var nx = document.querySelector('#p-inputs [data-path="' + key + '"]'); if (nx) nx.focus(); }
+});
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+{
+  "about": "Dimensions for the siting checker, read from the 503180 contract plans (HIA contract plans, sheets 1 to 7, Rev 02 'Contract check' 14/10/26). Every value carries a status: printed (dimension or note printed on the plan), traced (scaled from the vector linework on the sheet and reconciled to a printed dimension), derived (calculated from printed values) or assumed (not on the plans; shown in the tool and flagged). Nothing here is surveyed. Edit any value in the tool.",
+  "job": "503180",
+  "site": "Lot 1 (#8) Powell Street, Reservoir VIC 3073",
+  "plan_revision": "Rev 02, 14/10/26 (contract check)",
+  "frame": {
+    "x": "mm east of the west boundary at the front corner",
+    "y": "mm north (towards the rear), measured from the front boundary line at the west corner",
+    "note": "The front and rear boundaries are skewed (about 1.08 degrees). Setbacks are measured parallel to the side boundaries, which is how the plan prints them."
+  },
+  "lot": {
+    "polygon": [[0, 0], [12181, 229], [12181, 41379], [0, 41150]],
+    "source": "Sheet 1 site plan, traced; west boundary 41,150 reconciles to the printed length",
+    "status": "traced"
+  },
+  "pieces": [
+    {"id": "garage", "label": "Garage", "storey": "G", "kind": "garage",
+     "poly": [[0, 11353], [5982, 11353], [5982, 11837], [5842, 11837], [5842, 17679], [2151, 17679], [2151, 17819], [0, 17819]],
+     "source": "Sheet 1 outline, traced; boundary wall length 6,466 vs 6.47 m printed on Elevation D (sheet 7)", "status": "traced"},
+    {"id": "house_g", "label": "Ground floor", "storey": "G", "kind": "house",
+     "poly": [[2151, 17679], [5842, 17679], [5842, 11837], [7319, 11837], [7319, 10030], [9635, 10030], [9635, 9571], [11201, 9571], [11201, 10424], [11023, 10424], [11023, 18481], [10310, 18481], [10310, 29466], [5155, 29466], [5155, 25151], [2151, 25151]],
+     "source": "Sheet 1 outline, traced; reconciled to printed setbacks 1,158 / 1,871 / 2,151 / 980", "status": "traced"},
+    {"id": "porch", "label": "Porch and blade pier", "storey": "G", "kind": "porch",
+     "poly": [[5511, 9444], [5982, 9444], [5982, 9673], [9635, 9673], [9635, 10030], [7319, 10030], [7319, 11837], [5982, 11837], [5982, 11353], [5511, 11353]],
+     "source": "Sheet 1 outline, traced", "status": "traced"},
+    {"id": "outdoor", "label": "Outdoor living (roofed, open)", "storey": "G", "kind": "outdoor",
+     "poly": [[2151, 25151], [5155, 25151], [5155, 29466], [5626, 29466], [5626, 31031], [2151, 31031]],
+     "source": "Sheet 1 outline, traced; sheet 4 prints outdoor living 5,400 deep", "status": "traced"},
+    {"id": "first", "label": "First floor", "storey": "F", "kind": "first",
+     "poly": [[2160, 11512], [5680, 11512], [5680, 10178], [10251, 10178], [10251, 29298], [2160, 29298]],
+     "source": "Sheet 5. East and west faces from the printed first-floor setbacks (1,930 east, 2,160 west). Front and rear faces scaled from the sheet 5 linework aligned to the garage on sheet 4 (about 100 mm). The 19,130 overall stud frame on sheet 5 is within 100 mm of the scaled length.", "status": "traced"},
+    {"id": "pier_e", "label": "Pier (east)", "storey": "G", "kind": "pier",
+     "poly": [[10310, 25163], [11112, 25163], [11112, 25965], [10310, 25965]],
+     "source": "Sheet 1 outline, traced. Height not dimensioned, so it is drawn but not checked.", "status": "traced"}
+  ],
+  "segments": [
+    {"id": "g_garage_W", "label": "Garage west wall", "a": [0, 11353], "b": [0, 17819], "faces": "W", "storey": "G", "kind": "wall", "boundary_wall": true,
+     "hmin": 3625, "hmax": 4389, "havg": 3876, "eaves": "none",
+     "source": "Sheet 7 Elev D: min 3,625, max 4,389 garage wall height from NGL; area 25.08 m2 / length 6.47 m = 3.876 m (printed average 3.88 m). Gutter on brickwork. On the boundary at the plan position.", "status": "printed"},
+    {"id": "g_house_W", "label": "Ground floor west wall (behind garage)", "a": [2151, 17819], "b": [2151, 25151], "faces": "W", "storey": "G", "kind": "wall",
+     "hmin": 3268, "hmax": 3268, "havg": 3268, "eaves": "W",
+     "source": "Sheet 7 Elev D: 3,268 brick wall. Height at the front end of this wall not separately dimensioned (assumed the same).", "status": "printed"},
+    {"id": "f_W", "label": "First floor west wall", "a": [2160, 11512], "b": [2160, 29298], "faces": "W", "storey": "F", "kind": "wall",
+     "hmin": 5592, "hmax": 6765, "havg": null, "eaves": "W",
+     "source": "Sheet 7 Elev D: wall height from NGL 6,765 at the front end, 5,592 at the rear end. Average = mean of the two (assumed; NGL profile between them is not dimensioned).", "status": "printed"},
+    {"id": "g_porch_E", "label": "Porch east face", "a": [11201, 9571], "b": [11201, 10424], "faces": "E", "storey": "G", "kind": "porch",
+     "hmin": 4139, "hmax": 4139, "havg": 4139, "eaves": "none",
+     "source": "Sheet 7 Elev D: porch encroaching height from NGL 4,139 (assumed the same on the east face). East setback 980 / 985 printed on sheet 1.", "status": "printed"},
+    {"id": "g_front_E", "label": "Ground floor east wall (front part)", "a": [11023, 10424], "b": [11023, 18481], "faces": "E", "storey": "G", "kind": "wall",
+     "hmin": 3444, "hmax": 3444, "havg": 3444, "eaves": "E",
+     "source": "Sheet 6 Elev B: wall height from NGL 3,444. East setback 1,158 / 1,160 printed on sheet 1.", "status": "printed"},
+    {"id": "g_rear_E", "label": "Ground floor east wall (rear part)", "a": [10310, 18481], "b": [10310, 29466], "faces": "E", "storey": "G", "kind": "wall",
+     "hmin": 3268, "hmax": 3268, "havg": 3268, "eaves": "E",
+     "source": "Sheet 6 Elev B: 3,268 wall height. East setback 1,871 / 1,880 printed on sheet 1.", "status": "printed"},
+    {"id": "f_E", "label": "First floor east wall", "a": [10251, 10178], "b": [10251, 29298], "faces": "E", "storey": "F", "kind": "wall",
+     "hmin": 5565, "hmax": 6245, "havg": null, "eaves": "E",
+     "source": "Sheet 6 Elev B: wall height from NGL 6,245 at the front end, 5,565 at the rear end. First floor east setback 1,930 printed on sheet 1. Average = mean of the two (assumed).", "status": "printed"},
+    {"id": "g_main_N", "label": "Ground floor rear wall", "a": [5155, 29466], "b": [10310, 29466], "faces": "N", "storey": "G", "kind": "wall",
+     "hmin": 3268, "hmax": 3268, "havg": 3268, "eaves": "N",
+     "source": "Sheet 7 Elev C: 3,268 wall height.", "status": "printed"},
+    {"id": "f_N", "label": "First floor rear wall", "a": [2160, 29298], "b": [10251, 29298], "faces": "N", "storey": "F", "kind": "wall",
+     "hmin": 5565, "hmax": 5592, "havg": null, "eaves": "N",
+     "source": "Rear-end heights from Elev B (5,565) and Elev D (5,592).", "status": "printed"},
+    {"id": "g_pier_S", "label": "Blade pier (front)", "a": [5511, 9444], "b": [5982, 9444], "faces": "S", "storey": "G", "kind": "wall",
+     "hmin": 4065, "hmax": 4065, "havg": 4065, "eaves": "none",
+     "source": "Sheet 7 Elev D: blade wall height from NGL 4,065.", "status": "printed"},
+    {"id": "g_porch_S", "label": "Porch beam (front)", "a": [5982, 9673], "b": [9635, 9673], "faces": "S", "storey": "G", "kind": "porch",
+     "hmin": 4139, "hmax": 4139, "havg": 4139, "eaves": "none",
+     "source": "Sheet 7 Elev D: porch encroaching height from NGL 4,139.", "status": "printed"},
+    {"id": "g_blade_S", "label": "Porch box (front, east)", "a": [9635, 9571], "b": [11201, 9571], "faces": "S", "storey": "G", "kind": "porch",
+     "hmin": 4139, "hmax": 4139, "havg": 4139, "eaves": "none",
+     "source": "Height assumed to match the porch (4,139).", "status": "assumed"},
+    {"id": "g_garage_S", "label": "Garage front wall", "a": [0, 11353], "b": [5842, 11353], "faces": "S", "storey": "G", "kind": "wall",
+     "hmin": 4389, "hmax": 4389, "havg": 4389, "eaves": "none",
+     "source": "Sheet 7 Elev D: max garage wall height from NGL 4,389 (at the front end).", "status": "printed"},
+    {"id": "f_S_bed1", "label": "First floor front (Bed 1)", "a": [5680, 10178], "b": [10251, 10178], "faces": "S", "storey": "F", "kind": "wall",
+     "hmin": 6245, "hmax": 6245, "havg": 6245, "eaves": "S",
+     "source": "Height assumed to match the east front end (6,245).", "status": "assumed"},
+    {"id": "f_S_retreat", "label": "First floor front (Retreat)", "a": [2160, 11512], "b": [5680, 11512], "faces": "S", "storey": "F", "kind": "wall",
+     "hmin": 6765, "hmax": 6765, "havg": 6765, "eaves": "S",
+     "source": "Height assumed to match the west front end (6,765).", "status": "assumed"}
+  ],
+  "no10": {
+    "label": "No. 10 Powell Street (adjoining, west)",
+    "wall_line": {"a": [-1527, 11124], "b": [-1477, 24502], "source": "Sheet 1 survey linework, scaled. Drawn as dashed pieces; passes through the centre of both window symbols.", "status": "traced"},
+    "eave_line": {"a": [-1095, 10717], "b": [-980, 25481], "source": "Sheet 1 survey linework, scaled; about 1,049 mm to the eave printed on the survey.", "status": "traced"},
+    "windows": [
+      {"id": "W1", "label": "No. 10 window 1 (front)", "x": -1515, "y0": 12677, "y1": 13836, "habitable": true, "floor_offset": 0, "court_length": null,
+       "source": "Sheet 1 survey, scaled (about 100 mm). Annotated HABITABLE on the survey. A markup on the earlier (501625) plans said one of these may be a bathroom: not confirmed.", "status": "traced"},
+      {"id": "W2", "label": "No. 10 window 2 (rear)", "x": -1502, "y0": 16139, "y1": 17221, "habitable": true, "floor_offset": 0, "court_length": null,
+       "source": "Sheet 1 survey, scaled (about 100 mm). Annotated HABITABLE on the survey.", "status": "traced"}
+    ]
+  },
+  "inputs": {
+    "eaves": {
+      "W": {"value": 600, "source": "Sheets 6 and 7: 600 eave from frame", "status": "printed"},
+      "E": {"value": 600, "source": "Sheet 6 Elev B: 600 eave from frame", "status": "printed"},
+      "N": {"value": 600, "source": "Sheet 7 Elev C: 600 eave from frame", "status": "printed"},
+      "S": {"value": 450, "source": "Sheet 6 Elev A: 450 eave from frame (one of 450 / 600 shown)", "status": "printed"}
+    },
+    "reg74": {
+      "schedule_mm": {"value": null, "source": "Zone schedule (HCTZ2) street setback: schedule text not supplied. Leave blank to use Table A2-1.", "status": "missing"},
+      "override_mm": {"value": null, "source": "Your own benchmark (for example the 9 m the plans refer to). Blank = not used.", "status": "assumed"},
+      "nbr_east_front_mm": {"value": 8600, "source": "Sheet 1: front wall setback of the east neighbour, read at 8.6 m", "status": "printed"},
+      "nbr_west_front_mm": {"value": null, "source": "No. 10 front wall setback: not dimensioned. Scales at roughly 11 m on sheet 1. It does not change the result while it is 6 m or more.", "status": "missing"}
+    },
+    "reg80": {
+      "boundary_length_mm": {"value": 41150, "source": "Length of the shared west boundary (lot polygon). Assumed to be 'the boundary of the adjoining allotment' for Reg 80(3)(b): confirm.", "status": "assumed"},
+      "existing_wall_mm": {"value": 0, "source": "Existing wall of No. 10 on or within 200 mm of the boundary: none seen on the survey. Assumed 0.", "status": "assumed"},
+      "printed_area_m2": {"value": 25.08, "source": "Sheet 7 Elev D: area on boundary 25.08 m2", "status": "printed"},
+      "printed_length_m": {"value": 6.47, "source": "Sheet 7 Elev D: length on boundary 6.47 m", "status": "printed"},
+      "printed_average_m": {"value": 3.88, "source": "Sheet 7 Elev D: average wall height on boundary 3.88 m", "status": "printed"}
+    },
+    "reg79": {
+      "treat_boundary_wall": {"value": true, "source": "Reg 79(5) exempts only a wall that complies with Reg 80. The garage wall does not (average and maximum height), so this tool applies Reg 79 to it. Interpretation: confirm with Brandon / the surveyor.", "status": "assumed"},
+      "height_basis": {"value": "max", "source": "Setback is tested at the highest point of each wall (conservative). Switch to 'avg' to test at the average.", "status": "assumed"}
+    },
+    "baseline_tolerance_mm": {"value": 5, "source": "A variation is called 'worse than lodged' only if the shortfall grows by more than this.", "status": "assumed"}
+  },
+  "lodged": {
+    "reg74": false, "reg79": true, "reg80": true, "reg81": true,
+    "baseline": "The Rev 02 (14/10/26) siting of 503180 is used as the lodged baseline. The lodged Reports and Consents themselves have not been seen, so their stated shortfalls are not used. Confirm.",
+    "source": "Brief: Reg 79, 80 and 81 lodged; Brandon says Reg 74 is not required."
+  },
+  "printed_refs": [
+    {"label": "Front setback printed on Elev D", "value": "9,537", "source": "Sheet 7"},
+    {"label": "First floor projection setback printed on Elev D", "value": "9,000", "source": "Sheet 7"},
+    {"label": "Wall on boundary (area / length / average height)", "value": "25.08 m2 / 6.47 m / 3.88 m", "source": "Sheet 7"},
+    {"label": "Garage wall height from NGL (min / max)", "value": "3,625 / 4,389", "source": "Sheet 7"},
+    {"label": "First floor wall height from NGL, west (front / rear)", "value": "6,765 / 5,592", "source": "Sheet 7"},
+    {"label": "First floor wall height from NGL, east (front / rear)", "value": "6,245 / 5,565", "source": "Sheet 6"}
+  ],
+  "reconciliation": [
+    {"what": "East setback, front ground floor wall", "printed": "1,158 / 1,160", "traced": 1158},
+    {"what": "East setback, rear ground floor wall", "printed": "1,871 / 1,880", "traced": 1871},
+    {"what": "East setback, porch box", "printed": "980 / 985", "traced": 980},
+    {"what": "West setback, ground floor behind garage", "printed": "2,151 / 2,160", "traced": 2151},
+    {"what": "Garage wall on boundary, length", "printed": "6.47 m (6,466 on sheet 1)", "traced": 6466},
+    {"what": "Garage front, setback parallel to the side boundary", "printed": "11,250 / 11,353", "traced": 11353}
+  ]
+}

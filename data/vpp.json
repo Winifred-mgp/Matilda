@@ -1,0 +1,29 @@
+{
+ "about": "Verbatim text of VPP clause 54.02 standards used by the checker (Table A2-1 for Reg 74(2); Standard A2-3 for Reg 79(2)). Supplied by the user as a PDF printed 4 Dec 2026. The original URL was not recorded. planning-schemes.app.planning.vic.gov.au returned HTTP 403 through this session's proxy and was not retrieved directly.",
+ "source": "User-supplied PDF \"vpp_54_02.pdf\" (VPP clause 54.02 Neighbourhood character, printed 2026-12-04)",
+ "source_urls": [],
+ "supplied": "2026-12-04",
+ "clauses": [
+  {
+   "clause": "54.02-1",
+   "heading": "Street setback objective",
+   "version": "VC315",
+   "in_force_from": "2026-09-24",
+   "verbatim": "54.02-1      Street setback objective\n24/09/2026\nVC315\n             To ensure that the setbacks of buildings from a street respond to the existing or preferred\n             neighbourhood character and make efficient use of the site.\n\n             Standard A2-1\n\n             Walls of new buildings are set back from streets:\n\n               At least the distance specified in a schedule to the zone if the distance specified in the\n               schedule is less than the distance specified in Table A2-1; or\n               If no distance is specified in a schedule to the zone, the distance specified in Table A2-1.\n\n             Porches, pergolas and verandahs that are less than 3.6 metres high and eaves may encroach not\n             more than 2.5 metres into the setbacks of this standard.\n\n             Table A2-1 Street setback\n              Development context                Minimum setback from front             Minimum setback from a side\n                                                 street                                 street\n\n             There is an existing building on    The same distance as the lesser        Not applicable\n             both the abutting allotments        front wall setback of the existing\n             facing the same street, and the     buildings on the abutting\n             site is not on a corner.            allotments facing the front street\n                                                 or 6 metres, whichever is the\n                                                 lesser.\n\n             There is an existing building on    The same distance as the             Not applicable\n             one abutting allotment facing the   setback of the front wall of the\n             same street and no existing         existing building on the abutting\n             building on the other abutting      allotment facing the front street or\n             allotment facing the same street,   6 metres, whichever is the lesser.\n             and the site is not on a corner.\n\n             There is no existing building on    6 metres for streets in a Transport Not applicable\n             either of the abutting allotments   Zone 2 and 4 metres for other\n             facing the same street, and the     streets.\n             site is not on a corner.\n\n             The site is on a corner.            If there is a building on the          The same distance as the\n                                                 abutting allotment facing the front    setback of the front wall of any\n                                                 street, the same distance as the       existing building on the abutting\n                                                 setback of the front wall of the       allotment facing the side street or\n                                                 existing building on the abutting      2 metres, whichever is the lesser.\n                                                 allotment facing the front street or\n                                                 6 metres, whichever is the\n                                                 lesser.\n                                                 If there is no building on the\n                                                 abutting allotment facing the front\n                                                 street, 6 metres for streets in a\n                                                 Transport Zone 2 and 4 metres for\n                                                 other streets.",
+   "short_quotes": [
+    "If no distance is specified in a schedule to the zone, the distance specified in Table A2-1.",
+    "or 6 metres, whichever is the lesser."
+   ]
+  },
+  {
+   "clause": "54.02-3",
+   "heading": "Side and rear setbacks objective",
+   "version": "VC282",
+   "in_force_from": "2025-09-08",
+   "verbatim": "54.02-3      Side and rear setbacks objective\n08/09/2025\nVC282\n             To ensure that the height and setback of a building from a boundary responds to the existing or\n             preferred neighbourhood character and limits the impact on the amenity of existing dwellings or\n             small second dwellings.\n\n             Standard A2-3\n\n             A new building not on or within 200mm of a boundary is set back from side or rear boundaries\n             at least 1 metre, plus 0.3 metres for every metre of height over 3.6 metres up to 6.9 metres, plus\n             1 metre for every metre of height over 6.9 metres.\n             Sunblinds, verandahs, porches, eaves, facias, gutters, masonry chimneys, flues, pipes, domestic\n             fuel or water tanks, and heating or cooling equipment or other services may encroach not more\n             than 0.5 metres into the side and rear setbacks.\n             Landings that have an area of not more than 2 square metres and less than 1 metre high,\n             stairways, ramps, pergolas, shade sails and carports may encroach into the side and rear\n             setbacks.",
+   "short_quotes": [
+    "at least 1 metre, plus 0.3 metres for every metre of height over 3.6 metres up to 6.9 metres, plus 1 metre for every metre of height over 6.9 metres."
+   ]
+  }
+ ]
+}

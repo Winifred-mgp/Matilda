@@ -1,1 +1,29 @@
-# Matilda
+# R&C siting check: Lot 1 (#8) Powell Street, Reservoir
+
+Open `index.html` in a browser. It is one self-contained file (vanilla JS and SVG, no build step to run it, no network calls) and works offline.
+
+It tests whether the three lodged Reports and Consents (Reg 79 side and rear setbacks, Reg 80 garage wall on the boundary, Reg 81 daylight to No. 10's windows) still cover the house when it is moved on the lot, and whether Reg 74 (front setback) is triggered. Drag the house, use the arrow keys, or type an east/north offset in mm. The plan position (Rev 02, 14/10/26) is the lodged baseline.
+
+Indicative only. Darebin decides the R&C, and the building surveyor and the builder confirm. It is not legal or surveying advice.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The shipped page. Built from `src/` and `data/`. |
+| `src/engine.js` | Pure check logic (setbacks, Standard A2-3, Reg 80, Reg 81 arc and light court, status against the baseline). |
+| `src/template.html` | Page markup, styles and drawing code. |
+| `data/regulations.json` | Building Regulations 2018 Version 032 text for Regs 74, 79, 79A, 80, 81, verbatim, with source URLs, in-force date and fetch date. Version 031 text kept alongside. |
+| `data/vpp.json` | VPP cl 54.02-1 (Table A2-1) and 54.02-3 (Standard A2-3), verbatim, from the PDF supplied. |
+| `data/plan-503180.json` | Dimensions read from the 503180 contract plans, each with its source and a status (printed, traced, derived, assumed, missing). |
+| `tests/checks.test.js` | Unit tests with worked values. |
+| `tools/build.js` | Assembles `index.html`. |
+
+## Commands
+
+```bash
+node tools/build.js          # rebuild index.html after editing src/ or data/
+node --test tests/checks.test.js
+```
+
+Edit a dimension in `data/plan-503180.json`, or a threshold in the page's Inputs tab (overrides are flagged).

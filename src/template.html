@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R&amp;C siting check – Lot 1 (#8) Powell Street, Reservoir</title>
+<style>
+:root{--ink:#1f2328;--mute:#5b6470;--line:#d5d9de;--bg:#f4f5f7;--card:#fff;--accent:#1f4e79;--warn:#7a4b00;--warnbg:#fff4d9;--bad:#8a1c10;--badbg:#fde4e0;--ok:#1d5b2f;--okbg:#e3f3e7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px}
+header h1{font-size:18px;margin:0 0 2px}
+header .sub{color:var(--mute);font-size:12.5px}
+.banner{background:var(--warnbg);color:var(--warn);border-bottom:1px solid #ecd9a8;padding:7px 16px;font-size:13px}
+.banner b{color:#5c3800}
+.wrap{display:grid;grid-template-columns:minmax(380px,1fr) minmax(420px,1fr);gap:12px;padding:12px 16px;align-items:start}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}}
+.wrap>*{min-width:0}
+.card{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.card h2{font-size:14px;margin:0 0 6px}
+#planBox{position:sticky;top:8px}
+@media (max-width:1000px){#planBox{position:static}}
+svg#plan{width:100%;height:min(66vh,720px);background:#fbfbf9;border:1px solid var(--line);border-radius:6px;touch-action:none;outline:none;display:block}
+svg#plan:focus-visible{outline:2px solid var(--accent)}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin:8px 0 4px}
+.controls label{display:flex;flex-direction:column;font-size:12px;color:var(--mute)}
+.controls input,.controls select{font:inherit;padding:4px 6px;border:1px solid #b9c0c8;border-radius:5px;width:112px}
+button{font:inherit;padding:5px 10px;border:1px solid #9aa4af;border-radius:5px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#eef2f6}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary:hover{background:#173d5f}
+button.sel{background:#dfe9f3;border-color:var(--accent)}
+.nudge{display:inline-grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(2,26px);gap:2px}
+.nudge button{padding:0}
+.views button{margin-right:4px}
+.hint{font-size:12px;color:var(--mute)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:3px 6px;border-bottom:1px solid #eceff2;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.s-not_required{background:#e8ebee;color:#38414b}
+.s-covered{background:var(--warnbg);color:var(--warn);border-color:#ecd9a8}
+.s-worse{background:var(--badbg);color:var(--bad);border-color:#f2b8b0}
+.s-new{background:#b3261e;color:#fff}
+.s-no_longer{background:#dbeafe;color:#1e3a8a;border-color:#b6cdf3}
+.chip{display:inline-block;padding:0 6px;border-radius:4px;font-size:11px;font-weight:600;margin-left:4px;white-space:nowrap}
+.c-printed{background:var(--okbg);color:var(--ok)}
+.c-traced{background:var(--warnbg);color:var(--warn)}
+.c-derived{background:#dbeafe;color:#1e3a8a}
+.c-assumed,.c-missing{background:var(--badbg);color:var(--bad)}
+.c-edited{background:#e6defa;color:#4a2f9e}
+.c-over{background:#e6defa;color:#4a2f9e}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.strip div{border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12px}
+.strip b{display:block;margin-bottom:2px}
+.verdict{border-radius:8px;padding:10px 12px;margin:6px 0 10px;border:1px solid}
+.verdict.yes{background:var(--warnbg);border-color:#ecd9a8}
+.verdict.no{background:var(--badbg);border-color:#f2b8b0}
+.verdict.none{background:var(--okbg);border-color:#b7dcc0}
+.verdict h3{margin:0 0 3px;font-size:15px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border-radius:6px 6px 0 0}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.panel[hidden]{display:none}
+details.item{border:1px solid var(--line);border-radius:6px;margin:5px 0;background:#fff}
+details.item>summary{cursor:pointer;padding:5px 8px;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+details.item>summary::-webkit-details-marker{display:none}
+details.item>summary::before{content:"\25B8";color:var(--mute)}
+details.item[open]>summary::before{content:"\25BE"}
+details.item .body{padding:2px 10px 8px 22px;font-size:13px}
+details.item.na{opacity:.65}
+.res{color:var(--mute);font-size:12.5px}
+.rule,.formula{margin:3px 0}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#f3f5f7;padding:3px 6px;border-radius:4px}
+.quote{border-left:3px solid #b9c7d6;margin:6px 0;padding:2px 8px;color:#2d3742;font-size:13px}
+.quote small{display:block;color:var(--mute)}
+.reghead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
+.reghead h3{margin:0;font-size:15px}
+.thr{display:flex;flex-wrap:wrap;gap:4px 8px;margin:4px 0;font-size:12px;color:var(--mute)}
+.thr span{background:#f1f3f5;border-radius:4px;padding:1px 6px}
+.thr span.over{background:#e6defa;color:#4a2f9e}
+pre.reg{white-space:pre-wrap;background:#f6f7f9;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:340px;overflow:auto}
+textarea#brief{width:100%;min-height:210px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid #b9c0c8;border-radius:6px}
+input.v{width:92px;font:inherit;padding:2px 5px;border:1px solid #b9c0c8;border-radius:4px;text-align:right}
+input.v.edited,select.edited{background:#f1ecfd;border-color:#8b6fd6}
+td.src{color:var(--mute);font-size:12px}
+td.h{white-space:nowrap}
+td.h input.v{width:66px}
+.warn{background:var(--badbg);color:var(--bad);border:1px solid #f2b8b0;border-radius:6px;padding:6px 9px;margin:6px 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;vertical-align:-1px;margin-right:4px;border:1px solid #556}
+ul.plain{margin:4px 0 4px 18px;padding:0}
+ul.plain li{margin:3px 0}
+h4{margin:12px 0 4px;font-size:13px}
+.small{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>R&amp;C siting check &ndash; Lot 1 (#8) Powell Street, Reservoir VIC 3073</h1>
+  <div class="sub" id="subline"></div>
+</header>
+<div class="banner"><b>Indicative check only.</b> Darebin Council decides the Report and Consent. The building surveyor and the builder confirm. This is not legal or surveying advice. Plan values are scaled from the contract plans, not surveyed.</div>
+
+<div class="wrap">
+  <section class="card" id="planBox" aria-label="Site plan">
+    <h2>Site plan <span class="hint">&ndash; drag the house, or click the plan and use the arrow keys</span></h2>
+    <svg id="plan" tabindex="0" role="img" aria-label="Scaled site plan showing the lot, the house footprint and the neighbour's windows"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="controls">
+      <label>East (+) / west (&minus;) mm<input type="number" id="dx" step="1" value="0"></label>
+      <label>North (+) / south (&minus;) mm<input type="number" id="dy" step="1" value="0"></label>
+      <label>Arrow key step<select id="step"><option value="1">1 mm</option><option value="5">5 mm</option><option value="10" selected>10 mm</option><option value="50">50 mm</option><option value="100">100 mm</option></select></label>
+      <div class="nudge" aria-label="Nudge buttons"><span></span><button data-n="up" aria-label="North">&uarr;</button><span></span><button data-n="left" aria-label="West">&larr;</button><button data-n="down" aria-label="South">&darr;</button><button data-n="right" aria-label="East">&rarr;</button></div>
+      <button id="reset">Reset to plan position</button>
+    </div>
+    <div class="views"><span class="hint">View:</span> <button data-v="house">House</button><button data-v="windows">No. 10 windows</button><button data-v="lot">Whole lot</button> <span class="hint">Shift + arrow = 10 x step</span></div>
+    <h4>Live setbacks (mm, measured parallel to the side boundaries, as the plan prints them)</h4>
+    <div id="setbacks"></div>
+    <div class="strip" id="strip" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="rightBox">
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-t="summary">Summary</button>
+      <button role="tab" data-t="checks">Checks</button>
+      <button role="tab" data-t="inputs">Inputs</button>
+      <button role="tab" data-t="rules">Rules and sources</button>
+      <button role="tab" data-t="notes">Assumptions</button>
+    </div>
+    <div class="panel" id="p-summary"></div>
+    <div class="panel" id="p-checks" hidden></div>
+    <div class="panel" id="p-inputs" hidden></div>
+    <div class="panel" id="p-rules" hidden></div>
+    <div class="panel" id="p-notes" hidden></div>
+  </section>
+</div>
+
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+(function () {
+'use strict';
+var PLAN = /*__PLAN__*/;
+var REGS = /*__REGS__*/;
+var VPP = /*__VPP__*/;
+var E = Engine;
+var cfg = E.buildConfig(PLAN);
+var defaults = E.buildConfig(PLAN);
+var state = { dx: 0, dy: 0, view: 'house', tab: 'summary', open: {}, typing: false };
+var fmt = E.fmt;
+
+/* ---------- helpers ---------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function getPath(o, p) { return p.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+function setPath(o, p, v) { var ks = p.split('.'), last = ks.pop(); var t = ks.reduce(function (a, k) { return a[k]; }, o); t[last] = v; }
+function same(a, b) { return a === b || (typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) < 1e-9); }
+function edited(path) { return !same(getPath(cfg, path), getPath(defaults, path)); }
+var NS = 'http://www.w3.org/2000/svg';
+function S(name, attrs, parent, text) {
+  var n = document.createElementNS(NS, name);
+  for (var k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function pts(poly) { return poly.map(function (p) { return p[0] + ',' + (-p[1]); }).join(' '); }
+var STATUS_LABEL = E.STATUS_LABEL;
+function pill(st) { return '<span class="pill s-' + st + '">' + esc(STATUS_LABEL[st]) + '</span>'; }
+var CHIP = { printed: ['printed', 'on plan'], traced: ['traced', 'scaled: check'], derived: ['derived', 'derived'], assumed: ['assumed', 'ASSUMED'], missing: ['missing', 'MISSING'] };
+function chip(st) { var c = CHIP[st] || CHIP.assumed; return '<span class="chip c-' + c[0] + '">' + c[1] + '</span>'; }
+
+/* ---------- views ---------- */
+var VIEWS = {
+  house: { x: -3800, y: 8200, w: 17400, h: 25200 },
+  windows: { x: -4200, y: 9600, w: 11600, h: 10600 },
+  lot: { x: -2600, y: -1800, w: 17400, h: 45800 }
+};
+
+/* ---------- computing ---------- */
+var cur, base, cmp;
+function compute() {
+  base = E.evaluate(cfg, 0, 0);
+  cur = E.evaluate(cfg, state.dx, state.dy);
+  cmp = E.compare(cfg, cur, base);
+}
+function nearest(res, face, storey) {
+  var best = null;
+  res.segs.forEach(function (s) { if (s.faces === face && (!storey || s.storey === storey) && (best === null || s.setback < best.setback)) best = s; });
+  return best;
+}
+
+/* ---------- plan drawing ---------- */
+var drag = null;
+function scaleInfo() {
+  var svg = $('#plan'), r = svg.getBoundingClientRect(), vb = VIEWS[state.view];
+  var sc = Math.min(r.width / vb.w, r.height / vb.h) || 0.03;
+  return { sc: sc, mmpp: 1 / sc };
+}
+function segStatusMap() {
+  var m = {};
+  var rank = E.RANK;
+  function put(id, st) { if (!m[id] || rank[st] > rank[m[id]]) m[id] = st; }
+  cmp.items.forEach(function (it) {
+    if (it.status === 'not_required' || it.status === 'no_longer') return;
+    var id = it.id, mm;
+    if ((mm = /^(79|79e|74)_(.+)$/.exec(id))) put(mm[2], it.status);
+    else if ((mm = /^81h_W\d+_(.+)$/.exec(id))) put(mm[1], it.status);
+    else if ((mm = /^80_([WEN])_/.exec(id))) { (cur.r80[mm[1]].segIds || []).forEach(function (sid) { put(sid, it.status); }); }
+  });
+  return m;
+}
+function drawPlan() {
+  var svg = $('#plan'), vb = VIEWS[state.view], si = scaleInfo(), u = si.mmpp;
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('viewBox', vb.x + ' ' + (-(vb.y + vb.h)) + ' ' + vb.w + ' ' + vb.h);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  var defs = S('defs', {}, svg);
+  var pat = S('pattern', { id: 'hatch', width: 8 * u, height: 8 * u, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+  S('rect', { width: 8 * u, height: 8 * u, fill: '#c9d3df' }, pat);
+  S('line', { x1: 0, y1: 0, x2: 0, y2: 8 * u, stroke: '#8796a8', 'stroke-width': 1.4 * u }, pat);
+  var sw = function (n) { return n * u; };
+  var FS = 11 * u;
+  function txt(x, y, s, o, parent) {
+    o = o || {};
+    return S('text', { x: x, y: -y, 'font-size': (o.fs || FS), fill: o.fill || '#222', 'text-anchor': o.anchor || 'start', 'font-weight': o.bold ? 700 : 400, stroke: o.halo === false ? null : '#fff', 'stroke-width': o.halo === false ? null : 3 * u, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, parent || gStatic, s);
+  }
+  var gStatic = S('g', {}, svg);
+  // lot
+  S('polygon', { points: pts(cfg.lot), fill: '#ffffff', stroke: '#333', 'stroke-width': sw(1.6) }, gStatic);
+  var L = cfg.lot;
+  if (view('lot')) txt(L[0][0] + 300, 650, 'Front boundary (Powell Street, south)', { fill: '#555' });
+  // No. 10
+  var n10 = PLAN.no10;
+  S('line', { x1: n10.wall_line.a[0], y1: -n10.wall_line.a[1], x2: n10.wall_line.b[0], y2: -n10.wall_line.b[1], stroke: '#6b7280', 'stroke-width': sw(2.2) }, gStatic);
+  S('line', { x1: n10.eave_line.a[0], y1: -n10.eave_line.a[1], x2: n10.eave_line.b[0], y2: -n10.eave_line.b[1], stroke: '#6b7280', 'stroke-width': sw(1.2), 'stroke-dasharray': sw(5) + ' ' + sw(4) }, gStatic);
+  txt(-1700, n10.wall_line.b[1] + 500, 'No. 10', { fill: '#4b5563', anchor: 'end', bold: true });
+  // house group
+  var gH = S('g', { id: 'gHouse', transform: 'translate(' + state.dx + ',' + (-state.dy) + ')', style: 'cursor:grab' }, svg);
+  cfg.pieces.forEach(function (p) {
+    var f = { garage: 'url(#hatch)', house: '#d4dde8', porch: '#e2e9f1', outdoor: '#edf1f5', first: 'rgba(125,90,200,.10)', pier: '#7b8794' }[p.kind] || '#ddd';
+    var st = p.kind === 'first' ? '#6b4fb3' : (p.kind === 'outdoor' ? '#8a96a3' : '#34495e');
+    S('polygon', { points: pts(p.poly), fill: f, stroke: st, 'stroke-width': sw(p.kind === 'first' ? 1.8 : 1.2), 'stroke-dasharray': p.kind === 'first' ? sw(6) + ' ' + sw(4) : (p.kind === 'outdoor' ? sw(4) + ' ' + sw(3) : null), 'stroke-linejoin': 'round' }, gH);
+  });
+  txt(2900, 14500, 'Garage', { fill: '#34495e', halo: false }, gH);
+  txt(5000, 21500, 'House', { fill: '#34495e', halo: false, fs: 14 * u }, gH);
+  txt(2600, 28000, 'First floor (dashed)', { fill: '#4b3a8c', halo: false }, gH);
+  var sm = segStatusMap();
+  cfg.segments.forEach(function (s) {
+    var st = sm[s.id]; if (!st) return;
+    var col = (st === 'covered') ? '#d98e04' : '#c8241b';
+    S('line', { x1: s.a[0], y1: -s.a[1], x2: s.b[0], y2: -s.b[1], stroke: col, 'stroke-width': sw(4.2), 'stroke-linecap': 'round', opacity: .9 }, gH);
+  });
+  // window overlays and dimension lines (not moved)
+  var gO = S('g', {}, svg);
+  cfg.windows.forEach(function (w) {
+    var yc = (w.y0 + w.y1) / 2, half = cfg.th.r81_arc / 2, sw2 = cfg.th.r81_swing, R = 6200;
+    var col = w.habitable ? '#1d4ed8' : '#9aa1ab';
+    function wedge(a1, a2, fill, stroke, dash) {
+      var p1 = [w.x + R * Math.cos(a1 * Math.PI / 180), yc + R * Math.sin(a1 * Math.PI / 180)];
+      var p2 = [w.x + R * Math.cos(a2 * Math.PI / 180), yc + R * Math.sin(a2 * Math.PI / 180)];
+      S('path', { d: 'M' + w.x + ',' + (-yc) + ' L' + p1[0] + ',' + (-p1[1]) + ' A' + R + ',' + R + ' 0 0 0 ' + p2[0] + ',' + (-p2[1]) + ' Z', fill: fill, stroke: stroke, 'stroke-width': sw(1), 'stroke-dasharray': dash || null }, gO);
+    }
+    if (w.habitable) {
+      wedge(-(90 - sw2), 90 - sw2, 'none', '#7c9be0', sw(5) + ' ' + sw(4));        // the full range the arc can be swung over
+      wedge(-half, half, 'rgba(37,99,235,.13)', '#2563eb');                         // the 55 degree arc, centred on the normal
+    }
+    S('rect', { x: w.x - 100, y: -w.y1, width: 200, height: w.y1 - w.y0, fill: col, stroke: '#0b1f5c', 'stroke-width': sw(1) }, gO);
+    txt(w.x - 160, yc, w.id + (w.habitable ? ' habitable' : ' non-habitable'), { anchor: 'end', fill: col, bold: true }, gO);
+    var rec = cur.reg81.filter(function (r) { return r.id === w.id; })[0];
+    if (rec && w.habitable && rec.opposite.length) {
+      var near = rec.opposite.slice().sort(function (a, b) { return a.dist - b.dist; })[0];
+      var it = cur.items.filter(function (x) { return x.id === '81h_' + w.id + '_' + near.id; })[0];
+      S('line', { x1: w.x, y1: -yc, x2: w.x + near.dist, y2: -yc, stroke: '#0b1f5c', 'stroke-width': sw(1.4), 'marker-end': null }, gO);
+      if (it && it.applicable) {
+        var okc = it.pass ? '#1d5b2f' : '#c8241b';
+        S('line', { x1: w.x + it.required, y1: -yc - 160, x2: w.x + it.required, y2: -yc + 160, stroke: okc, 'stroke-width': sw(2.4) }, gO);
+        txt(w.x + 120, yc + 230, fmt(near.dist) + ' to wall, needs ' + fmt(it.required), { fill: okc, bold: true }, gO);
+      } else txt(w.x + 120, yc + 230, fmt(near.dist) + ' to wall', { fill: '#0b1f5c' }, gO);
+    }
+  });
+  // setback dimension lines for the nearest wall on each boundary
+  function dim(x1, y1, x2, y2, label, col, dash) {
+    S('line', { x1: x1, y1: -y1, x2: x2, y2: -y2, stroke: col, 'stroke-width': sw(1.3), 'stroke-dasharray': dash || null }, gO);
+    var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    txt(mx + (x1 === x2 ? 120 : 0), my + (x1 === x2 ? 0 : 130), label, { fill: col, anchor: x1 === x2 ? 'start' : 'middle', bold: true }, gO);
+  }
+  [['W', 'G'], ['W', 'F'], ['E', 'G'], ['E', 'F'], ['N', 'G'], ['S', 'G']].forEach(function (fs) {
+    var s = nearest(cur, fs[0], fs[1]); if (!s) return;
+    var first = fs[1] === 'F', col = first ? '#6b4fb3' : '#0f5132', dash = first ? sw(4) + ' ' + sw(3) : null;
+    var ym = (s.a[1] + s.b[1]) / 2, xm = (s.a[0] + s.b[0]) / 2;
+    if (first) { ym += 1800; }
+    if (fs[0] === 'W') dim(0, ym, Math.min(s.a[0], s.b[0]), ym, fmt(s.setback), col, dash);
+    if (fs[0] === 'E') dim(Math.max(s.a[0], s.b[0]), ym, cfg.lot[1][0], ym, fmt(s.setback), col, dash);
+    if (fs[0] === 'N') { var xx = xm; var yy = Math.max(s.a[1], s.b[1]); dim(xx, yy, xx, E.rearY(cfg, xx), fmt(s.setback), col, dash); }
+    if (fs[0] === 'S') { var x2 = (s.a[0] + s.b[0]) / 2, y2 = Math.min(s.a[1], s.b[1]); dim(x2, E.frontY(cfg, x2), x2, y2, fmt(s.setback), col, dash); }
+  });
+  // scale bar and north arrow
+  var bx = vb.x + 500, by = vb.y + 500;
+  S('line', { x1: bx, y1: -by, x2: bx + 5000, y2: -by, stroke: '#222', 'stroke-width': sw(2.4) }, gO);
+  S('line', { x1: bx, y1: -by - 90, x2: bx, y2: -by + 90, stroke: '#222', 'stroke-width': sw(1.6) }, gO);
+  S('line', { x1: bx + 5000, y1: -by - 90, x2: bx + 5000, y2: -by + 90, stroke: '#222', 'stroke-width': sw(1.6) }, gO);
+  txt(bx + 2500, by + 150, '5 m', { anchor: 'middle' }, gO);
+  var nx = vb.x + vb.w - 700, ny = vb.y + vb.h - 1700;
+  S('polygon', { points: (nx) + ',' + (-(ny + 900)) + ' ' + (nx - 220) + ',' + (-(ny)) + ' ' + (nx + 220) + ',' + (-(ny)), fill: '#222' }, gO);
+  txt(nx, ny + 1200, 'N', { anchor: 'middle', bold: true, fs: 13 * u }, gO);
+  if (cur.warnings.length) txt(vb.x + 300, vb.y + vb.h - 400, 'House is over a boundary', { fill: '#c8241b', bold: true, fs: 14 * u }, gO);
+  function view(v) { return state.view === v; }
+}
+
+/* ---------- panels ---------- */
+function renderLegend() {
+  $('#legend').innerHTML = '<span><i style="background:#d4dde8"></i>Ground floor</span><span><i style="background:#c9d3df"></i>Garage</span><span><i style="background:rgba(125,90,200,.2);border-style:dashed;border-color:#6b4fb3"></i>First floor</span><span><i style="background:#9aa1ab"></i>No. 10 wall line (solid) and eave line (dashed), scaled from the survey</span><span><i style="background:#1d4ed8"></i>No. 10 window (blue wedge = 55&deg; arc, dashed = swing range)</span><span><i style="background:#c8241b"></i>Wall needing R&amp;C more than lodged</span><span><i style="background:#d98e04"></i>Wall covered by lodged R&amp;C</span>';
+}
+function renderSetbacks() {
+  var rows = [['W', 'West (No. 10)'], ['E', 'East'], ['N', 'Rear'], ['S', 'Front (street)']];
+  var h = '<table><tr><th>Boundary</th><th class="n">Ground floor</th><th class="n">First floor</th><th class="n">Plan position</th><th>Nearest element</th></tr>';
+  rows.forEach(function (r) {
+    var g = nearest(cur, r[0], 'G'), f = nearest(cur, r[0], 'F'), bg = nearest(base, r[0]);
+    var b = nearest(cur, r[0]);
+    h += '<tr><td>' + r[1] + '</td><td class="n">' + (g ? fmt(g.setback) : '–') + '</td><td class="n">' + (f ? fmt(f.setback) : '–') + '</td><td class="n">' + (bg ? fmt(bg.setback) : '–') + '</td><td class="src">' + esc(b.label) + '</td></tr>';
+  });
+  $('#setbacks').innerHTML = h + '</table>' + (cur.warnings.length ? '<div class="warn">' + cur.warnings.map(esc).join('<br>') + '</div>' : '');
+}
+function renderStrip() {
+  var h = '';
+  ['74', '79', '80', '81'].forEach(function (r) {
+    h += '<div><b>Reg ' + r + '</b>' + pill(cmp.regs[r].status) + '</div>';
+  });
+  $('#strip').innerHTML = h;
+}
+function itemLine(x) {
+  var c = x.cur, b = x.base, u = (c || b).unit, d = u === 'mm' ? 0 : 2;
+  var now = c && c.applicable ? (c.fail ? 'short by ' + fmt(c.shortfall, d) + ' ' + u : 'meets the rule (margin ' + fmt(c.margin, d) + ' ' + u + ')') : 'not applicable here';
+  var was = b && b.applicable ? (b.fail ? 'short by ' + fmt(b.shortfall, d) + ' ' + u : 'meets the rule') : 'not applicable';
+  return 'Now: ' + now + '. Plan position (lodged): ' + was + '.';
+}
+function renderSummary() {
+  var cls = cmp.verdict, head, sub;
+  if (cmp.verdict === 'yes') { head = 'Yes, on these numbers. Every variation is no worse than the lodged position.'; sub = 'The lodged Reports and Consents should still cover this position, if they were prepared at the plan siting.'; }
+  else if (cmp.verdict === 'no') { head = 'No. At least one variation is new, or bigger than the lodged position.'; sub = 'Brandon would need to confirm with Darebin whether the lodged R&Cs can be amended, or whether a new one is needed.'; }
+  else { head = 'No R&C is needed at this position on these numbers.'; sub = 'Every check meets the rule, so the lodged R&Cs would not be needed.'; }
+  var nEdit = countEdited();
+  var h = '<div class="verdict ' + cls + '"><h3>Are the lodged R&amp;Cs still valid at this position?</h3><div><b>' + esc(head) + '</b></div><div class="small">' + esc(sub) + '</div></div>';
+  var moved = state.dx !== 0 || state.dy !== 0;
+  h += '<p>' + (moved ? 'House moved <b>' + fmt(Math.abs(state.dx)) + ' mm ' + (state.dx >= 0 ? 'east' : 'west') + '</b> and <b>' + fmt(Math.abs(state.dy)) + ' mm ' + (state.dy >= 0 ? 'north' : 'south') + '</b> from the plan position.' : 'House is at the plan position (Rev 02 siting, used as the lodged baseline).') + '</p>';
+  if (cur.warnings.length) h += '<div class="warn">' + cur.warnings.map(esc).join('<br>') + '</div>';
+  if (nEdit) h += '<div class="warn" style="background:#f1ecfd;color:#3b2a85;border-color:#cdbff2">' + nEdit + ' input' + (nEdit > 1 ? 's' : '') + ' edited from the plan values or the regulation text. Results use your values. See Inputs.</div>';
+  h += '<table><tr><th>Regulation</th><th>Status</th><th>What drives it</th></tr>';
+  var names = { '74': 'Reg 74 Front setback', '79': 'Reg 79 Side and rear setbacks', '80': 'Reg 80 Wall on boundary', '81': 'Reg 81 Daylight to No. 10 windows' };
+  ['74', '79', '80', '81'].forEach(function (r) {
+    var R = cmp.regs[r];
+    var ch = R.items.filter(function (x) { return x.status !== 'not_required'; });
+    ch.sort(function (a, b) { return E.RANK[b.status] - E.RANK[a.status]; });
+    h += '<tr><td><b>' + names[r] + '</b><div class="small">' + (R.lodged ? 'lodged' : 'not lodged (builder: not required)') + '</div></td><td>' + pill(R.status) + '</td><td class="small">' +
+      (ch.length ? ch.slice(0, 4).map(function (x) { return esc(x.label) + ' – ' + esc(STATUS_LABEL[x.status]); }).join('<br>') + (ch.length > 4 ? '<br>and ' + (ch.length - 4) + ' more (see Checks)' : '') : 'Nothing to report.') + '</td></tr>';
+  });
+  h += '</table>';
+  h += '<p class="small">Not assessed here: Reg 79A (No. 10 has roof solar; Standard A5-2 in cl 54.05-2 text not supplied) and the other Reg 82–84 provisions. See Assumptions.</p>';
+  var text = E.briefText(cfg, cur, base, cmp, PLAN);
+  h += '<h4>Text for Brandon</h4><textarea id="brief" readonly>' + esc(text) + '</textarea><p><button class="primary" id="copy">Copy to clipboard</button> <span class="small" id="copied"></span></p>';
+  $('#p-summary').innerHTML = h;
+}
+function countEdited() {
+  var n = 0;
+  E.THRESHOLDS.forEach(function (t) { if (edited('th.' + t.id)) n++; });
+  ['reg74.schedule_mm', 'reg74.override_mm', 'reg74.nbr_east_front_mm', 'reg74.nbr_west_front_mm', 'reg80.boundary_length_mm', 'reg80.existing_wall_mm', 'reg79.treat_boundary_wall', 'reg79.height_basis', 'eaves.W', 'eaves.E', 'eaves.N', 'eaves.S', 'tolerance_mm'].forEach(function (p) { if (edited(p)) n++; });
+  cfg.segments.forEach(function (s, i) { ['hmin', 'hmax', 'havg'].forEach(function (k) { if (edited('segments.' + i + '.' + k)) n++; }); });
+  cfg.windows.forEach(function (w, i) { ['x', 'y0', 'y1', 'habitable', 'floor_offset', 'court_length'].forEach(function (k) { if (edited('windows.' + i + '.' + k)) n++; }); });
+  return n;
+}
+function itemHtml(x) {
+  var c = x.cur || x.base, b = x.base;
+  var u = c.unit, d = u === 'mm' ? 0 : 2;
+  var isOpen = state.open[x.id] !== undefined ? state.open[x.id] : (x.status === 'new' || x.status === 'worse');
+  var na = !(x.cur && x.cur.applicable);
+  var resTxt = na ? 'not applicable here' : fmt(c.actual, d) + ' ' + u + (c.mode === 'min' ? ' against ' : ' against a limit of ') + fmt(c.required, d) + ' ' + u + (c.fail ? ' (short by ' + fmt(c.shortfall, d) + ')' : ' (margin ' + fmt(c.margin, d) + ')');
+  var h = '<details class="item' + (na ? ' na' : '') + '" data-id="' + esc(x.id) + '"' + (isOpen ? ' open' : '') + '><summary>' + pill(x.status) + '<b>' + esc(x.label) + '</b><span class="res">' + esc(resTxt) + '</span></summary><div class="body">';
+  h += '<p class="rule"><b>Rule:</b> ' + esc(c.rule) + '</p><p class="formula">' + esc(c.formula) + '</p><table>';
+  c.inputs.forEach(function (i) { h += '<tr><td>' + esc(i.k) + '</td><td class="n">' + (typeof i.v === 'number' ? fmt(i.v, i.u === 'mm' ? 0 : 2) : esc(i.v)) + ' ' + esc(i.u) + '</td></tr>'; });
+  h += '</table><p><b>Result:</b> ' + esc(itemLine(x)) + '</p>';
+  if (c.note) h += '<p class="small">' + esc(c.note) + '</p>';
+  return h + '</div></details>';
+}
+var THR_BY_REG = { '74': ['r74_cap', 'r74_enc', 'r74_porch_h'], '79': ['a23_base', 'a23_start', 'a23_rate1', 'a23_mid', 'a23_rate2', 'eave_enc', 'porch_enc79'], '80': ['wall_within', 'r80_len_base', 'r80_len_pct', 'r80_avg', 'r80_skip', 'r80_max'], '81': ['r81_court_area', 'r81_court_dim', 'r81_avg_h', 'r81_half', 'r81_arc', 'r81_swing'] };
+var TITLES = { '74': 'Reg 74 – Minimum street setbacks (front)', '79': 'Reg 79 – Side and rear setbacks', '80': 'Reg 80 – Walls and carports on boundaries', '81': 'Reg 81 – Daylight to existing habitable room windows' };
+function regQuotes(r) {
+  var R = REGS.regulations.filter(function (x) { return x.reg === r; })[0];
+  var h = '';
+  R.short_quotes.forEach(function (q) { h += '<div class="quote">“' + esc(q) + '”<small>Building Regulations 2018 reg ' + r + ', ' + esc(REGS.version) + ', in force from 27 Oct 2026 (fetched ' + esc(REGS.fetched) + ')</small></div>'; });
+  var v = r === '74' ? '54.02-1' : (r === '79' ? '54.02-3' : null);
+  if (v) { var V = VPP.clauses.filter(function (c) { return c.clause === v; })[0]; V.short_quotes.forEach(function (q) { h += '<div class="quote">“' + esc(q) + '”<small>VPP clause ' + v + ', ' + esc(V.version) + ', in force from ' + (v === '54.02-1' ? '24 Sep 2026' : '8 Sep 2025') + '. Supplied by you as a PDF printed 4 Dec 2026.</small></div>'; }); }
+  return h;
+}
+function renderChecks() {
+  var h = '<p class="small">Each check shows the rule, the formula, the inputs used and the result, with the lodged (plan position) result alongside. Open a row for detail.</p>';
+  ['74', '79', '80', '81'].forEach(function (r) {
+    var R = cmp.regs[r];
+    h += '<div class="reghead"><h3>' + TITLES[r] + '</h3>' + pill(R.status) + '<span class="small">' + (R.lodged ? 'R&amp;C lodged' : 'no R&amp;C lodged') + '</span></div>' + regQuotes(r);
+    var thr = THR_BY_REG[r].map(function (id) {
+      var t = E.THRESHOLDS.filter(function (x) { return x.id === id; })[0], ov = edited('th.' + id);
+      return '<span class="' + (ov ? 'over' : '') + '" title="' + esc(t.quote) + '">' + esc(t.label) + ': <b>' + fmt(cfg.th[id], t.unit === 'mm' ? 0 : 2) + ' ' + esc(t.unit) + '</b>' + (ov ? ' (overridden, regulation text: ' + fmt(defaults.th[id], t.unit === 'mm' ? 0 : 2) + ')' : '') + '</span>';
+    }).join('');
+    h += '<div class="thr">' + thr + '</div>';
+    if (r === '74') {
+      var b = cur.reg74;
+      h += '<p><b>Benchmark front setback: ' + (b.benchmark != null ? fmt(b.benchmark) + ' mm' : 'not derived') + '</b> (' + esc(b.source || 'no neighbour setbacks entered') + ').<br><span class="small">Table A2-1, first row: the lesser front-wall setback of the buildings on the abutting allotments, or 6 metres, whichever is the lesser. Neighbours used: ' + (b.neighbours.length ? b.neighbours.map(fmt).join(' and ') + ' mm' : 'none') + '. Zone schedule (HCTZ2) distance: ' + (cfg.reg74.schedule_mm != null ? fmt(cfg.reg74.schedule_mm) + ' mm' : 'not supplied') + '. Plan prints 9,537 (front setback) and 9,000 (first floor projection setback) on sheet 7; the scaled front setback is ' + fmt(base.setbacks.S.value) + '. Edit the benchmark in Inputs.</span></p>';
+    }
+    if (r === '81') {
+      cur.reg81.forEach(function (w) { h += '<p class="small"><b>' + esc(w.label) + '</b>: ' + (w.opposite.length ? 'walls straight out from the window within the arc: ' + w.opposite.map(function (o) { return esc(o.label) + ' (' + fmt(o.dist) + ' away, spans ' + Math.round(o.angLo) + '° to ' + Math.round(o.angHi) + '° from the plane of the window wall)'; }).join('; ') : 'no wall within the arc.') + '</p>'; });
+    }
+    var sorted = R.items.slice().sort(function (a, b2) { return E.RANK[b2.status] - E.RANK[a.status]; });
+    var shown = sorted.filter(function (x) { return x.status !== 'not_required' || (x.cur && x.cur.applicable); });
+    var hidden = sorted.filter(function (x) { return shown.indexOf(x) < 0; });
+    shown.forEach(function (x) { h += itemHtml(x); });
+    if (hidden.length) h += '<details class="item na"><summary><span class="res">' + hidden.length + ' item' + (hidden.length > 1 ? 's' : '') + ' not applicable here (open to see them)</span></summary><div class="body">' + hidden.map(itemHtml).join('') + '</div></details>';
+    if (!R.items.length) h += '<p class="small">No items: benchmark missing.</p>';
+  });
+  $('#p-checks').innerHTML = h;
+}
+
+/* inputs */
+function ifield(path, opts) {
+  opts = opts || {};
+  var v = getPath(cfg, path), ed = edited(path);
+  if (opts.type === 'bool') return '<input type="checkbox" data-path="' + path + '"' + (v ? ' checked' : '') + '>' + (ed ? '<span class="chip c-edited">edited</span>' : '');
+  if (opts.type === 'select') return '<select data-path="' + path + '" class="' + (ed ? 'edited' : '') + '">' + opts.options.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' + (ed ? '<span class="chip c-edited">edited</span>' : '');
+  return '<input class="v' + (ed ? ' edited' : '') + '" type="number" step="' + (opts.step || 'any') + '" data-path="' + path + '" data-null="' + (opts.nullable ? 1 : 0) + '" value="' + (v == null ? '' : v) + '" placeholder="' + (opts.nullable ? 'blank' : '') + '">' + (ed ? '<span class="chip c-edited">edited</span> <button data-reset="' + path + '" title="Back to ' + esc(String(getPath(defaults, path))) + '">↺</button>' : '');
+}
+function renderInputs() {
+  var I = PLAN.inputs, h = '<p class="small">Every figure below shows where it came from. Amber or red chips mean the value is scaled from the plan, assumed or missing, so check it. Purple means you have changed it. Reset restores the plan or regulation value.</p><p><button id="resetAll">Reset all inputs</button></p>';
+  function row(label, field, st, src, unit) { return '<tr><td>' + label + '</td><td>' + field + (unit ? ' <span class="small">' + unit + '</span>' : '') + '</td><td>' + chip(st) + '</td><td class="src">' + esc(src) + '</td></tr>'; }
+  h += '<h4>Reg 74 front setback benchmark</h4><table><tr><th>Input</th><th>Value</th><th></th><th>Source</th></tr>';
+  [['schedule_mm', 'Zone schedule street setback (HCTZ2)'], ['override_mm', 'Your own benchmark (overrides everything)'], ['nbr_east_front_mm', 'East neighbour: front wall setback'], ['nbr_west_front_mm', 'No. 10: front wall setback']].forEach(function (k) {
+    var o = I.reg74[k[0]]; h += row(k[1], ifield('reg74.' + k[0], { nullable: true }), o.status, o.source, 'mm');
+  });
+  h += '</table><h4>Reg 79 and eaves</h4><table><tr><th>Input</th><th>Value</th><th></th><th>Source</th></tr>';
+  h += row('Apply Reg 79 to a boundary wall that fails Reg 80', ifield('reg79.treat_boundary_wall', { type: 'bool' }), I.reg79.treat_boundary_wall.status, I.reg79.treat_boundary_wall.source);
+  h += row('Wall height used for the setback', ifield('reg79.height_basis', { type: 'select', options: [['max', 'Highest point'], ['avg', 'Average']] }), I.reg79.height_basis.status, I.reg79.height_basis.source);
+  ['W', 'E', 'N', 'S'].forEach(function (k) { h += row('Eave projection, ' + { W: 'west', E: 'east', N: 'rear', S: 'front' }[k], ifield('eaves.' + k), I.eaves[k].status, I.eaves[k].source, 'mm'); });
+  h += '</table><h4>Reg 80 boundary wall</h4><table><tr><th>Input</th><th>Value</th><th></th><th>Source</th></tr>';
+  h += row('Boundary length of the adjoining allotment', ifield('reg80.boundary_length_mm'), I.reg80.boundary_length_mm.status, I.reg80.boundary_length_mm.source, 'mm');
+  h += row('Existing abutting wall on No. 10', ifield('reg80.existing_wall_mm'), I.reg80.existing_wall_mm.status, I.reg80.existing_wall_mm.source, 'mm');
+  h += '</table><h4>No. 10 windows (Reg 81)</h4><table><tr><th>Window</th><th>Value</th><th></th><th>Source</th></tr>';
+  cfg.windows.forEach(function (w, i) {
+    var P = 'windows.' + i + '.', o = PLAN.no10.windows[i];
+    h += row(w.id + ' habitable room', ifield(P + 'habitable', { type: 'bool' }), 'assumed', 'Annotated HABITABLE on the survey (sheet 1). Untick if it is a bathroom or other non-habitable room.');
+    h += row(w.id + ' wall plane, x', ifield(P + 'x'), o.status, 'Sheet 1 survey, scaled (about 100 mm). Negative = west of the boundary.', 'mm');
+    h += row(w.id + ' south edge, y', ifield(P + 'y0'), o.status, 'Sheet 1 survey, scaled (about 100 mm).', 'mm');
+    h += row(w.id + ' north edge, y', ifield(P + 'y1'), o.status, 'Sheet 1 survey, scaled (about 100 mm).', 'mm');
+    h += row(w.id + ' floor level above ground', ifield(P + 'floor_offset'), 'assumed', 'Reg 81(5): if the window is above ground floor level, wall height is measured from that floor. Assumed ground floor (0).', 'mm');
+    h += row(w.id + ' light court length', ifield(P + 'court_length', { nullable: true }), 'assumed', 'Reg 81(1) gives area and minimum dimension only. Blank = length of the opposite wall.', 'mm');
+  });
+  h += '</table><h4>Wall heights from NGL (not re-sampled when you move the house)</h4><table><tr><th>Wall</th><th>Min / max / average</th><th></th><th>Source</th></tr>';
+  cfg.segments.forEach(function (s, i) {
+    var P = 'segments.' + i + '.';
+    h += '<tr><td>' + esc(s.label) + '<div class="small">faces ' + { W: 'west', E: 'east', N: 'rear', S: 'front' }[s.faces] + ', ' + (s.storey === 'G' ? 'ground' : 'first') + ' floor, ' + s.kind + '</div></td><td class="h">' + ifield(P + 'hmin') + ' ' + ifield(P + 'hmax') + ' ' + ifield(P + 'havg') + ' <span class="small">mm</span></td><td>' + chip(s.status) + '</td><td class="src">' + esc(s.source) + '</td></tr>';
+  });
+  h += '</table><p class="small">Footprint coordinates are fixed in data/plan-503180.json (scaled from the sheet 1 and sheet 5 linework). Pieces: ' + PLAN.pieces.map(function (p) { return esc(p.label) + ' ' + chip(p.status); }).join('; ') + '.</p>';
+  h += '<h4>Thresholds (from the regulation text; override to test a different reading)</h4><table><tr><th>Threshold</th><th>Value</th><th>Reg</th><th>Regulation wording</th></tr>';
+  E.THRESHOLDS.forEach(function (t) {
+    h += '<tr><td>' + esc(t.label) + '</td><td>' + ifield('th.' + t.id) + ' <span class="small">' + esc(t.unit) + '</span></td><td class="small">' + esc(t.reg) + '</td><td class="src">“' + esc(t.quote) + '”</td></tr>';
+  });
+  h += '</table><h4>Other</h4><table>' + row('Tolerance for “worse than lodged”', ifield('tolerance_mm'), 'assumed', I.baseline_tolerance_mm.source, 'mm') + '</table>';
+  $('#p-inputs').innerHTML = h;
+}
+function renderRules() {
+  var h = '<h4>Which version applies</h4><ul class="plain"><li>Building Regulations 2018 <b>' + esc(REGS.version) + '</b> is the latest on the in-force page (in force from 27 Oct 2026). Version 031 ran 1 Sep to 26 Oct 2026. ' + esc(REGS.pending_versions) + '</li><li>' + esc(REGS.amending_instrument.name) + ' (' + esc(REGS.amending_instrument.number) + ') made Regs 74(2), 79 and 80(3) read as they do now (Reg 79 now points to Standard A2-3; Table 79 and the schedule route in 79(1) and 80(2) are gone; Reg 79A is new). ' + esc(REGS.amending_instrument.transitional_provisions) + '</li><li>Standard A2-3 gives 1 m plus 0.3 m per metre over 3.6 m up to 6.9 m, then 1 m per metre. The old Table 79 (Version 031) gave 1 m plus 300 mm per metre between 3.6 m and 6.9 m, then 2 m plus 1 m per metre above 6.9 m: the same result to within 10 mm. The tallest wall on 503180 is about 6.8 m.</li></ul>';
+  h += '<p class="small">Source pages: ' + Object.keys(REGS.source_urls).map(function (k) { return esc(k.replace(/_/g, ' ')) + ': ' + esc(REGS.source_urls[k]); }).join('<br>') + '</p>';
+  REGS.regulations.forEach(function (r) {
+    h += '<h4>Reg ' + esc(r.reg) + ' – ' + esc(r.heading.replace(/^\S+\s/, '')) + ' <span class="small">(' + esc(REGS.version) + ', in force from 27 Oct 2026, fetched ' + esc(REGS.fetched) + ')</span></h4><pre class="reg">' + esc(r.verbatim) + '</pre>';
+    h += '<div class="small">Numbers checked against the source: ' + r.numbers_checked.map(function (n) { return esc(n.text) + ' (' + esc(n.meaning) + ')'; }).join('; ') + '.</div>';
+    if (r.prior_version_031_verbatim) h += '<details class="item"><summary><span class="res">Version 031 text of Reg ' + esc(r.reg) + ' (superseded 27 Oct 2026)</span></summary><div class="body"><pre class="reg">' + esc(r.prior_version_031_verbatim) + '</pre></div></details>';
+  });
+  VPP.clauses.forEach(function (c) { h += '<h4>VPP clause ' + esc(c.clause) + ' – ' + esc(c.heading) + ' <span class="small">(' + esc(c.version) + ', in force from ' + esc(c.in_force_from) + ')</span></h4><pre class="reg">' + esc(c.verbatim) + '</pre>'; });
+  h += '<p class="small">' + esc(VPP.about) + '</p>';
+  $('#p-rules').innerHTML = h;
+}
+function renderNotes() {
+  var L = [
+    ['Baseline', PLAN.lodged.baseline],
+    ['Reg 79 and the garage wall', 'Reg 79(5) exempts only a wall that complies with Reg 80. The garage boundary wall averages 3.88 m high against 3.2 m, so it does not comply, and this tool tests it under Reg 79 as well (required 1,237 mm, provided 0). That is probably what the lodged Reg 79 R&C is about, but it is an interpretation. Untick it in Inputs to see the effect.'],
+    ['No. 10 windows', 'Positions are scaled from the survey on sheet 1 (about 100 mm). Both are annotated HABITABLE on the survey. A markup on the earlier set of plans said one of them is a bathroom. Not confirmed: use the habitable tick in Inputs.'],
+    ['The 9 m benchmark', 'Table A2-1 gives 6 m here (the lesser of the neighbours’ front-wall setback, 8.6 m, and 6 m). The 9 m figure is not in Table A2-1. The plans print 9,537 (front setback) and 9,000 (first floor projection setback). The HCTZ2 schedule text was not supplied, so Reg 74(1) is not applied. Enter it in Inputs when you have it.'],
+    ['Wall heights', 'Heights are the printed figures from NGL on sheets 6 and 7. They are fixed to the wall, not re-read from the ground as you move the house. Where only the two ends are printed (first floor walls), the average is the mean of the two (assumed).'],
+    ['First floor outline', 'East and west faces use the printed first floor setbacks (1,930 and 2,160). Front and rear faces are scaled from sheet 5 aligned to the garage on sheet 4 (about 100 mm).'],
+    ['Light court (Reg 81(1))', 'The regulation gives an area (3 m²) and a minimum dimension (1 m) but no length. The tool uses the length of the opposite wall as the court length. Override it per window in Inputs.'],
+    ['The 55° arc (Reg 81(3) and (4))', 'A wall is treated as inside the arc when it lies straight out from the window centre, because the arc can be swung to 35° from the window wall to avoid anything else. The half-height rule is then tested against the distance from the window to that wall.'],
+    ['Eaves', 'The garage boundary wall has the gutter on the brickwork, so no eave is added. If it is moved off the boundary the tool still adds none.'],
+    ['Not assessed', 'Reg 79A (neighbour roof solar: No. 10 has panels on sheet 1; Standard A5-2 in cl 54.05-2 text not supplied). Reg 84(8A) (bedroom window overlooking exemption: worth asking whether it removes the need for the 1.7 m translucent film). Regs 82 and 83.'],
+    ['Skewed boundaries', 'The front and rear boundaries run about 1 degree off square. Setbacks are measured parallel to the side boundaries, as the plan prints them. Printed pairs such as 11,250 / 11,353 for the garage front are the same wall measured two ways.'],
+    ['Which version the lodged R&Cs used', 'Not known. The text changed on 27 Oct 2026 (Version 031 to 032). Ask Brandon which version Darebin assessed against.'],
+    ['Personal details', 'This file holds the site address only.']
+  ];
+  var h = '<ul class="plain">' + L.map(function (x) { return '<li><b>' + esc(x[0]) + '.</b> ' + esc(x[1]) + '</li>'; }).join('') + '</ul>';
+  h += '<h4>Plan figures printed for reference</h4><table>' + PLAN.printed_refs.map(function (p) { return '<tr><td>' + esc(p.label) + '</td><td>' + esc(p.value) + '</td><td class="src">' + esc(p.source) + '</td></tr>'; }).join('') + '</table>';
+  h += '<h4>How the traced footprint reconciles to printed setbacks</h4><table><tr><th>Dimension</th><th>Printed</th><th class="n">This tool</th></tr>' + PLAN.reconciliation.map(function (p) { return '<tr><td>' + esc(p.what) + '</td><td>' + esc(p.printed) + '</td><td class="n">' + fmt(p.traced) + '</td></tr>'; }).join('') + '</table>';
+  $('#p-notes').innerHTML = h;
+}
+
+/* ---------- render ---------- */
+var pending = false;
+function render(opts) {
+  opts = opts || {};
+  compute();
+  drawPlan(); renderSetbacks(); renderStrip(); renderLegend();
+  $('#dx').value = state.dx; $('#dy').value = state.dy;
+  $$('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === state.tab ? 'true' : 'false'); });
+  ['summary', 'checks', 'inputs', 'rules', 'notes'].forEach(function (t) { $('#p-' + t).hidden = state.tab !== t; });
+  $$('.views button').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-v') === state.view); });
+  if (state.tab === 'summary') renderSummary();
+  if (state.tab === 'checks') renderChecks();
+  if (state.tab === 'inputs' && !opts.keepInputs) renderInputs();
+  if (state.tab === 'rules' && !$('#p-rules').firstChild) renderRules();
+  if (state.tab === 'notes' && !$('#p-notes').firstChild) renderNotes();
+}
+function schedule() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; render(); }); }
+function move(dx, dy) { state.dx = Math.round(dx); state.dy = Math.round(dy); schedule(); }
+
+/* ---------- events ---------- */
+$('#subline').textContent = PLAN.site + ' – Airlie 30, Job ' + PLAN.job + ' – plans ' + PLAN.plan_revision + ' – rules: Building Regulations 2018 ' + REGS.version + ' (in force from 27 Oct 2026), VPP cl 54.02-1 (' + VPP.clauses[0].version + ') and 54.02-3 (' + VPP.clauses[1].version + '), fetched 4 Dec 2026';
+var svg = $('#plan');
+svg.addEventListener('pointerdown', function (e) {
+  if (!e.target.closest || !e.target.closest('#gHouse')) return;
+  svg.setPointerCapture(e.pointerId); svg.focus();
+  drag = { x: e.clientX, y: e.clientY, dx: state.dx, dy: state.dy, sc: scaleInfo().sc };
+  e.preventDefault();
+});
+svg.addEventListener('pointermove', function (e) {
+  if (!drag) return;
+  move(drag.dx + (e.clientX - drag.x) / drag.sc, drag.dy - (e.clientY - drag.y) / drag.sc);
+});
+function endDrag() { drag = null; }
+svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+document.addEventListener('keydown', function (e) {
+  var t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  var k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+  if (!k) return;
+  var st = Number($('#step').value) * (e.shiftKey ? 10 : 1);
+  e.preventDefault(); move(state.dx + k[0] * st, state.dy + k[1] * st);
+});
+$$('.nudge button').forEach(function (b) { b.addEventListener('click', function () {
+  var k = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] }[b.getAttribute('data-n')], st = Number($('#step').value);
+  move(state.dx + k[0] * st, state.dy + k[1] * st); }); });
+$('#dx').addEventListener('input', function () { var v = Number(this.value); if (isFinite(v)) { state.dx = Math.round(v); compute(); drawPlan(); renderSetbacks(); renderStrip(); refreshPanel(); } });
+$('#dy').addEventListener('input', function () { var v = Number(this.value); if (isFinite(v)) { state.dy = Math.round(v); compute(); drawPlan(); renderSetbacks(); renderStrip(); refreshPanel(); } });
+function refreshPanel() { if (state.tab === 'summary') renderSummary(); if (state.tab === 'checks') renderChecks(); }
+$('#reset').addEventListener('click', function () { state.dx = 0; state.dy = 0; render(); });
+$$('.views button').forEach(function (b) { b.addEventListener('click', function () { state.view = b.getAttribute('data-v'); render({ keepInputs: true }); }); });
+$('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.tab = b.getAttribute('data-t'); render(); });
+window.addEventListener('resize', function () { drawPlan(); });
+$('#rightBox').addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('item') && d.getAttribute('data-id')) state.open[d.getAttribute('data-id')] = d.open; }, true);
+$('#rightBox').addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.id === 'copy') {
+    var ta = $('#brief'); ta.select();
+    var done = function () { $('#copied').textContent = 'Copied.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { document.execCommand('copy'); done(); });
+    else { document.execCommand('copy'); done(); }
+  }
+  if (t.id === 'resetAll') { cfg = E.buildConfig(PLAN); render(); }
+  var rp = t.getAttribute && t.getAttribute('data-reset');
+  if (rp) { setPath(cfg, rp, getPath(defaults, rp)); autoAvg(rp); render(); }
+});
+function autoAvg(path) {
+  var m = /^segments\.(\d+)\.(hmin|hmax|havg)$/.exec(path); if (!m) return;
+  var s = cfg.segments[Number(m[1])];
+  if (m[2] === 'havg') s.havg_auto = false; else if (s.havg_auto) s.havg = (s.hmin + s.hmax) / 2;
+}
+$('#p-inputs').addEventListener('change', function (e) {
+  var t = e.target, p = t.getAttribute('data-path'); if (!p) return;
+  var v;
+  if (t.type === 'checkbox') v = t.checked;
+  else if (t.tagName === 'SELECT') v = t.value;
+  else { var raw = t.value.trim(); if (raw === '') { if (t.getAttribute('data-null') === '1') v = null; else { t.value = getPath(cfg, p); return; } } else { v = Number(raw); if (!isFinite(v)) { t.value = getPath(cfg, p); return; } } }
+  setPath(cfg, p, v); autoAvg(p);
+  var ae = document.activeElement, key = ae && ae.getAttribute ? ae.getAttribute('data-path') : null;
+  render();
+  if (key) { var nx = document.querySelector('#p-inputs [data-path="' + key + '"]'); if (nx) nx.focus(); }
+});
+render();
+})();
+</script>
+</body>
+</html>
