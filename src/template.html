@@ -88,6 +88,8 @@ td.src{color:var(--mute);font-size:12px}
 td.h{white-space:nowrap}
 td.h input.v{width:66px}
 .warn{background:var(--badbg);color:var(--bad);border:1px solid #f2b8b0;border-radius:6px;padding:6px 9px;margin:6px 0}
+.flipnote{background:#efe9fb;color:#3b2a85;border-bottom:1px solid #cdbff2;padding:7px 16px;font-size:13px}
+.flipnote[hidden]{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:10px;vertical-align:-1px;margin-right:4px;border:1px solid #556}
 ul.plain{margin:4px 0 4px 18px;padding:0}
@@ -103,10 +105,11 @@ h4{margin:12px 0 4px;font-size:13px}
 </header>
 <div class="banner"><b>Indicative check only.</b> Darebin Council decides the Report and Consent. The building surveyor and the builder confirm. This is not legal or surveying advice. Plan values are scaled from the contract plans, not surveyed.</div>
 
+<div class="flipnote" id="flipnote" hidden><b>Flipped layout.</b> The whole house is mirrored left to right, so the garage and its boundary wall are on the east boundary next to No. 6B. This is a design change: the lodged R&amp;Cs were prepared for the plan layout against No. 10 and are not relied on here. Anything that fails below needs a new R&amp;C.</div>
 <div class="wrap">
   <section class="card" id="planBox" aria-label="Site plan">
     <h2>Site plan <span class="hint">&ndash; drag the house, or click the plan and use the arrow keys</span></h2>
-    <svg id="plan" tabindex="0" role="img" aria-label="Scaled site plan showing the lot, the house footprint and the neighbour's windows"></svg>
+    <svg id="plan" tabindex="0" role="img" aria-label="Scaled site plan showing the lot, the house footprint and the neighbours' windows"></svg>
     <div class="legend" id="legend"></div>
     <div class="controls">
       <label>East (+) / west (&minus;) mm<input type="number" id="dx" step="1" value="0"></label>
@@ -116,8 +119,9 @@ h4{margin:12px 0 4px;font-size:13px}
       <label>Arrow key step<select id="step"><option value="1">1 mm</option><option value="5">5 mm</option><option value="10" selected>10 mm</option><option value="50">50 mm</option><option value="100">100 mm</option></select></label>
       <div class="nudge" aria-label="Nudge buttons"><span></span><button data-n="up" aria-label="North">&uarr;</button><span></span><button data-n="left" aria-label="West">&larr;</button><button data-n="down" aria-label="South">&darr;</button><button data-n="right" aria-label="East">&rarr;</button></div>
       <button id="reset">Reset to plan position</button>
+      <button id="flip" aria-pressed="false" title="Mirror the whole house left to right so the garage is on the east boundary">Flip house: garage on east</button>
     </div>
-    <div class="views"><span class="hint">View:</span> <button data-v="house">House</button><button data-v="windows">No. 10 windows</button><button data-v="lot">Whole lot</button> <span class="hint">Shift + arrow = 10 x step</span></div>
+    <div class="views"><span class="hint">View:</span> <button data-v="house">House</button><button data-v="windows">No. 10 windows</button><button data-v="windowsE">No. 6B windows</button><button data-v="lot">Whole lot</button> <span class="hint">Shift + arrow = 10 x step</span></div>
     <h4>Live setbacks (mm, measured parallel to the side boundaries, as the plan prints them)</h4>
     <div id="setbacks"></div>
     <div class="strip" id="strip" aria-live="polite"></div>
@@ -151,7 +155,7 @@ var VPP = /*__VPP__*/;
 var E = Engine;
 var cfg = E.buildConfig(PLAN);
 var defaults = E.buildConfig(PLAN);
-var state = { dx: 0, dy: 0, cut: 0, view: 'house', tab: 'summary', open: {}, typing: false };
+var state = { dx: 0, dy: 0, cut: 0, flip: false, view: 'house', tab: 'summary', open: {}, typing: false };
 var fmt = E.fmt;
 
 /* ---------- helpers ---------- */
@@ -172,23 +176,27 @@ function S(name, attrs, parent, text) {
 }
 function pts(poly) { return poly.map(function (p) { return p[0] + ',' + (-p[1]); }).join(' '); }
 var STATUS_LABEL = E.STATUS_LABEL;
-function pill(st) { return '<span class="pill s-' + st + '">' + esc(STATUS_LABEL[st]) + '</span>'; }
+function statusLabel(st) { return state.flip && st === 'new' ? 'New R&C needed' : STATUS_LABEL[st]; }
+function pill(st) { return '<span class="pill s-' + st + '">' + esc(statusLabel(st)) + '</span>'; }
 var CHIP = { printed: ['printed', 'on plan'], traced: ['traced', 'scaled: check'], derived: ['derived', 'derived'], assumed: ['assumed', 'ASSUMED'], missing: ['missing', 'MISSING'] };
 function chip(st) { var c = CHIP[st] || CHIP.assumed; return '<span class="chip c-' + c[0] + '">' + c[1] + '</span>'; }
 
 /* ---------- views ---------- */
 var VIEWS = {
-  house: { x: -3800, y: 8200, w: 17400, h: 25200 },
+  house: { x: -3800, y: 8200, w: 20600, h: 25200 },
   windows: { x: -4200, y: 9600, w: 11600, h: 10600 },
+  windowsE: { x: 7000, y: 11000, w: 10400, h: 25200 },
   lot: { x: -2600, y: -1800, w: 17400, h: 45800 }
 };
 
 /* ---------- computing ---------- */
-var cur, base, cmp;
+var cur, base, cmp, eff, planBase;
 function compute() {
-  base = E.evaluate(E.baselineConfig(cfg), 0, 0, 0);
-  cur = E.evaluate(cfg, state.dx, state.dy, state.cut);
-  cmp = E.compare(cfg, cur, base);
+  eff = state.flip ? E.flipConfig(cfg) : cfg;                         // the house as laid out now (mirrored when flipped)
+  base = E.evaluate(E.baselineConfig(eff), 0, 0, 0);                  // that layout at its plan position, lodged window classification
+  cur = E.evaluate(eff, state.dx, state.dy, state.cut);
+  cmp = E.compare(eff, cur, base, { noBaseline: state.flip });        // flipped: no lodged R&C applies, so failures are all new
+  planBase = state.flip ? E.evaluate(E.baselineConfig(cfg), 0, 0, 0) : base;   // the lodged plan layout, for the side-by-side table
 }
 function nearest(res, face, storey) {
   var best = null;
@@ -211,7 +219,7 @@ function segStatusMap() {
     if (it.status === 'not_required' || it.status === 'no_longer') return;
     var id = it.id, mm;
     if ((mm = /^(79|79e|74)_(.+)$/.exec(id))) put(mm[2], it.status);
-    else if ((mm = /^81h_W\d+_(.+)$/.exec(id))) put(mm[1], it.status);
+    else if ((mm = /^81h_[WE]\d+_(.+)$/.exec(id))) put(mm[1], it.status);
     else if ((mm = /^80_([WEN])_/.exec(id))) { (cur.r80[mm[1]].segIds || []).forEach(function (sid) { put(sid, it.status); }); }
   });
   return m;
@@ -241,18 +249,30 @@ function drawPlan() {
   S('line', { x1: n10.wall_line.a[0], y1: -n10.wall_line.a[1], x2: n10.wall_line.b[0], y2: -n10.wall_line.b[1], stroke: '#6b7280', 'stroke-width': sw(2.2) }, gStatic);
   S('line', { x1: n10.eave_line.a[0], y1: -n10.eave_line.a[1], x2: n10.eave_line.b[0], y2: -n10.eave_line.b[1], stroke: '#6b7280', 'stroke-width': sw(1.2), 'stroke-dasharray': sw(5) + ' ' + sw(4) }, gStatic);
   txt(-1700, n10.wall_line.b[1] + 500, 'No. 10', { fill: '#4b5563', anchor: 'end', bold: true });
+  // No. 6B (east neighbour): ground floor wall line, first floor wall line and eave lines from the sheet 1 survey
+  var n6 = PLAN.no6b;
+  function poly(ptsArr, o) { S('polyline', { points: pts(ptsArr), fill: 'none', stroke: o.stroke, 'stroke-width': sw(o.w), 'stroke-dasharray': o.dash || null, 'stroke-linejoin': 'round' }, gStatic); }
+  poly(n6.ground_wall.pts, { stroke: '#6b7280', w: 2.2 });
+  poly(n6.first_wall.pts, { stroke: '#8b7bb8', w: 1.6, dash: sw(6) + ' ' + sw(4) });
+  n6.eave_lines.forEach(function (e) { poly([e.a, e.b], { stroke: e.storey === 'F' ? '#b3a8d6' : '#9aa1ab', w: 1.1, dash: sw(5) + ' ' + sw(4) }); });
+  n6.other_openings.forEach(function (o) {
+    S('rect', { x: o.x - 100, y: -o.y1, width: 200, height: o.y1 - o.y0, fill: '#d1d5db', stroke: '#6b7280', 'stroke-width': sw(1) }, gStatic);
+    txt(o.x + 170, (o.y0 + o.y1) / 2, 'door', { fill: '#6b7280' });
+  });
+  txt(n6.ground_wall.pts[0][0] + 420, n6.ground_wall.pts[0][1] - 520, 'No. 6B', { fill: '#4b5563', bold: true });
   // house group
   var gH = S('g', { id: 'gHouse', transform: 'translate(' + state.dx + ',' + (-state.dy) + ')', style: 'cursor:grab' }, svg);
-  cfg.pieces.forEach(function (p) {
+  eff.pieces.forEach(function (p) {
     var f = { garage: 'url(#hatch)', house: '#d4dde8', porch: '#e2e9f1', outdoor: '#edf1f5', first: 'rgba(125,90,200,.10)', pier: '#7b8794' }[p.kind] || '#ddd';
     var st = p.kind === 'first' ? '#6b4fb3' : (p.kind === 'outdoor' ? '#8a96a3' : '#34495e');
     S('polygon', { points: pts(p.poly), fill: f, stroke: st, 'stroke-width': sw(p.kind === 'first' ? 1.8 : 1.2), 'stroke-dasharray': p.kind === 'first' ? sw(6) + ' ' + sw(4) : (p.kind === 'outdoor' ? sw(4) + ' ' + sw(3) : null), 'stroke-linejoin': 'round' }, gH);
   });
-  txt(2900, 14500, 'Garage', { fill: '#34495e', halo: false }, gH);
-  txt(5000, 21500, 'House', { fill: '#34495e', halo: false, fs: 14 * u }, gH);
-  txt(2600, 28000, 'First floor (dashed)', { fill: '#4b3a8c', halo: false }, gH);
+  var fx = function (x) { return state.flip ? eff.mirrorSum - x : x; };   // plan-orientation x to where it sits now
+  txt(fx(2990), 14500, 'Garage', { fill: '#34495e', halo: false, anchor: 'middle' }, gH);
+  txt(fx(6500), 21500, 'House', { fill: '#34495e', halo: false, fs: 14 * u, anchor: 'middle' }, gH);
+  txt(fx(5200), 28000, 'First floor (dashed)', { fill: '#4b3a8c', halo: false, anchor: 'middle' }, gH);
   var sm = segStatusMap();
-  cfg.segments.forEach(function (s) {
+  eff.segments.forEach(function (s) {
     var st = sm[s.id]; if (!st) return;
     var col = (st === 'covered') ? '#d98e04' : '#c8241b';
     S('line', { x1: s.a[0], y1: -s.a[1], x2: s.b[0], y2: -s.b[1], stroke: col, 'stroke-width': sw(4.2), 'stroke-linecap': 'round', opacity: .9 }, gH);
@@ -260,29 +280,35 @@ function drawPlan() {
   // window overlays and dimension lines (not moved)
   var gO = S('g', {}, svg);
   cfg.windows.forEach(function (w) {
+    var side = w.side === 'E' ? 'E' : 'W', sg = side === 'E' ? -1 : 1;          // sg: which way the house lies from the window plane (+1 east, -1 west)
     var yc = (w.y0 + w.y1) / 2, half = cfg.th.r81_arc / 2, sw2 = cfg.th.r81_swing, R = 6200;
-    var col = w.habitable ? '#1d4ed8' : '#9aa1ab';
+    var rec = cur.reg81.filter(function (r) { return r.id === w.id; })[0];
+    var upper = w.storey === 'F';
+    var col = w.habitable ? (upper ? '#0e7490' : '#1d4ed8') : '#9aa1ab';
     function wedge(a1, a2, fill, stroke, dash) {
-      var p1 = [w.x + R * Math.cos(a1 * Math.PI / 180), yc + R * Math.sin(a1 * Math.PI / 180)];
-      var p2 = [w.x + R * Math.cos(a2 * Math.PI / 180), yc + R * Math.sin(a2 * Math.PI / 180)];
-      S('path', { d: 'M' + w.x + ',' + (-yc) + ' L' + p1[0] + ',' + (-p1[1]) + ' A' + R + ',' + R + ' 0 0 0 ' + p2[0] + ',' + (-p2[1]) + ' Z', fill: fill, stroke: stroke, 'stroke-width': sw(1), 'stroke-dasharray': dash || null }, gO);
+      var p1 = [w.x + sg * R * Math.cos(a1 * Math.PI / 180), yc + R * Math.sin(a1 * Math.PI / 180)];
+      var p2 = [w.x + sg * R * Math.cos(a2 * Math.PI / 180), yc + R * Math.sin(a2 * Math.PI / 180)];
+      S('path', { d: 'M' + w.x + ',' + (-yc) + ' L' + p1[0] + ',' + (-p1[1]) + ' A' + R + ',' + R + ' 0 0 ' + (sg > 0 ? 0 : 1) + ' ' + p2[0] + ',' + (-p2[1]) + ' Z', fill: fill, stroke: stroke, 'stroke-width': sw(1), 'stroke-dasharray': dash || null }, gO);
     }
-    if (w.habitable) {
+    // Arcs are drawn for every habitable No. 10 window, and for No. 6B windows only where a wall of the house lies within the arc.
+    // First floor windows of No. 6B get their arcs only in the No. 6B view, otherwise 13 windows would bury the plan.
+    if (w.habitable && (side === 'W' || (rec && rec.opposite.length && (!upper || state.view === 'windowsE')))) {
       wedge(-(90 - sw2), 90 - sw2, 'none', '#7c9be0', sw(5) + ' ' + sw(4));        // the full range the arc can be swung over
       wedge(-half, half, 'rgba(37,99,235,.13)', '#2563eb');                         // the 55 degree arc, centred on the normal
     }
-    S('rect', { x: w.x - 100, y: -w.y1, width: 200, height: w.y1 - w.y0, fill: col, stroke: '#0b1f5c', 'stroke-width': sw(1) }, gO);
-    txt(w.x - 160, yc, w.id + (w.habitable ? ' habitable' : ' non-habitable'), { anchor: 'end', fill: col, bold: true }, gO);
-    var rec = cur.reg81.filter(function (r) { return r.id === w.id; })[0];
+    S('rect', { x: w.x - 100, y: -w.y1, width: 200, height: w.y1 - w.y0, fill: col, stroke: '#0b1f5c', 'stroke-width': sw(1), 'stroke-dasharray': upper ? sw(3) + ' ' + sw(2) : null }, gO);
+    if (side === 'W') txt(w.x - 160, yc, w.id + (w.habitable ? ' habitable' : ' non-habitable'), { anchor: 'end', fill: col, bold: true }, gO);
+    else txt(w.x + 170, yc - 330, w.id + (upper ? ' 1st' : '') + (w.habitable ? '' : ' non-hab.'), { anchor: 'start', fill: col, bold: true }, gO);
     if (rec && w.habitable && rec.opposite.length) {
       var near = rec.opposite.slice().sort(function (a, b) { return a.dist - b.dist; })[0];
       var it = cur.items.filter(function (x) { return x.id === '81h_' + w.id + '_' + near.id; })[0];
-      S('line', { x1: w.x, y1: -yc, x2: w.x + near.dist, y2: -yc, stroke: '#0b1f5c', 'stroke-width': sw(1.4), 'marker-end': null }, gO);
+      S('line', { x1: w.x, y1: -yc, x2: w.x + sg * near.dist, y2: -yc, stroke: '#0b1f5c', 'stroke-width': sw(1.4), 'marker-end': null }, gO);
+      var anchor = sg > 0 ? 'start' : 'end';
       if (it && it.applicable) {
         var okc = it.pass ? '#1d5b2f' : '#c8241b';
-        S('line', { x1: w.x + it.required, y1: -yc - 160, x2: w.x + it.required, y2: -yc + 160, stroke: okc, 'stroke-width': sw(2.4) }, gO);
-        txt(w.x + 120, yc + 230, fmt(near.dist) + ' to wall, needs ' + fmt(it.required), { fill: okc, bold: true }, gO);
-      } else txt(w.x + 120, yc + 230, fmt(near.dist) + ' to wall', { fill: '#0b1f5c' }, gO);
+        S('line', { x1: w.x + sg * it.required, y1: -yc - 160, x2: w.x + sg * it.required, y2: -yc + 160, stroke: okc, 'stroke-width': sw(2.4) }, gO);
+        if (side === 'W' || !upper || state.view === 'windowsE') txt(w.x + sg * 120, yc + 230, fmt(near.dist) + ' to wall, needs ' + fmt(it.required), { fill: okc, bold: true, anchor: anchor }, gO);
+      } else if (side === 'W' || state.view === 'windowsE') txt(w.x + sg * 120, yc + 230, fmt(near.dist) + ' to wall', { fill: '#0b1f5c', anchor: anchor }, gO);
     }
   });
   // setback dimension lines for the nearest wall on each boundary
@@ -317,11 +343,11 @@ function drawPlan() {
 
 /* ---------- panels ---------- */
 function renderLegend() {
-  $('#legend').innerHTML = '<span><i style="background:#d4dde8"></i>Ground floor</span><span><i style="background:#c9d3df"></i>Garage</span><span><i style="background:rgba(125,90,200,.2);border-style:dashed;border-color:#6b4fb3"></i>First floor</span><span><i style="background:#9aa1ab"></i>No. 10 wall line (solid) and eave line (dashed), scaled from the survey</span><span><i style="background:#1d4ed8"></i>No. 10 window (blue wedge = 55&deg; arc, dashed = swing range)</span><span><i style="background:#c8241b"></i>Wall needing R&amp;C more than lodged</span><span><i style="background:#d98e04"></i>Wall covered by lodged R&amp;C</span>';
+  $('#legend').innerHTML = '<span><i style="background:#d4dde8"></i>Ground floor</span><span><i style="background:#c9d3df"></i>Garage</span><span><i style="background:rgba(125,90,200,.2);border-style:dashed;border-color:#6b4fb3"></i>First floor</span><span><i style="background:#9aa1ab"></i>Neighbour wall line (solid) and eave line (dashed), from the sheet 1 survey</span><span><i style="background:#1d4ed8"></i>Habitable window, ground floor (blue wedge = 55&deg; arc, dashed = swing range)</span><span><i style="background:#0e7490"></i>Habitable window, first floor (No. 6B)</span><span><i style="background:#9aa1ab"></i>Non-habitable window</span><span><i style="background:#c8241b"></i>Wall needing R&amp;C more than lodged</span><span><i style="background:#d98e04"></i>Wall covered by lodged R&amp;C</span>';
 }
 function renderSetbacks() {
-  var rows = [['W', 'West (No. 10)'], ['E', 'East'], ['N', 'Rear'], ['S', 'Front (street)']];
-  var h = '<table><tr><th>Boundary</th><th class="n">Ground floor</th><th class="n">First floor</th><th class="n">Plan position</th><th>Nearest element</th></tr>';
+  var rows = [['W', 'West (No. 10)'], ['E', 'East (No. 6B)'], ['N', 'Rear'], ['S', 'Front (street)']];
+  var h = '<table><tr><th>Boundary</th><th class="n">Ground floor</th><th class="n">First floor</th><th class="n">' + (state.flip ? 'Flipped plan position' : 'Plan position') + '</th><th>Nearest element</th></tr>';
   rows.forEach(function (r) {
     var g = nearest(cur, r[0], 'G'), f = nearest(cur, r[0], 'F'), bg = nearest(base, r[0]);
     var b = nearest(cur, r[0]);
@@ -338,41 +364,59 @@ function renderStrip() {
 }
 function itemLine(x) {
   var c = x.cur, b = x.base, u = (c || b).unit, d = u === 'mm' ? 0 : 2;
+  if (cmp.noBaseline) return 'Now: ' + (c && c.applicable ? (c.fail ? 'short by ' + fmt(c.shortfall, d) + ' ' + u : 'meets the rule (margin ' + fmt(c.margin, d) + ' ' + u + ')') : 'not applicable here') + '. No lodged R&C applies to the flipped layout.';
   var now = c && c.applicable ? (c.fail ? 'short by ' + fmt(c.shortfall, d) + ' ' + u : 'meets the rule (margin ' + fmt(c.margin, d) + ' ' + u + ')') : 'not applicable here';
   var was = b && b.applicable ? (b.fail ? 'short by ' + fmt(b.shortfall, d) + ' ' + u : 'meets the rule') : 'not applicable';
   return 'Now: ' + now + '. Plan position (lodged): ' + was + '.';
 }
+function failList(res) {
+  var o = { '74': [], '79': [], '80': [], '81': [] };
+  res.items.forEach(function (it) { if (it.fail) o[it.reg].push(it.label + ' (short by ' + fmt(it.shortfall, it.unit === 'mm' ? 0 : 2) + ' ' + it.unit + ')'); });
+  return o;
+}
+function layoutTable() {
+  var A = failList(planBase), B = failList(cur);
+  var h = '<h4>Plan layout against the flipped layout</h4><table><tr><th>Regulation</th><th>Plan layout, at the lodged position</th><th>Flipped layout, now</th></tr>';
+  ['74', '79', '80', '81'].forEach(function (r) {
+    h += '<tr><td>Reg ' + r + '</td><td class="small">' + (A[r].length ? A[r].map(esc).join('<br>') : 'Nothing needs an R&amp;C') + '</td><td class="small">' + (B[r].length ? B[r].map(esc).join('<br>') : 'Nothing needs an R&amp;C') + '</td></tr>';
+  });
+  return h + '</table><p class="small">The plan layout column is what the lodged R&amp;Cs were prepared for (No. 10 side). The flipped column is what would need a new R&amp;C, and it is assessed against No. 6B on the east and No. 10 on the west.</p>';
+}
 function renderSummary() {
   var cls = cmp.verdict, head, sub;
-  if (cmp.verdict === 'yes') { head = 'Yes, on these numbers. Every variation is no worse than the lodged position.'; sub = 'The lodged Reports and Consents should still cover this position, if they were prepared at the plan siting.'; }
+  if (state.flip) {
+    if (cmp.verdict === 'no') { head = 'The flipped layout needs new Reports and Consents. The lodged ones do not carry over.'; sub = 'They were prepared for the plan layout against No. 10. The garage wall would now sit against No. 6B, and Darebin would assess that boundary afresh.'; }
+    else { head = 'No R&C is needed for the flipped layout at this position, on these numbers.'; sub = 'Every check meets the rule.'; }
+  } else if (cmp.verdict === 'yes') { head = 'Yes, on these numbers. Every variation is no worse than the lodged position.'; sub = 'The lodged Reports and Consents should still cover this position, if they were prepared at the plan siting.'; }
   else if (cmp.verdict === 'no') { head = 'No. At least one variation is new, or bigger than the lodged position.'; sub = 'Brandon would need to confirm with Darebin whether the lodged R&Cs can be amended, or whether a new one is needed.'; }
   else { head = 'No R&C is needed at this position on these numbers.'; sub = 'Every check meets the rule, so the lodged R&Cs would not be needed.'; }
   var nEdit = countEdited();
-  var h = '<div class="verdict ' + cls + '"><h3>Are the lodged R&amp;Cs still valid at this position?</h3><div><b>' + esc(head) + '</b></div><div class="small">' + esc(sub) + '</div></div>';
+  var h = '<div class="verdict ' + cls + '"><h3>' + (state.flip ? 'Does the flipped layout need new R&amp;Cs?' : 'Are the lodged R&amp;Cs still valid at this position?') + '</h3><div><b>' + esc(head) + '</b></div><div class="small">' + esc(sub) + '</div></div>';
   var moved = state.dx !== 0 || state.dy !== 0;
-  h += '<p>' + (moved ? 'House moved <b>' + fmt(Math.abs(state.dx)) + ' mm ' + (state.dx >= 0 ? 'east' : 'west') + '</b> and <b>' + fmt(Math.abs(state.dy)) + ' mm ' + (state.dy >= 0 ? 'north' : 'south') + '</b> from the plan position.' : 'House is at the plan position (Rev 02 siting, used as the lodged baseline).') + '</p>';
+  h += '<p>' + (moved ? 'House moved <b>' + fmt(Math.abs(state.dx)) + ' mm ' + (state.dx >= 0 ? 'east' : 'west') + '</b> and <b>' + fmt(Math.abs(state.dy)) + ' mm ' + (state.dy >= 0 ? 'north' : 'south') + '</b> from ' + (state.flip ? 'the flipped plan position.' : 'the plan position.') : (state.flip ? 'House is at the flipped plan position (the Rev 02 plan mirrored left to right).' : 'House is at the plan position (Rev 02 siting, used as the lodged baseline).')) + '</p>';
   if (cur.cut) h += '<p>Extra site cut: house lowered <b>' + fmt(cur.cut) + ' mm</b>. Every wall height above natural ground level is ' + fmt(cur.cut) + ' mm less than the plans.</p>';
   if (cur.warnings.length) h += '<div class="warn">' + cur.warnings.map(esc).join('<br>') + '</div>';
   if (nEdit) h += '<div class="warn" style="background:#f1ecfd;color:#3b2a85;border-color:#cdbff2">' + nEdit + ' input' + (nEdit > 1 ? 's' : '') + ' edited from the plan values or the regulation text. Results use your values. See Inputs.</div>';
   h += '<table><tr><th>Regulation</th><th>Status</th><th>What drives it</th></tr>';
-  var names = { '74': 'Reg 74 Front setback', '79': 'Reg 79 Side and rear setbacks', '80': 'Reg 80 Wall on boundary', '81': 'Reg 81 Daylight to No. 10 windows' };
+  var names = { '74': 'Reg 74 Front setback', '79': 'Reg 79 Side and rear setbacks', '80': 'Reg 80 Wall on boundary', '81': 'Reg 81 Daylight to No. 10 and No. 6B windows' };
   ['74', '79', '80', '81'].forEach(function (r) {
     var R = cmp.regs[r];
     var ch = R.items.filter(function (x) { return x.status !== 'not_required'; });
     ch.sort(function (a, b) { return E.RANK[b.status] - E.RANK[a.status]; });
-    h += '<tr><td><b>' + names[r] + '</b><div class="small">' + (R.lodged ? 'lodged' : 'not lodged (builder: not required)') + '</div></td><td>' + pill(R.status) + '</td><td class="small">' +
-      (ch.length ? ch.slice(0, 4).map(function (x) { return esc(x.label) + ' – ' + esc(STATUS_LABEL[x.status]); }).join('<br>') + (ch.length > 4 ? '<br>and ' + (ch.length - 4) + ' more (see Checks)' : '') : 'Nothing to report.') + '</td></tr>';
+    h += '<tr><td><b>' + names[r] + '</b><div class="small">' + (state.flip ? 'none lodged for this layout' : (R.lodged ? 'lodged' : 'not lodged (builder: not required)')) + '</div></td><td>' + pill(R.status) + '</td><td class="small">' +
+      (ch.length ? ch.slice(0, 4).map(function (x) { return esc(x.label) + ' – ' + esc(statusLabel(x.status)); }).join('<br>') + (ch.length > 4 ? '<br>and ' + (ch.length - 4) + ' more (see Checks)' : '') : 'Nothing to report.') + '</td></tr>';
   });
   h += '</table>';
-  var cn = E.cutNeeded(cfg, state.dx, state.dy);
+  if (state.flip) h += layoutTable();
+  var cn = E.cutNeeded(eff, state.dx, state.dy);
   h += '<h4>Site cut needed to clear each regulation (house where it is now)</h4><table><tr><th>Regulation</th><th class="n">Total cut from the plan</th><th>Note</th></tr>';
   ['74', '79', '80', '81'].forEach(function (r) {
     var v = cn[r];
     h += '<tr><td>Reg ' + r + '</td><td class="n">' + (v === 0 ? 'none needed' : v === null ? 'not by cutting alone' : fmt(v) + ' mm') + '</td><td class="small">' + (v === 0 ? 'Every check in this regulation already meets the rule.' : v === null ? 'Still short after a 3,000 mm cut.' : (v > cur.cut ? fmt(v - cur.cut) + ' mm more than the current setting.' : 'Met at the current setting.')) + '</td></tr>';
   });
   h += '</table><p class="small">A cut only lowers heights. It does not change setbacks, so a wall on the boundary stays on it. Wall height is measured from the natural ground level at the base of the wall (Reg 5(1) &ldquo;height&rdquo;, see Rules and sources). Retaining walls, floor and garage levels, drainage and site works cost are not checked here.</p>';
-  h += '<p class="small">Not assessed here: Reg 79A (No. 10 has roof solar; Standard A5-2 in cl 54.05-2 text not supplied) and the other Reg 82–84 provisions. See Assumptions.</p>';
-  var text = E.briefText(cfg, cur, base, cmp, PLAN);
+  h += '<p class="small">Not assessed here: Reg 79A (No. 10 has roof solar; Standard A5-2 in cl 54.05-2 text not supplied) and the other Reg 82–84 provisions, including overlooking. Flipping changes which neighbour the upper floor windows face, so ask the surveyor to re-check overlooking. See Assumptions.</p>';
+  var text = E.briefText(eff, cur, base, cmp, PLAN);
   h += '<h4>Text for Brandon</h4><textarea id="brief" readonly>' + esc(text) + '</textarea><p><button class="primary" id="copy">Copy to clipboard</button> <span class="small" id="copied"></span></p>';
   $('#p-summary').innerHTML = h;
 }
@@ -443,10 +487,10 @@ function ifield(path, opts) {
   return '<input class="v' + (ed ? ' edited' : '') + '" type="number" step="' + (opts.step || 'any') + '" data-path="' + path + '" data-null="' + (opts.nullable ? 1 : 0) + '" value="' + (v == null ? '' : v) + '" placeholder="' + (opts.nullable ? 'blank' : '') + '">' + (ed ? '<span class="chip c-edited">edited</span> <button data-reset="' + path + '" title="Back to ' + esc(String(getPath(defaults, path))) + '">↺</button>' : '');
 }
 function renderInputs() {
-  var I = PLAN.inputs, h = '<p class="small">Every figure below shows where it came from. Amber or red chips mean the value is scaled from the plan, assumed or missing, so check it. Purple means you have changed it. Reset restores the plan or regulation value.</p><p><button id="resetAll">Reset all inputs</button></p>';
+  var I = PLAN.inputs, h = (state.flip ? '<div class="warn" style="background:#efe9fb;color:#3b2a85;border-color:#cdbff2">The house is flipped. Wall labels below show where each wall sits now. The eave and height inputs belong to the wall, so they travel with it. The two east and west eave rows are in plan orientation (west = the garage side on the plan).</div>' : '') + '<p class="small">Every figure below shows where it came from. Amber or red chips mean the value is scaled from the plan, assumed or missing, so check it. Purple means you have changed it. Reset restores the plan or regulation value.</p><p><button id="resetAll">Reset all inputs</button></p>';
   function row(label, field, st, src, unit) { return '<tr><td>' + label + '</td><td>' + field + (unit ? ' <span class="small">' + unit + '</span>' : '') + '</td><td>' + chip(st) + '</td><td class="src">' + esc(src) + '</td></tr>'; }
   h += '<h4>Reg 74 front setback benchmark</h4><table><tr><th>Input</th><th>Value</th><th></th><th>Source</th></tr>';
-  [['schedule_mm', 'Zone schedule street setback (HCTZ2)'], ['override_mm', 'Your own benchmark (overrides everything)'], ['nbr_east_front_mm', 'East neighbour: front wall setback'], ['nbr_west_front_mm', 'No. 10: front wall setback']].forEach(function (k) {
+  [['schedule_mm', 'Zone schedule street setback (HCTZ2)'], ['override_mm', 'Your own benchmark (overrides everything)'], ['nbr_east_front_mm', 'East neighbour (No. 6B): front wall setback'], ['nbr_west_front_mm', 'No. 10: front wall setback']].forEach(function (k) {
     var o = I.reg74[k[0]]; h += row(k[1], ifield('reg74.' + k[0], { nullable: true }), o.status, o.source, 'mm');
   });
   h += '</table><h4>Reg 79 and eaves</h4><table><tr><th>Input</th><th>Value</th><th></th><th>Source</th></tr>';
@@ -454,21 +498,23 @@ function renderInputs() {
   h += row('Wall height used for the setback', ifield('reg79.height_basis', { type: 'select', options: [['max', 'Highest point'], ['avg', 'Average']] }), I.reg79.height_basis.status, I.reg79.height_basis.source);
   ['W', 'E', 'N', 'S'].forEach(function (k) { h += row('Eave projection, ' + { W: 'west', E: 'east', N: 'rear', S: 'front' }[k], ifield('eaves.' + k), I.eaves[k].status, I.eaves[k].source, 'mm'); });
   h += '</table><h4>Reg 80 boundary wall</h4><table><tr><th>Input</th><th>Value</th><th></th><th>Source</th></tr>';
-  h += row('Boundary length of the adjoining allotment', ifield('reg80.boundary_length_mm'), I.reg80.boundary_length_mm.status, I.reg80.boundary_length_mm.source, 'mm');
+  h += row('West boundary (No. 10): length of the adjoining allotment', ifield('reg80.boundary_length_mm'), I.reg80.boundary_length_mm.status, I.reg80.boundary_length_mm.source, 'mm');
   h += row('Existing abutting wall on No. 10', ifield('reg80.existing_wall_mm'), I.reg80.existing_wall_mm.status, I.reg80.existing_wall_mm.source, 'mm');
-  h += '</table><h4>No. 10 windows (Reg 81)</h4><table><tr><th>Window</th><th>Value</th><th></th><th>Source</th></tr>';
+  h += row('East boundary (No. 6B): length of the adjoining allotment', ifield('reg80.boundary_length_E_mm'), I.reg80.boundary_length_E_mm.status, I.reg80.boundary_length_E_mm.source, 'mm');
+  h += row('Existing abutting wall on No. 6B', ifield('reg80.existing_wall_E_mm'), I.reg80.existing_wall_E_mm.status, I.reg80.existing_wall_E_mm.source, 'mm');
+  h += '</table><h4>Neighbour windows (Reg 81): No. 10 on the west (W1, W2) and No. 6B on the east (E1 to E13)</h4><table><tr><th>Window</th><th>Value</th><th></th><th>Source</th></tr>';
   cfg.windows.forEach(function (w, i) {
-    var P = 'windows.' + i + '.', o = PLAN.no10.windows[i];
-    h += row(w.id + ' habitable room', ifield(P + 'habitable', { type: 'bool' }), 'assumed', o.habitable_source || 'Annotated HABITABLE on the survey (sheet 1).');
-    h += row(w.id + ' wall plane, x', ifield(P + 'x'), o.status, 'Sheet 1 survey, scaled (about 100 mm). Negative = west of the boundary.', 'mm');
-    h += row(w.id + ' south edge, y', ifield(P + 'y0'), o.status, 'Sheet 1 survey, scaled (about 100 mm).', 'mm');
-    h += row(w.id + ' north edge, y', ifield(P + 'y1'), o.status, 'Sheet 1 survey, scaled (about 100 mm).', 'mm');
-    h += row(w.id + ' floor level above ground', ifield(P + 'floor_offset'), 'assumed', 'Reg 81(5): if the window is above ground floor level, wall height is measured from that floor. Assumed ground floor (0).', 'mm');
+    var P = 'windows.' + i + '.', east = w.side === 'E';
+    h += row(w.id + ' habitable room', ifield(P + 'habitable', { type: 'bool' }), 'assumed', w.habitable_source || 'Annotated HABITABLE on the survey (sheet 1).');
+    h += row(w.id + ' wall plane, x', ifield(P + 'x'), w.status, (w.source || 'Sheet 1 survey.') + (east ? ' Measured east of the lot\u2019s west boundary, so the shared east boundary is x = 12,181.' : ' Negative = west of the boundary.'), 'mm');
+    h += row(w.id + ' south edge, y', ifield(P + 'y0'), w.status, w.source || 'Sheet 1 survey.', 'mm');
+    h += row(w.id + ' north edge, y', ifield(P + 'y1'), w.status, w.source || 'Sheet 1 survey.', 'mm');
+    h += row(w.id + ' floor level above ground', ifield(P + 'floor_offset'), w.storey === 'F' ? 'missing' : 'assumed', w.floor_source || 'Reg 81(5): if the window is above ground floor level, wall height is measured from that floor. Assumed ground floor (0).', 'mm');
     h += row(w.id + ' light court length', ifield(P + 'court_length', { nullable: true }), 'assumed', 'Reg 81(1) gives area and minimum dimension only. Blank = length of the opposite wall.', 'mm');
   });
   h += '</table><h4>Wall heights from NGL (not re-sampled when you move the house)</h4><table><tr><th>Wall</th><th>Min / max / average</th><th></th><th>Source</th></tr>';
-  cfg.segments.forEach(function (s, i) {
-    var P = 'segments.' + i + '.';
+  cfg.segments.forEach(function (s0, i) {
+    var P = 'segments.' + i + '.', s = eff.segments[i];
     h += '<tr><td>' + esc(s.label) + '<div class="small">faces ' + { W: 'west', E: 'east', N: 'rear', S: 'front' }[s.faces] + ', ' + (s.storey === 'G' ? 'ground' : 'first') + ' floor, ' + s.kind + '</div></td><td class="h">' + ifield(P + 'hmin') + ' ' + ifield(P + 'hmax') + ' ' + ifield(P + 'havg') + ' <span class="small">mm</span></td><td>' + chip(s.status) + '</td><td class="src">' + esc(s.source) + '</td></tr>';
   });
   h += '</table><p class="small">Footprint coordinates are fixed in data/plan-503180.json (scaled from the sheet 1 and sheet 5 linework). Pieces: ' + PLAN.pieces.map(function (p) { return esc(p.label) + ' ' + chip(p.status); }).join('; ') + '.</p>';
@@ -495,6 +541,10 @@ function renderNotes() {
   var L = [
     ['Baseline', PLAN.lodged.baseline],
     ['Reg 79 and the garage wall', 'Reg 79(5) exempts only a wall that complies with Reg 80. The garage boundary wall averages 3.88 m high against 3.2 m, so it does not comply, and this tool tests it under Reg 79 as well (required 1,237 mm, provided 0). That is probably what the lodged Reg 79 R&C is about, but it is an interpretation. Untick it in Inputs to see the effect.'],
+    ['Flipped layout', 'The Flip button mirrors the whole house left to right about the middle of the lot, so the garage and its boundary wall move to the east boundary next to No. 6B. Heights, eaves and wall lengths are unchanged. The front and rear boundaries are skewed about 1 degree, so front and rear setbacks are re-measured on the mirrored position. The lodged baseline is not used for the flipped layout: the lodged R&Cs were prepared for the plan layout against No. 10, so anything that fails is shown as needing a new R&C. Whether Darebin would amend the lodged consents or want fresh applications is for Brandon to confirm.'],
+    ['No. 6B (east neighbour)', 'Read from the grey survey linework on sheet 1, in the same frame as the lot: the dwelling’s west wall is about 1,018 mm off the east boundary at the front (where the survey labels a brick garage), 1,234 to 1,260 mm along the main body and 1,845 mm at the rear wing, with nothing on or within 200 mm of the boundary. Window positions are the window symbols on that wall (about 10 mm of the drawing; the survey’s own accuracy is not stated). Six ground floor windows and seven first floor windows are modelled. Both layouts are tested against them, because the plan layout has its east wall facing No. 6B too. These windows were not part of the lodged baseline, so anything they trigger shows as newly triggered.'],
+    ['No. 6B floor levels', 'The first floor level of No. 6B is not dimensioned on the plans. Reg 81(5) measures the wall height from the floor level of the room with the window, so the first floor windows are tested as if at ground level (the worst case) until you enter the real floor level in Inputs. At that worst case they still pass. The survey gives window heads and sills as levels (for example head 97.52, sill 95.67 for window E8) but no floor level for that storey.'],
+    ['No. 6B door and E3', 'Sheet 1 marks a door at the front (floor 91.06 FFL) and a DOOR/WINDOWS opening with steps (E3, floor 92.02 FFL, head 94.17). Neither is annotated HABITABLE. The door is not tested. E3 is set to non-habitable; tick it in Inputs if it is a glazed door or window to a living room. It passes either way at the plan position.'],
     ['No. 10 windows', 'Positions are scaled from the survey on sheet 1 (about 100 mm). The survey annotates both HABITABLE. Window 1 is set to non-habitable on your instruction, and window 2 stays habitable. The lodged baseline keeps window 1 as habitable, so its Reg 81 items show as “No longer required” while window 2 still counts. No document has confirmed the change, so the Reg 81 position depends on it. Use the habitable tick in Inputs to test either way.'],
     ['The 9 m benchmark', 'Table A2-1 gives 6 m here (the lesser of the neighbours’ front-wall setback, 8.6 m, and 6 m). The 9 m figure is not in Table A2-1. The plans print 9,537 (front setback) and 9,000 (first floor projection setback). The HCTZ2 schedule text was not supplied, so Reg 74(1) is not applied. Enter it in Inputs when you have it.'],
     ['Extra site cut', 'The cut box lowers the house, and takes that many millimetres off every wall height above natural ground level. Reg 5(1) measures a wall\u2019s height from the natural ground level at the base of the wall, and that level does not move when the house is cut down. It changes heights only. It does not check the boundary retaining wall, floor, garage and driveway levels, stormwater, Darebin or engineering sign-off, or the site works cost. The cut is assumed to be taken under the whole house, so the first floor comes down by the same amount. The earlier 501625 PWC named a site cut as a fallback if the garage wall R&C were refused: worth asking whether that still applies to 503180.'],
@@ -524,6 +574,9 @@ function render(opts) {
   $$('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === state.tab ? 'true' : 'false'); });
   ['summary', 'checks', 'inputs', 'rules', 'notes'].forEach(function (t) { $('#p-' + t).hidden = state.tab !== t; });
   $$('.views button').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-v') === state.view); });
+  var fb = $('#flip'); fb.setAttribute('aria-pressed', state.flip ? 'true' : 'false'); fb.classList.toggle('sel', state.flip);
+  fb.textContent = state.flip ? 'Flipped: garage on east (click to flip back)' : 'Flip house: garage on east';
+  $('#flipnote').hidden = !state.flip;
   if (state.tab === 'summary') renderSummary();
   if (state.tab === 'checks') renderChecks();
   if (state.tab === 'inputs' && !opts.keepInputs) renderInputs();
@@ -565,6 +618,7 @@ function refreshPanel() { if (state.tab === 'summary') renderSummary(); if (stat
 $('#reset').addEventListener('click', function () { state.dx = 0; state.dy = 0; state.cut = 0; render(); });
 $('#cut').addEventListener('input', function () { var v = Number(this.value); if (isFinite(v)) { state.cut = Math.round(v); compute(); drawPlan(); renderSetbacks(); renderStrip(); refreshPanel(); } });
 $('#cut400').addEventListener('click', function () { state.cut = 400; render(); });
+$('#flip').addEventListener('click', function () { state.flip = !state.flip; state.dx = 0; state.dy = 0; render(); });
 $$('.views button').forEach(function (b) { b.addEventListener('click', function () { state.view = b.getAttribute('data-v'); render({ keepInputs: true }); }); });
 $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.tab = b.getAttribute('data-t'); render(); });
 window.addEventListener('resize', function () { drawPlan(); });

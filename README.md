@@ -4,6 +4,11 @@ Open `index.html` in a browser. It is one self-contained file (vanilla JS and SV
 
 It tests whether the three lodged Reports and Consents (Reg 79 side and rear setbacks, Reg 80 garage wall on the boundary, Reg 81 daylight to No. 10's windows) still cover the house when it is moved on the lot, and whether Reg 74 (front setback) is triggered. Drag the house, use the arrow keys, or type an east/north offset in mm. The plan position (Rev 02, 14/10/26) is the lodged baseline.
 
+Two options sit alongside the move:
+
+- **Extra site cut.** Lowers the house by a set amount, which takes that much off every wall height above natural ground level.
+- **Flip house.** Mirrors the whole house left to right so the garage and its boundary wall are on the east boundary. The east neighbour (No. 6B) is read from the sheet 1 survey, with 13 windows modelled, and both layouts are tested against No. 10 and No. 6B. Nothing lodged applies to the flipped layout, so anything that fails shows as needing a new R&C.
+
 Indicative only. Darebin decides the R&C, and the building surveyor and the builder confirm. It is not legal or surveying advice.
 
 ## Files
@@ -15,7 +20,7 @@ Indicative only. Darebin decides the R&C, and the building surveyor and the buil
 | `src/template.html` | Page markup, styles and drawing code. |
 | `data/regulations.json` | Building Regulations 2018 Version 032 text for Regs 74, 79, 79A, 80, 81, verbatim, with source URLs, in-force date and fetch date. Version 031 text kept alongside. |
 | `data/vpp.json` | VPP cl 54.02-1 (Table A2-1) and 54.02-3 (Standard A2-3), verbatim, from the PDF supplied. |
-| `data/plan-503180.json` | Dimensions read from the 503180 contract plans, each with its source and a status (printed, traced, derived, assumed, missing). |
+| `data/plan-503180.json` | Dimensions read from the 503180 contract plans (including the No. 10 and No. 6B survey linework and windows), each with its source and a status (printed, traced, derived, assumed, missing). |
 | `tests/checks.test.js` | Unit tests with worked values. |
 | `tools/build.js` | Assembles `index.html`. |
 

@@ -1,5 +1,6 @@
 /* Siting checker engine: pure functions, no DOM. All lengths in mm unless stated.
    Frame: x = mm east of the west boundary, y = mm north of the front boundary line at the west corner.
+   Neighbour windows carry a side: 'W' (No. 10, plane x < 0, house to the east of it) or 'E' (No. 6B, plane x > east boundary, house to the west of it).
    Rules come from data/regulations.json (Building Regulations 2018, Version 032) and data/vpp.json (VPP cl 54.02).
    Every threshold below is the default read from that text; the page lets the user override each one. */
 (function (root, factory) {
@@ -57,13 +58,15 @@
         if (s.havg_auto) s.havg = (s.hmin + s.hmax) / 2;
         return s;
       }),
-      windows: clone(plan.no10.windows),
+      windows: clone(plan.no10.windows).concat(clone(plan.no6b.windows)),
+      flipped: false,
       eaves: { W: i.eaves.W.value, E: i.eaves.E.value, N: i.eaves.N.value, S: i.eaves.S.value },
       reg74: {
         schedule_mm: i.reg74.schedule_mm.value, override_mm: i.reg74.override_mm.value,
         nbr_east_front_mm: i.reg74.nbr_east_front_mm.value, nbr_west_front_mm: i.reg74.nbr_west_front_mm.value
       },
-      reg80: { boundary_length_mm: i.reg80.boundary_length_mm.value, existing_wall_mm: i.reg80.existing_wall_mm.value },
+      reg80: { boundary_length_mm: i.reg80.boundary_length_mm.value, existing_wall_mm: i.reg80.existing_wall_mm.value,
+        boundary_length_E_mm: i.reg80.boundary_length_E_mm.value, existing_wall_E_mm: i.reg80.existing_wall_E_mm.value },
       reg79: { treat_boundary_wall: i.reg79.treat_boundary_wall.value, height_basis: i.reg79.height_basis.value },
       th: thresholdDefaults(),
       tolerance_mm: i.baseline_tolerance_mm.value,
@@ -76,6 +79,33 @@
   function baselineConfig(cfg) {
     var c = clone(cfg);
     c.windows.forEach(function (w) { if (w.lodged_habitable !== undefined) w.habitable = w.lodged_habitable; });
+    // Windows that were not part of what was lodged (No. 6B) are left out, so anything they trigger shows as newly triggered.
+    c.windows = c.windows.filter(function (w) { return w.in_lodged !== false; });
+    return c;
+  }
+
+  /* ---------- flip: the whole house mirrored left to right, so the garage ends up on the east boundary ---------- */
+  function swapSideWords(s) {
+    return String(s).replace(/\b(west|east)\b/gi, function (m) {
+      var to = m.toLowerCase() === 'west' ? 'east' : 'west';
+      return m.charAt(0) === m.charAt(0).toUpperCase() ? to.charAt(0).toUpperCase() + to.slice(1) : to;
+    });
+  }
+  /* Mirror about the middle of the lot: x -> (west + east) - x. Faces W and E swap, and so do the words in the labels.
+     Heights, eaves keys, ids and the order of everything stay as they are, so edits made to the plan-orientation inputs still apply.
+     The lot, the neighbours and their windows do not move. The front and rear boundaries are skewed, so setbacks to them
+     are re-measured by the engine on the mirrored position. */
+  function flipConfig(cfg) {
+    var c = clone(cfg), s0 = westX(cfg) + eastX(cfg);
+    var mp = function (p) { return [s0 - p[0], p[1]]; };
+    c.pieces.forEach(function (p) { p.poly = p.poly.map(mp).reverse(); if (p.label) p.label = swapSideWords(p.label); });
+    c.segments.forEach(function (s) {
+      s.a = mp(s.a); s.b = mp(s.b);
+      s.faces = { W: 'E', E: 'W', N: 'N', S: 'S' }[s.faces];
+      s.label = swapSideWords(s.label);
+    });
+    c.flipped = true;
+    c.mirrorSum = s0;
     return c;
   }
 
@@ -173,8 +203,10 @@
         if (s.hmax >= th.r80_skip) { area += s.length * s.havg; lenAvg += s.length; }
       });
       var avg = lenAvg > 0 ? area / lenAvg : 0;
-      var rest = Math.max(0, cfg.reg80.boundary_length_mm - th.r80_len_base);
-      var limit = Math.max(cfg.reg80.existing_wall_mm || 0, th.r80_len_base + th.r80_len_pct / 100 * rest);
+      var bLen = f === 'E' && cfg.reg80.boundary_length_E_mm != null ? cfg.reg80.boundary_length_E_mm : cfg.reg80.boundary_length_mm;
+      var exWall = f === 'E' && cfg.reg80.existing_wall_E_mm != null ? cfg.reg80.existing_wall_E_mm : cfg.reg80.existing_wall_mm;
+      var rest = Math.max(0, bLen - th.r80_len_base);
+      var limit = Math.max(exWall || 0, th.r80_len_base + th.r80_len_pct / 100 * rest);
       var applies = ws.length > 0;
       var side = { W: 'west', E: 'east', N: 'rear' }[f];
       var common = [
@@ -184,7 +216,7 @@
       var iLen = item({ id: '80_' + f + '_len', reg: '80', applicable: applies, mode: 'max',
         label: 'Wall on ' + side + ' boundary: length', rule: 'Reg 80(3)(b): length must not exceed the greater of the abutting existing wall length and 10 m + 25% of the remaining boundary length',
         formula: 'limit = max(existing abutting wall, 10,000 + 25% × (boundary length − 10,000))',
-        inputs: common.concat([{ k: 'Boundary length of adjoining allotment', v: cfg.reg80.boundary_length_mm, u: 'mm' }, { k: 'Existing abutting wall', v: cfg.reg80.existing_wall_mm, u: 'mm' }, { k: 'Limit', v: limit, u: 'mm' }]),
+        inputs: common.concat([{ k: 'Boundary length of adjoining allotment', v: bLen, u: 'mm' }, { k: 'Existing abutting wall', v: exWall, u: 'mm' }, { k: 'Limit', v: limit, u: 'mm' }]),
         actual: len, required: limit });
       var iAvg = item({ id: '80_' + f + '_avg', reg: '80', applicable: applies, mode: 'max',
         label: 'Wall on ' + side + ' boundary: average height', rule: 'Reg 80(4)(a): average height must not exceed 3⋅2 m (lengths under 2 m high left out)',
@@ -230,22 +262,28 @@
     });
 
     /* ----- Reg 81 ----- */
-    var opp = segs.filter(function (s) { return s.faces === 'W' && (s.kind === 'wall' || s.kind === 'porch'); });
+    /* A window on the east neighbour is handled by mirroring it (and the east-facing walls) about the middle of the lot, so the
+       same west-side arithmetic applies: the window then sits at x < 0 with the house to its east. Distances and angles are unchanged by a mirror. */
+    var s0 = westX(cfg) + eastX(cfg);
+    var wallsFacing = function (f) { return segs.filter(function (s) { return s.faces === f && (s.kind === 'wall' || s.kind === 'porch'); }); };
+    var mirrored = function (s) { var m = {}; for (var k in s) m[k] = s[k]; m.a = [s0 - s.a[0], s.a[1]]; m.b = [s0 - s.b[0], s.b[1]]; return m; };
+    var oppBySide = { W: wallsFacing('W'), E: wallsFacing('E').map(mirrored) };
     res.reg81 = [];
     cfg.windows.forEach(function (w) {
+      var side = w.side === 'E' ? 'E' : 'W', opp = oppBySide[side], wx = side === 'E' ? s0 - w.x : w.x;
       var yc = (w.y0 + w.y1) / 2, ww = Math.abs(w.y1 - w.y0);
-      var rec = { id: w.id, label: w.label, habitable: w.habitable, yc: yc, xw: w.x, width: ww, opposite: [], depth: Infinity, area: Infinity };
+      var rec = { id: w.id, label: w.label, side: side, habitable: w.habitable, yc: yc, xw: w.x, width: ww, opposite: [], depth: Infinity, area: Infinity };
       var half = th.r81_arc / 2, swing = th.r81_swing;
       var cMin = swing + half, cMax = 180 - swing - half; // allowed arc centres, measured from the plane of the window wall
       opp.forEach(function (s) {
-        var d = s.a[0] - w.x; if (d <= 0 && s.b[0] - w.x <= 0) return;
+        if (s.a[0] - wx <= 0 && s.b[0] - wx <= 0) return;
         var ya = Math.min(s.a[1], s.b[1]), yb = Math.max(s.a[1], s.b[1]);
-        var ang = function (p) { return Math.atan2(p[0] - w.x, p[1] - yc) * 180 / Math.PI; };
+        var ang = function (p) { return Math.atan2(p[0] - wx, p[1] - yc) * 180 / Math.PI; };
         var t1 = ang(s.a), t2 = ang(s.b), lo = Math.min(t1, t2), hi = Math.max(t1, t2);
         // The arc can be swung between centres cMin and cMax. It cannot be avoided only when the wall spans the direction straight out from the window.
         var unavoidable = (lo <= cMin + half + 1e-9) && (hi >= cMax - half - 1e-9);
         var ep = s.eaves && s.eaves !== 'none' && s.setback > within ? cfg.eaves[s.eaves] : 0;
-        rec.opposite.push({ id: s.id, label: s.label, dist: Math.min(s.a[0], s.b[0]) - w.x, angLo: lo, angHi: hi, inArc: unavoidable, havg: s.havg, h: s.havg, length: s.length, eave: ep, spans: ya <= yc && yc <= yb });
+        rec.opposite.push({ id: s.id, label: s.label, dist: Math.min(s.a[0], s.b[0]) - wx, angLo: lo, angHi: hi, inArc: unavoidable, havg: s.havg, h: s.havg, length: s.length, eave: ep, spans: ya <= yc && yc <= yb });
       });
       rec.opposite = rec.opposite.filter(function (o) { return o.inArc; });
       res.reg81.push(rec);
@@ -324,7 +362,9 @@
   }
 
   /* ---------- compare with the baseline (the lodged position) ---------- */
-  function compare(cfg, cur, base) {
+  function compare(cfg, cur, base, opts) {
+    var noBase = !!(opts && opts.noBaseline);
+    if (noBase) base = { items: [] };   // flipped layout: nothing lodged applies, so every failing item is newly triggered
     var tolMm = cfg.tolerance_mm;
     var baseById = {}; base.items.forEach(function (it) { baseById[it.id] = it; });
     var curById = {}; cur.items.forEach(function (it) { curById[it.id] = it; });
@@ -346,7 +386,7 @@
       var worst = 'not_required';
       its.forEach(function (x) { if (RANK[x.status] > RANK[worst]) worst = x.status; });
       // A regulation that was not lodged and now fails is "newly triggered" even if an item matched.
-      out.regs[reg] = { status: worst, items: its, lodged: !!cfg.lodged['reg' + reg] };
+      out.regs[reg] = { status: worst, items: its, lodged: !noBase && !!cfg.lodged['reg' + reg] };
     });
     var statuses = Object.keys(out.regs).map(function (k) { return out.regs[k].status; });
     var worstAll = 'not_required';
@@ -355,7 +395,7 @@
     if (worstAll === 'new' || worstAll === 'worse') verdict = 'no';
     else if (worstAll === 'covered') verdict = 'yes';
     else verdict = 'none';
-    out.worst = worstAll; out.verdict = verdict;
+    out.worst = worstAll; out.verdict = verdict; out.noBaseline = noBase;
     return out;
   }
 
@@ -367,30 +407,36 @@
     function ln(s) { L.push(s); }
     ln('Hi,');
     ln('');
-    ln('Indicative R&C check for ' + meta.site + ' (Job ' + meta.job + '), using ' + meta.plan_revision + ' as the lodged position.');
+    ln('Indicative R&C check for ' + meta.site + ' (Job ' + meta.job + '), using ' + meta.plan_revision + (cfg.flipped ? ' with the whole house flipped left to right.' : ' as the lodged position.'));
     ln('');
+    if (cfg.flipped) {
+      ln('Layout: FLIPPED. The garage is on the east boundary next to No. 6B, and the house is mirrored. The lodged R&Cs were prepared for the plan layout against No. 10, so they are not relied on here. Any item below that fails needs a new R&C.');
+      ln('');
+    }
     var moved = off.dx !== 0 || off.dy !== 0;
+    var posName = cfg.flipped ? 'the flipped plan position' : 'the plan position';
     ln(cur.cut ? 'Extra site cut: house lowered ' + fmt(cur.cut) + ' mm, so every wall height above natural ground level is ' + fmt(cur.cut) + ' mm less than the plans (Reg 5(1) height definition). Retaining, floor levels and drainage are not checked here.' : 'No extra site cut.');
-    ln(moved ? 'House moved ' + fmt(Math.abs(off.dx)) + ' mm ' + (off.dx >= 0 ? 'east' : 'west') + ' and ' + fmt(Math.abs(off.dy)) + ' mm ' + (off.dy >= 0 ? 'north (towards the rear)' : 'south (towards the street)') + ' from the plan position.' : 'House is at the plan position.');
+    ln(moved ? 'House moved ' + fmt(Math.abs(off.dx)) + ' mm ' + (off.dx >= 0 ? 'east' : 'west') + ' and ' + fmt(Math.abs(off.dy)) + ' mm ' + (off.dy >= 0 ? 'north (towards the rear)' : 'south (towards the street)') + ' from ' + posName + '.' : 'House is at ' + posName + '.');
     ln('Nearest setbacks: west ' + fmt(sb.W.value) + ' (' + sb.W.label + '), east ' + fmt(sb.E.value) + ' (' + sb.E.label + '), front ' + fmt(sb.S.value) + ', rear ' + fmt(sb.N.value) + ' mm.');
     ln('');
-    ln(cmp.verdict === 'no' ? 'Short answer: the lodged R&Cs do not cover this position.' : cmp.verdict === 'yes' ? 'Short answer: every variation is no worse than lodged, so the lodged R&Cs still look to cover this position.' : 'Short answer: no variation is needed at this position.');
+    if (cfg.flipped) ln(cmp.verdict === 'no' ? 'Short answer: the flipped layout needs new R&Cs for the items below.' : 'Short answer: no R&C is needed for the flipped layout at this position, on these numbers.');
+    else ln(cmp.verdict === 'no' ? 'Short answer: the lodged R&Cs do not cover this position.' : cmp.verdict === 'yes' ? 'Short answer: every variation is no worse than lodged, so the lodged R&Cs still look to cover this position.' : 'Short answer: no variation is needed at this position.');
     ln('');
     ['74', '79', '80', '81'].forEach(function (reg) {
       var r = cmp.regs[reg];
-      ln('Reg ' + reg + ': ' + STATUS_LABEL[r.status] + (r.lodged ? ' (lodged)' : ' (not lodged)'));
+      ln('Reg ' + reg + ': ' + (cfg.flipped && r.status === 'new' ? 'New R&C needed' : STATUS_LABEL[r.status]) + (r.lodged ? ' (lodged)' : ' (not lodged)'));
       r.items.filter(function (x) { return x.status !== 'not_required'; }).forEach(function (x) {
         var c = x.cur, b = x.base;
         var u = (c || b).unit;
         var d = u === 'mm' ? 0 : 2;
         var cur_ = c && c.fail ? 'short by ' + fmt(c.shortfall, d) + ' ' + u : 'meets the rule';
         var base_ = b && b.fail ? 'lodged position short by ' + fmt(b.shortfall, d) + ' ' + u : 'lodged position meets the rule';
-        ln('  - ' + x.label + ': ' + STATUS_LABEL[x.status] + '. Now ' + cur_ + '; ' + base_ + '.');
+        ln('  - ' + x.label + ': ' + (cfg.flipped ? 'New R&C needed. Now ' + cur_ + '.' : STATUS_LABEL[x.status] + '. Now ' + cur_ + '; ' + base_ + '.'));
       });
     });
     ln('');
-    var wins = cfg.windows.map(function (w) { return w.id + ' ' + (w.habitable ? 'habitable' : 'non-habitable') + (w.lodged_habitable !== undefined && w.lodged_habitable !== w.habitable ? ' (lodged as ' + (w.lodged_habitable ? 'habitable' : 'non-habitable') + ')' : ''); }).join(', ');
-    ln('Assumptions to confirm: lodged R&Cs prepared at the Rev 02 siting; Reg 79 applied to the garage wall because it does not comply with Reg 80 (Reg 79(5)); No. 10 window positions scaled from the survey; No. 10 windows: ' + wins + '; Reg 74 benchmark ' + (cur.reg74.benchmark != null ? fmt(cur.reg74.benchmark) + ' mm (' + cur.reg74.source + ')' : 'not derived') + '. Reg 79A (neighbour roof solar, Standard A5-2) is not assessed here.');
+    var winText = function (side) { return cfg.windows.filter(function (w) { return (w.side || 'W') === side; }).map(function (w) { return w.id + ' ' + (w.habitable ? 'habitable' : 'non-habitable') + (w.lodged_habitable !== undefined && w.lodged_habitable !== w.habitable && w.in_lodged !== false ? ' (lodged as ' + (w.lodged_habitable ? 'habitable' : 'non-habitable') + ')' : ''); }).join(', '); };
+    ln('Assumptions to confirm: lodged R&Cs prepared at the Rev 02 siting; Reg 79 applied to the garage wall because it does not comply with Reg 80 (Reg 79(5)); neighbour window positions read from the sheet 1 survey; No. 10 windows: ' + winText('W') + '; No. 6B windows: ' + winText('E') + '. The first floor level of No. 6B is not on the plans, so its first floor windows are tested as if at ground level (worst case). Reg 74 benchmark ' + (cur.reg74.benchmark != null ? fmt(cur.reg74.benchmark) + ' mm (' + cur.reg74.source + ')' : 'not derived') + '. Reg 79A (neighbour roof solar, Standard A5-2) is not assessed here.');
     ln('');
     ln('This is an indicative check only. Darebin decides the R&C, and the building surveyor and the builder confirm. It is not legal or surveying advice.');
     ln('');
@@ -398,6 +444,6 @@
     return L.join('\n');
   }
 
-  return { THRESHOLDS: THRESHOLDS, STATUS_LABEL: STATUS_LABEL, RANK: RANK, thresholdDefaults: thresholdDefaults, buildConfig: buildConfig, baselineConfig: baselineConfig, evaluate: evaluate, compare: compare, cutNeeded: cutNeeded, briefText: briefText,
+  return { THRESHOLDS: THRESHOLDS, STATUS_LABEL: STATUS_LABEL, RANK: RANK, thresholdDefaults: thresholdDefaults, buildConfig: buildConfig, baselineConfig: baselineConfig, flipConfig: flipConfig, evaluate: evaluate, compare: compare, cutNeeded: cutNeeded, briefText: briefText,
     requiredA23: requiredA23, setbackOf: setbackOf, frontY: frontY, rearY: rearY, fmt: fmt, clone: clone };
 });

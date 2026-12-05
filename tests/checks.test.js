@@ -7,8 +7,10 @@ const regs = require('../data/regulations.json');
 const vpp = require('../data/vpp.json');
 
 const near = (a, b, tol = 0.6, msg) => assert.ok(Math.abs(a - b) <= tol, (msg || '') + ' expected ' + b + ' got ' + a);
-const fresh = () => E.buildConfig(plan);                       // W1 non-habitable (current), W2 habitable
-const asSurveyed = () => { const c = E.buildConfig(plan); c.windows.forEach(w => { w.habitable = true; }); return c; };  // both habitable, as annotated
+const westOnly = c => { c.windows = c.windows.filter(w => (w.side || 'W') === 'W'); return c; };   // No. 10 windows only, as the lodged R&Cs saw it
+const fresh = () => westOnly(E.buildConfig(plan));             // W1 non-habitable (current), W2 habitable; No. 6B windows left out
+const full = () => E.buildConfig(plan);                        // every neighbour window, No. 10 and No. 6B
+const asSurveyed = () => { const c = westOnly(E.buildConfig(plan)); c.windows.forEach(w => { w.habitable = true; }); return c; };  // both habitable, as annotated
 const find = (res, id) => res.items.find(i => i.id === id);
 
 /* ---------- regulation text and thresholds ---------- */
@@ -336,4 +338,163 @@ test('index.html holds no personal details beyond the site address', () => {
   const fs = require('fs'), path = require('path');
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.doesNotMatch(html, /payne|fung|alisha|lachlan|gmail|@[a-z0-9-]+\.(com|au)/i);
+});
+
+/* ---------- No. 6B (east neighbour) and the flipped layout ---------- */
+const clone = o => JSON.parse(JSON.stringify(o));
+
+test('No. 6B data: 13 windows on the east side, all east of the boundary, with source text', () => {
+  const ws = plan.no6b.windows;
+  assert.equal(ws.length, 13);
+  assert.equal(new Set(ws.map(w => w.id)).size, 13);
+  ws.forEach(w => {
+    assert.equal(w.side, 'E');
+    assert.ok(w.x > 12181 && w.x < 16500, w.id + ' x');
+    assert.ok(w.y1 > w.y0 && w.y0 > 12000 && w.y1 < 36000, w.id + ' y');
+    assert.ok(w.source && w.habitable_source, w.id + ' needs source text');
+    assert.equal(w.in_lodged, false);
+  });
+  assert.equal(ws.filter(w => w.storey === 'F').length, 7);
+  assert.equal(ws.find(w => w.id === 'E3').habitable, false);     // DOOR/WINDOWS, not annotated HABITABLE
+  ws.filter(w => w.storey === 'F').forEach(w => assert.ok(/Not on the plans/.test(w.floor_source)));
+  assert.equal(plan.no6b.other_openings[0].id, 'D1');
+  // wall offsets from the east boundary as read off the survey
+  assert.equal(plan.no6b.ground_wall.pts[2][0] - 12181, 1018);
+  assert.equal(plan.no6b.ground_wall.pts[4][0] - 12181, 1234);
+});
+
+test('plan layout against No. 6B: all pass at the plan position, tightest margin 211.5 mm (E1 to the east first floor wall)', () => {
+  const cfg = full(), cur = E.evaluate(cfg, 0, 0);
+  const e81 = cur.items.filter(i => i.reg === '81' && /^81[ch]_E/.test(i.id) && i.applicable);
+  assert.ok(e81.length > 10);
+  e81.forEach(i => assert.equal(i.fail, false, i.id));
+  const tight = cur.items.filter(i => /^81h_E\d+_/.test(i.id) && i.applicable).sort((a, b) => a.margin - b.margin)[0];
+  assert.equal(tight.id, '81h_E1_f_E');
+  near(tight.margin, 3164 - 0.5 * 5905);                          // 211.5
+  assert.equal(cur.reg81.find(r => r.id === 'E5').opposite.length, 0);   // rear wing windows are beyond the house
+});
+
+test('moving east 212 mm newly triggers Reg 81 against No. 6B (not lodged), 211 mm does not', () => {
+  const cfg = full();
+  const base = E.evaluate(E.baselineConfig(cfg), 0, 0);
+  const cmpAt = dx => E.compare(cfg, E.evaluate(cfg, dx, 0), base);
+  const st = (cmp, id) => cmp.items.find(i => i.id === id).status;
+  assert.equal(st(cmpAt(211), '81h_E1_f_E'), 'not_required');
+  assert.equal(st(cmpAt(212), '81h_E1_f_E'), 'new');
+  assert.equal(cmpAt(212).regs['81'].status, 'new');
+});
+
+test('baseline leaves out No. 6B windows (they were not lodged)', () => {
+  const b = E.baselineConfig(full());
+  assert.deepEqual(b.windows.map(w => w.id), ['W1', 'W2']);
+  assert.equal(full().windows.length, 15);
+});
+
+test('flipConfig mirrors the house about the middle of the lot and swaps faces and labels', () => {
+  const cfg = full(), before = clone(cfg), f = E.flipConfig(cfg);
+  assert.deepEqual(cfg, before, 'flipConfig must not change its input');
+  const g = id => f.segments.find(s => s.id === id);
+  assert.deepEqual(g('g_garage_W').a, [12181, 11353]);
+  assert.equal(g('g_garage_W').faces, 'E');
+  assert.equal(g('g_garage_W').label, 'Garage east wall');
+  assert.equal(g('g_porch_E').faces, 'W');
+  assert.deepEqual(g('g_porch_E').a, [980, 9571]);
+  assert.equal(g('g_porch_E').label, 'Porch west face');
+  assert.equal(g('f_E').label, 'First floor west wall');
+  assert.equal(g('g_garage_W').hmax, 4389);               // heights travel with the wall
+  assert.equal(f.flipped, true);
+  assert.equal(f.windows.length, 15);                      // neighbours do not move
+  // flipping twice gives back the plan geometry
+  const ff = E.flipConfig(f);
+  ff.segments.forEach((s, i) => { assert.deepEqual([s.a, s.b, s.faces], [cfg.segments[i].a, cfg.segments[i].b, cfg.segments[i].faces], s.id); });
+  // every piece stays inside the lot
+  f.pieces.forEach(p => p.poly.forEach(pt => assert.ok(pt[0] >= 0 && pt[0] <= 12181, p.id)));
+});
+
+test('flipped plan position: garage wall on the east boundary, same three variations, none on the west', () => {
+  const f = E.flipConfig(full()), cur = E.evaluate(f, 0, 0);
+  near(cur.setbacks.E.value, 0); assert.equal(cur.setbacks.E.id, 'g_garage_W');
+  near(cur.setbacks.W.value, 980); assert.equal(cur.setbacks.W.id, 'g_porch_E');
+  near(cur.r80.E.length, 6466); near(cur.r80.E.limit, 10000 + 0.25 * 31150);
+  assert.equal(cur.r80.W.applies, false);
+  near(find(cur, '80_E_avg').shortfall, 3876 - 3200);
+  near(find(cur, '80_E_max').shortfall, 4389 - 3600);
+  near(find(cur, '79_g_garage_W').shortfall, 1000 + 0.3 * (4389 - 3600) );   // 1,236.7
+  const failing = cur.items.filter(i => i.fail).map(i => i.id).sort();
+  assert.deepEqual(failing, ['79_g_garage_W', '80_E_avg', '80_E_max']);
+  // no Reg 81 item fails, on either side
+  assert.equal(cur.byReg['81'].filter(i => i.fail).length, 0);
+  // west side now meets Reg 79 with room to spare (porch 980 + 500 allowance against 1,162)
+  assert.equal(find(cur, '79_g_porch_E').fail, false);
+  assert.equal(find(cur, '79_g_porch_E').margin > 300, true);
+});
+
+test('flipped layout: nothing lodged applies, so every failing item is newly triggered', () => {
+  const f = E.flipConfig(full()), cur = E.evaluate(f, 0, 0), cmp = E.compare(f, cur, E.evaluate(E.baselineConfig(f), 0, 0), { noBaseline: true });
+  cmp.items.filter(i => i.cur && i.cur.fail).forEach(i => assert.equal(i.status, 'new', i.id));
+  assert.equal(cmp.regs['79'].status, 'new'); assert.equal(cmp.regs['80'].status, 'new');
+  assert.equal(cmp.regs['81'].status, 'not_required'); assert.equal(cmp.regs['74'].status, 'not_required');
+  Object.keys(cmp.regs).forEach(r => assert.equal(cmp.regs[r].lodged, false));
+  assert.equal(cmp.verdict, 'no'); assert.equal(cmp.noBaseline, true);
+});
+
+test('mirror check: the flipped house against the east neighbour equals the plan house against a mirrored world', () => {
+  // Mirror the whole scene instead of the house: lot, neighbours and windows mirrored, house left alone. Reg 81 numbers must agree exactly.
+  const cfg = full(), f = E.flipConfig(cfg), a = E.evaluate(f, 0, 0);
+  const m = clone(cfg), S = 12181;
+  m.lot = [[0, 229], [12181, 0], [12181, 41150], [0, 41379]];
+  m.windows.forEach(w => { w.x = S - w.x; w.side = w.side === 'E' ? 'W' : 'E'; });
+  const b = E.evaluate(m, 0, 0);
+  const pick = r => r.items.filter(i => i.reg === '81').map(i => [i.id, Math.round(i.actual * 100) / 100, Math.round(i.required * 100) / 100, i.fail, i.applicable].join('|')).sort();
+  assert.deepEqual(pick(a), pick(b));
+  assert.ok(pick(a).length > 40);
+});
+
+test('flipped: moving west eases No. 6B, moving east puts the garage over the boundary', () => {
+  const f = E.flipConfig(full());
+  const east = E.evaluate(f, 1, 0);
+  assert.equal(east.warnings.length > 0, true);
+  assert.ok(/east boundary/.test(east.warnings[0]));
+  const m0 = find(E.evaluate(f, 0, 0), '81h_E1_f_W').margin, m1 = find(E.evaluate(f, -100, 0), '81h_E1_f_W').margin;
+  near(m1 - m0, 100, 0.01);
+  near(m0, 3394 - 0.5 * 6178.5, 0.01);                     // 305.25
+});
+
+test('flipped: the first floor windows of No. 6B use the floor level offset (Reg 81(5))', () => {
+  const f = E.flipConfig(full());
+  const worst = find(E.evaluate(f, 0, 0), '81h_E8_g_garage_W');
+  near(worst.margin, 2087 - 0.5 * 3876);                   // 149 at the worst case, floor at ground level
+  f.windows.find(w => w.id === 'E8').floor_offset = 3000;  // garage 3,876 high, room floor 3,000 above ground: 876 left
+  const eased = find(E.evaluate(f, 0, 0), '81h_E8_g_garage_W');
+  assert.equal(eased.applicable, false);
+});
+
+test('Reg 80 limit on the east boundary uses its own boundary length input', () => {
+  const f = E.flipConfig(full());
+  f.reg80.boundary_length_E_mm = 20000; f.reg80.boundary_length_mm = 99999;
+  near(E.evaluate(f, 0, 0).r80.E.limit, 10000 + 0.25 * 10000);
+  f.reg80.existing_wall_E_mm = 30000;
+  near(E.evaluate(f, 0, 0).r80.E.limit, 30000);
+});
+
+test('site cut for the flipped layout: Reg 80 and Reg 79 clear at 789 mm, nothing needed for 81 and 74', () => {
+  const f = E.flipConfig(full());
+  assert.deepEqual(E.cutNeeded(f, 0, 0), { '74': 0, '79': 789, '80': 789, '81': 0 });
+});
+
+test('clipboard text for the flipped layout says so and says no lodged R&C applies', () => {
+  const f = E.flipConfig(full()), cur = E.evaluate(f, 0, 0), base = E.evaluate(E.baselineConfig(f), 0, 0), cmp = E.compare(f, cur, base, { noBaseline: true });
+  const txt = E.briefText(f, cur, base, cmp, plan);
+  assert.ok(/FLIPPED/.test(txt));
+  assert.ok(/New R&C needed/.test(txt));
+  assert.ok(/No\. 6B windows: E1 habitable/.test(txt));
+  assert.ok(/flipped plan position/.test(txt));
+  assert.ok(!/lodged R&Cs still look to cover/.test(txt));
+});
+
+test('page has the flip button and the No. 6B survey data', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('id="flip"'));
+  assert.ok(html.includes('No. 6B Powell Street'));
+  assert.ok(html.includes('Flipped layout'));
 });
