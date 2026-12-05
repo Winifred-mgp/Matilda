@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadow preview – Lot 1 (#8) Powell Street, Reservoir</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--ink:#1d2430;--mute:#5e6878;--line:#dcd8ce;--acc:#1f4b9c;--add:#e8452c;--gain:#2f9e63;--sun:#f3b21a;--shade:#5a6578}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 18px 10px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;border-bottom:1px solid var(--line);background:#fff}
+header h1{font-size:18px;margin:0}
+header .sub{color:var(--mute);font-size:13px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:14px;padding:14px 18px 40px;max-width:1700px;margin:0 auto}
+@media (max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr);padding:10px 8px 40px}}
+.wrap>div{min-width:0}
+:root{--hud:48px}
+@media (max-width:640px){:root{--hud:70px}.hud{font-size:11.5px!important}.row{grid-template-columns:1fr auto!important}.row input[type=range]{grid-column:1/-1;grid-row:2}header{padding:10px 12px 8px}header h1{font-size:16px}}
+.card{min-width:0;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;letter-spacing:.2px}
+.card h2 small{font-weight:400;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+.tabs button,.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;font:inherit;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn:hover,.tabs button:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.viewbox{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#dfe5dc;height:min(76vh,760px);min-height:440px}
+.viewbox canvas{position:absolute;left:0;right:0;bottom:0;top:var(--hud);width:100%;height:calc(100% - var(--hud));display:block}
+#v3d{display:none}
+.hud{position:absolute;left:0;right:0;top:0;height:var(--hud);background:#fff;border-bottom:1px solid var(--line);padding:5px 10px;font-size:12.5px;line-height:1.4;overflow:hidden;pointer-events:none}
+.legend{position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.25)}
+.legend div{margin:2px 0}
+.note3d{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:12px;color:var(--mute);pointer-events:none}
+.timebar{margin-top:10px;display:grid;grid-template-columns:auto 1fr 78px;gap:10px;align-items:center}
+.timebar input[type=range]{width:100%}
+.ticks{position:relative;height:16px;margin:-4px 0 0;font-size:11px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.row{display:grid;grid-template-columns:150px 1fr 74px;gap:8px;align-items:center;margin:7px 0}
+.row label{font-weight:600}
+.row output{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.hint{color:var(--mute);font-size:12.5px;margin:2px 0 6px}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:7px 0}
+.chk input{margin-top:3px}
+select,input[type=date]{font:inherit;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:4px 6px;text-align:right;border-bottom:1px solid #eee6;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line)}
+tr.sec td{background:#f7f5f0;font-weight:600;text-align:left}
+.up{color:var(--add);font-weight:600}.dn{color:var(--gain);font-weight:600}.mut{color:var(--mute)}
+.ok{color:var(--gain);font-weight:600}.warn{color:#b8730a;font-weight:600}.bad{color:var(--add);font-weight:600}
+.bar{display:inline-block;height:8px;background:var(--add);border-radius:2px;vertical-align:middle;margin-left:4px;min-width:0}
+.sum{background:#fbfaf6;border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:4px 0 8px}
+.sum p{margin:4px 0}
+details{margin-top:6px}
+details summary{cursor:pointer;font-weight:600}
+details ul{margin:6px 0 0 18px;padding:0}
+details li{margin:3px 0}
+.modal{position:fixed;inset:0;background:rgba(20,24,32,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal .box{background:#fff;border-radius:10px;max-width:96vw;max-height:94vh;overflow:auto;padding:12px}
+.modal img{max-width:100%;height:auto;display:block}
+.spin{color:var(--mute);font-size:12px;margin-left:6px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:12px;color:var(--mute);background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Shadow preview &ndash; Lot 1 (#8) Powell Street, Reservoir</h1>
+  <span class="sub">New build vs. neighbours (No.10 west, No.6B east). Indicative only &ndash; see &ldquo;How far to trust this&rdquo;.</span>
+</header>
+
+<div class="wrap">
+  <div>
+    <div class="card">
+      <div class="tabs">
+        <button id="tabPlan" class="on">Plan view</button>
+        <button id="tab3d">3D view</button>
+        <span id="camBtns" style="display:none;gap:6px">
+          <button class="btn" data-cam="sw">Oblique</button>
+          <button class="btn" data-cam="street">From street</button>
+          <button class="btn" data-cam="west">From No.10</button>
+          <button class="btn" data-cam="east">From No.6B</button>
+          <button class="btn" data-cam="top">Top</button>
+        </span>
+        <span style="flex:1"></span>
+        <label class="chk" style="margin:0"><input type="checkbox" id="showEx" checked> show existing house</label>
+        <label class="chk" style="margin:0"><input type="checkbox" id="showGhost" checked> show contract position</label>
+      </div>
+      <div class="viewbox" id="viewbox">
+        <canvas id="vplan"></canvas>
+        <canvas id="v3d"></canvas>
+        <div class="hud" id="hud"></div>
+        <div class="legend" id="legend">
+          <div><i style="background:#8a93a6"></i>shadow that is there now</div>
+          <div><i style="background:#e8452c"></i>extra shadow from new build</div>
+          <div><i style="background:#2f9e63"></i>sun gained (existing house gone)</div>
+          <div><i style="background:#f3b21a"></i>window in sun &nbsp;<i style="background:#3b5b7a"></i>in shade</div>
+        </div>
+        <div class="note3d" id="note3d" style="display:none">drag to orbit &middot; scroll to zoom &middot; right-drag to pan</div>
+      </div>
+      <div class="timebar">
+        <button class="btn" id="play">&#9654; Play</button>
+        <div>
+          <input type="range" id="time" min="6" max="19" step="any" value="9">
+          <div class="ticks" id="ticks"></div>
+        </div>
+        <div><b id="timeLbl">9:00 am</b></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px">
+        <label>Date <select id="dateSel">
+          <option value="2026-09-22" selected>22 Sep &ndash; Reg 83 test date</option>
+          <option value="2026-06-21">21 Jun &ndash; winter solstice</option>
+          <option value="2026-12-21">21 Dec &ndash; summer solstice</option>
+          <option value="2026-03-20">20 Mar &ndash; autumn equinox</option>
+          <option value="custom">Other&hellip;</option>
+        </select></label>
+        <input type="date" id="dateCustom" style="display:none">
+        <span class="mut" id="sunLbl"></span>
+      </div>
+      <div class="hint" style="margin-top:4px">Times are Australian Eastern <b>standard</b> time (no daylight saving), the same basis as the builder&rsquo;s sheets. Add an hour for daylight-saving clocks.</div>
+    </div>
+
+    <div class="card">
+      <h2>No.10 recreational private open space (RPOS) <small>&ndash; hour by hour, 22 Sep style test</small> <span class="spin" id="spin"></span></h2>
+      <div class="sum" id="sumBox"></div>
+      <table id="tblRpos"></table>
+      <div class="hint">&ldquo;Extra shadow&rdquo; = ground newly in shade compared with the starting point you pick (the existing house, as the builder does, or a vacant lot). &ldquo;RPOS in sun&rdquo; and &ldquo;Sunny parcel&rdquo; describe the finished state (existing house gone). &ldquo;Sun gained&rdquo; = ground the existing house shades now but the new design doesn&rsquo;t. &ldquo;Sunny parcel&rdquo; = the biggest sunlit patch that is at least 3 m wide in every direction; the builder&rsquo;s test wants 40 m&sup2; of it (or 75% of the RPOS unshaded).</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Try an option <small>&ndash; the contract design is the starting point</small></h2>
+      <div class="row"><label for="setback">Front setback</label><input type="range" id="setback" min="6" max="16" step="0.05" value="9.537"><output id="setbackO"></output></div>
+      <div class="hint" id="setbackH"></div>
+      <div class="row"><label for="cut">Site cut (platform)</label><input type="range" id="cut" min="89.8" max="91.2" step="0.05" value="90.6"><output id="cutO"></output></div>
+      <div class="hint" id="cutH"></div>
+      <label class="chk"><input type="checkbox" id="mirror"><span><b>Flip the house</b> (mirror left/right &ndash; garage moves onto the No.6B boundary)</span></label>
+      <label class="chk"><input type="checkbox" id="raise"><span>Raise side and rear fences to 1.8 m (contract fence note)</span></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">
+        <label>Compare against <select id="baseSel">
+          <option value="existing" selected>existing house (builder&rsquo;s method)</option>
+          <option value="vacant">vacant lot</option>
+        </select></label>
+        <button class="btn" id="reset">Reset to contract</button>
+        <button class="btn primary" id="snap">Snapshot image</button>
+        <button class="btn" id="copy">Copy summary</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Direct sun on neighbours&rsquo; windows and solar panels <small>&ndash; hours between 9am and 3pm</small></h2>
+      <table id="tblElems"></table>
+      <div class="hint">Before = starting point selected above. Window positions and RLs come from the survey labels on the builder&rsquo;s sheets; No.6B&rsquo;s positions are approximate.</div>
+    </div>
+
+    <div class="card">
+      <h2>How far to trust this</h2>
+      <div id="trust"></div>
+      <details>
+        <summary>What is modelled, and what isn&rsquo;t</summary>
+        <ul>
+          <li>Geometry comes from the builder&rsquo;s overshadow sheets (survey underlay, 1:200) and the contract plans (FFL 90.985, 5.65 m plate height, 22.5&deg; hip roof, 0.6 m eaves, garage built to the No.10 side).</li>
+          <li>No.10 is modelled in detail from survey RLs (two hip-roof wings, rear sheds, two east-facing habitable windows, four solar arrays). No.6B and No.6A are simplified blocks.</li>
+          <li>Not modelled: trees, lots further north, retaining walls and the cut/fill batters, sub-boundary fence steps, and any changes to neighbours since the survey.</li>
+          <li>The Reg 83 hourly test follows the wording on the builder&rsquo;s sheets. I could not reach the legislation text from here, so check the exact wording before relying on it.</li>
+          <li>This is a planning aid, not a substitute for the shadow diagrams a building surveyor or council will want.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="box"><div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="mut">Press and hold (phone) or right-click (desktop) the image to save it.</span><button class="btn" id="closeModal">Close</button></div><img id="snapImg" alt="Snapshot"></div></div>
+
+<script>/*__THREE__*/</script>
+<script>/*__ORBIT__*/</script>
+<script>window.__SCENE__=/*__SCENE__*/;</script>
+<script>/*__ENGINE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
