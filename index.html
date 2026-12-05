@@ -2112,7 +2112,7 @@ details li{margin:3px 0}
     $('dateSel').addEventListener('change', function () { if (this.value === 'custom') { $('dateCustom').style.display = ''; $('dateCustom').value = S.date[0] + '-' + ('0' + S.date[1]).slice(-2) + '-' + ('0' + S.date[2]).slice(-2); } else { $('dateCustom').style.display = 'none'; setDate(this.value); } });
     $('dateCustom').addEventListener('change', function () { if (this.value) setDate(this.value); });
     $('reset').addEventListener('click', function () { S.setback = DEF.setback; S.cut = DEF.cut; S.mirror = false; S.raise = false; $('setback').value = DEF.setback; $('cut').value = DEF.cut; $('mirror').checked = false; $('raise').checked = false; updateHints(); schedule(false); scheduleAnalysis(); });
-    $('tabPlan').addEventListener('click', function () { setView('plan'); }); $('tab3d').addEventListener('click', function () { if (!r3 && !init3d()) { alert('3D view needs WebGL, which is not available here. The plan view still works.'); return; } setView('3d'); });
+    $('tabPlan').addEventListener('click', function () { setView('plan'); }); $('tab3d').addEventListener('click', function () { if (!r3 && !init3d()) { $('hud').textContent = '3D view needs WebGL, which this browser is not offering. The plan view still works.'; return; } setView('3d'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-cam]'), function (b) { b.addEventListener('click', function () { camPreset(b.getAttribute('data-cam')); }); });
     var playing = false, last = 0;
     $('play').addEventListener('click', function () {
