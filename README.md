@@ -4,9 +4,10 @@ Open `index.html` in a browser. It is one self-contained file (vanilla JS and SV
 
 It tests whether the three lodged Reports and Consents (Reg 79 side and rear setbacks, Reg 80 garage wall on the boundary, Reg 81 daylight to No. 10's windows) still cover the house when it is moved on the lot, and whether Reg 74 (front setback) is triggered. Drag the house, use the arrow keys, or type an east/north offset in mm. The plan position (Rev 02, 14/10/26) is the lodged baseline.
 
-Two options sit alongside the move:
+Three options sit alongside the move:
 
 - **Extra site cut.** Lowers the house by a set amount, which takes that much off every wall height above natural ground level.
+- **Garage width.** Makes the garage narrower (external width 5,842 mm on the plans, up to 2,151 mm off). From the boundary side, the garage boundary wall moves off the boundary by that amount, so Reg 80 stops applying once it is more than 200 mm off and Reg 79 and Reg 81 are re-tested at the new distance. From the house side, the boundary wall stays put and nothing changes. The Summary tab shows the narrowing needed to clear each regulation. Only the garage moves. Internal width and door width are not on the plans and are not checked.
 - **Flip house.** Mirrors the whole house left to right so the garage and its boundary wall are on the east boundary. The east neighbour (No. 6B) is read from the sheet 1 survey, with 13 windows modelled, and both layouts are tested against No. 10 and No. 6B. Nothing lodged applies to the flipped layout, so anything that fails shows as needing a new R&C.
 
 Indicative only. Darebin decides the R&C, and the building surveyor and the builder confirm. It is not legal or surveying advice.

@@ -116,11 +116,14 @@ h4{margin:12px 0 4px;font-size:13px}
       <label>North (+) / south (&minus;) mm<input type="number" id="dy" step="1" value="0"></label>
       <label>Extra site cut: house lowered mm<input type="number" id="cut" step="10" value="0"></label>
       <button id="cut400" title="Lower the house 400 mm">Cut 400</button>
+      <label>Garage width reduced by mm<input type="number" id="gw" step="10" min="0" value="0"></label>
+      <label>Narrow the garage from<select id="gwfrom" title="Boundary side: the garage boundary wall moves off the boundary. House side: the boundary wall stays put and the inner wall moves."><option value="boundary">Boundary side</option><option value="inner">House side</option></select></label>
       <label>Arrow key step<select id="step"><option value="1">1 mm</option><option value="5">5 mm</option><option value="10" selected>10 mm</option><option value="50">50 mm</option><option value="100">100 mm</option></select></label>
       <div class="nudge" aria-label="Nudge buttons"><span></span><button data-n="up" aria-label="North">&uarr;</button><span></span><button data-n="left" aria-label="West">&larr;</button><button data-n="down" aria-label="South">&darr;</button><button data-n="right" aria-label="East">&rarr;</button></div>
       <button id="reset">Reset to plan position</button>
       <button id="flip" aria-pressed="false" title="Mirror the whole house left to right so the garage is on the east boundary">Flip house: garage on east</button>
     </div>
+    <div class="small" id="gwinfo"></div>
     <div class="views"><span class="hint">View:</span> <button data-v="house">House</button><button data-v="windows">No. 10 windows</button><button data-v="windowsE">No. 6B windows</button><button data-v="lot">Whole lot</button> <span class="hint">Shift + arrow = 10 x step</span></div>
     <h4>Live setbacks (mm, measured parallel to the side boundaries, as the plan prints them)</h4>
     <div id="setbacks"></div>
@@ -155,7 +158,7 @@ var VPP = /*__VPP__*/;
 var E = Engine;
 var cfg = E.buildConfig(PLAN);
 var defaults = E.buildConfig(PLAN);
-var state = { dx: 0, dy: 0, cut: 0, flip: false, view: 'house', tab: 'summary', open: {}, typing: false };
+var state = { dx: 0, dy: 0, cut: 0, gw: 0, gwFrom: 'boundary', flip: false, view: 'house', tab: 'summary', open: {}, typing: false };
 var fmt = E.fmt;
 
 /* ---------- helpers ---------- */
@@ -190,10 +193,12 @@ var VIEWS = {
 };
 
 /* ---------- computing ---------- */
-var cur, base, cmp, eff, planBase;
+var cur, base, cmp, eff, planBase, plan0;
 function compute() {
-  eff = state.flip ? E.flipConfig(cfg) : cfg;                         // the house as laid out now (mirrored when flipped)
-  base = E.evaluate(E.baselineConfig(eff), 0, 0, 0);                  // that layout at its plan position, lodged window classification
+  var narrowed = E.narrowGarage(cfg, state.gw, state.gwFrom);          // the garage made narrower, in the plan orientation
+  plan0 = state.flip ? E.flipConfig(cfg) : cfg;                       // the layout as lodged (garage at its plan width), mirrored when flipped
+  eff = state.flip ? E.flipConfig(narrowed) : narrowed;               // the house as laid out now (garage width and flip applied)
+  base = E.evaluate(E.baselineConfig(plan0), 0, 0, 0);                // that layout at its plan position, lodged window classification
   cur = E.evaluate(eff, state.dx, state.dy, state.cut);
   cmp = E.compare(eff, cur, base, { noBaseline: state.flip });        // flipped: no lodged R&C applies, so failures are all new
   planBase = state.flip ? E.evaluate(E.baselineConfig(cfg), 0, 0, 0) : base;   // the lodged plan layout, for the side-by-side table
@@ -262,13 +267,21 @@ function drawPlan() {
   txt(n6.ground_wall.pts[0][0] + 420, n6.ground_wall.pts[0][1] - 520, 'No. 6B', { fill: '#4b5563', bold: true });
   // house group
   var gH = S('g', { id: 'gHouse', transform: 'translate(' + state.dx + ',' + (-state.dy) + ')', style: 'cursor:grab' }, svg);
+  var narrowedNow = eff.garage && eff.garage.reduction > 0;
+  if (narrowedNow) {   // where the garage was on the plans, as a dashed outline
+    var g0 = plan0.pieces.filter(function (p) { return p.kind === 'garage'; })[0];
+    S('polygon', { points: pts(g0.poly), fill: 'none', stroke: '#8a96a3', 'stroke-width': sw(1.2), 'stroke-dasharray': sw(5) + ' ' + sw(4), 'stroke-linejoin': 'round' }, gH);
+  }
   eff.pieces.forEach(function (p) {
     var f = { garage: 'url(#hatch)', house: '#d4dde8', porch: '#e2e9f1', outdoor: '#edf1f5', first: 'rgba(125,90,200,.10)', pier: '#7b8794' }[p.kind] || '#ddd';
     var st = p.kind === 'first' ? '#6b4fb3' : (p.kind === 'outdoor' ? '#8a96a3' : '#34495e');
     S('polygon', { points: pts(p.poly), fill: f, stroke: st, 'stroke-width': sw(p.kind === 'first' ? 1.8 : 1.2), 'stroke-dasharray': p.kind === 'first' ? sw(6) + ' ' + sw(4) : (p.kind === 'outdoor' ? sw(4) + ' ' + sw(3) : null), 'stroke-linejoin': 'round' }, gH);
   });
   var fx = function (x) { return state.flip ? eff.mirrorSum - x : x; };   // plan-orientation x to where it sits now
-  txt(fx(2990), 14500, 'Garage', { fill: '#34495e', halo: false, anchor: 'middle' }, gH);
+  var gpc = eff.pieces.filter(function (p) { return p.kind === 'garage'; })[0], gxs = gpc.poly.map(function (q) { return q[0]; });
+  var gcx = (Math.min.apply(null, gxs) + Math.max.apply(null, gxs)) / 2;
+  txt(gcx, 14500, 'Garage', { fill: '#34495e', halo: false, anchor: 'middle' }, gH);
+  if (narrowedNow) txt(gcx, 13700, fmt(eff.garage.widthAfter) + ' wide (was ' + fmt(eff.garage.widthBefore) + ')', { fill: '#34495e', halo: false, anchor: 'middle', fs: 10 * u }, gH);
   txt(fx(6500), 21500, 'House', { fill: '#34495e', halo: false, fs: 14 * u, anchor: 'middle' }, gH);
   txt(fx(5200), 28000, 'First floor (dashed)', { fill: '#4b3a8c', halo: false, anchor: 'middle' }, gH);
   var sm = segStatusMap();
@@ -382,6 +395,23 @@ function layoutTable() {
   });
   return h + '</table><p class="small">The plan layout column is what the lodged R&amp;Cs were prepared for (No. 10 side). The flipped column is what would need a new R&amp;C, and it is assessed against No. 6B on the east and No. 10 on the west.</p>';
 }
+function garageTable() {
+  var g = eff.garage, from = state.gwFrom, within = cfg.th.wall_within;
+  var nn = E.narrowNeeded(cfg, state.dx, state.dy, state.cut, from, state.flip);
+  var h = '<h4>Garage width needed to clear each regulation (' + (from === 'inner' ? 'narrowing from the house side' : 'narrowing from the boundary side') + ', house where it is now)</h4>' +
+    '<table><tr><th>Regulation</th><th class="n">Narrower by</th><th class="n">External width then</th><th>Note</th></tr>';
+  ['74', '79', '80', '81'].forEach(function (r) {
+    var v = nn[r], note;
+    if (v === 0) note = 'Every check in this regulation already meets the rule at the plan width.';
+    else if (v === null) note = from === 'inner' ? 'The boundary wall stays where it is, so narrowing from this side changes nothing here.' : 'Still short after narrowing the full ' + fmt(g.max_reduction_mm) + ' mm.';
+    else {
+      note = v > g.reduction ? fmt(v - g.reduction) + ' mm more than the current setting.' : 'Met at the current setting.';
+      if (r === '80') note += ' The wall is then more than ' + fmt(within) + ' mm off the boundary, so Reg 80 stops applying to it and Reg 79 does.';
+    }
+    h += '<tr><td>Reg ' + r + '</td><td class="n">' + (v === 0 ? 'none needed' : v === null ? 'not by narrowing' : fmt(v) + ' mm') + '</td><td class="n">' + (v ? fmt(g.widthBefore - v) + ' mm' : '–') + '</td><td class="small">' + esc(note) + '</td></tr>';
+  });
+  return h + '</table><p class="small">Only the garage moves. The porch, blade pier, first floor and the rest of the ground floor stay where the plans put them, and the range stops at ' + fmt(g.max_reduction_mm) + ' mm, where the garage wall meets the ground floor wall behind it. Internal width, door width and whether a narrower garage still works as a parking space are not on the plans and are not checked here.</p>';
+}
 function renderSummary() {
   var cls = cmp.verdict, head, sub;
   if (state.flip) {
@@ -395,6 +425,7 @@ function renderSummary() {
   var moved = state.dx !== 0 || state.dy !== 0;
   h += '<p>' + (moved ? 'House moved <b>' + fmt(Math.abs(state.dx)) + ' mm ' + (state.dx >= 0 ? 'east' : 'west') + '</b> and <b>' + fmt(Math.abs(state.dy)) + ' mm ' + (state.dy >= 0 ? 'north' : 'south') + '</b> from ' + (state.flip ? 'the flipped plan position.' : 'the plan position.') : (state.flip ? 'House is at the flipped plan position (the Rev 02 plan mirrored left to right).' : 'House is at the plan position (Rev 02 siting, used as the lodged baseline).')) + '</p>';
   if (cur.cut) h += '<p>Extra site cut: house lowered <b>' + fmt(cur.cut) + ' mm</b>. Every wall height above natural ground level is ' + fmt(cur.cut) + ' mm less than the plans.</p>';
+  if (eff.garage && eff.garage.reduction) h += '<p>Garage narrowed by <b>' + fmt(eff.garage.reduction) + ' mm</b> ' + (eff.garage.from === 'inner' ? 'from the house side, so its boundary wall stays on the boundary.' : 'from the boundary side, so its wall now sits ' + fmt(eff.garage.reduction) + ' mm off the boundary.') + ' External width ' + fmt(eff.garage.widthAfter) + ' mm (plans: ' + fmt(eff.garage.widthBefore) + ' mm).</p>';
   if (cur.warnings.length) h += '<div class="warn">' + cur.warnings.map(esc).join('<br>') + '</div>';
   if (nEdit) h += '<div class="warn" style="background:#f1ecfd;color:#3b2a85;border-color:#cdbff2">' + nEdit + ' input' + (nEdit > 1 ? 's' : '') + ' edited from the plan values or the regulation text. Results use your values. See Inputs.</div>';
   h += '<table><tr><th>Regulation</th><th>Status</th><th>What drives it</th></tr>';
@@ -415,6 +446,7 @@ function renderSummary() {
     h += '<tr><td>Reg ' + r + '</td><td class="n">' + (v === 0 ? 'none needed' : v === null ? 'not by cutting alone' : fmt(v) + ' mm') + '</td><td class="small">' + (v === 0 ? 'Every check in this regulation already meets the rule.' : v === null ? 'Still short after a 3,000 mm cut.' : (v > cur.cut ? fmt(v - cur.cut) + ' mm more than the current setting.' : 'Met at the current setting.')) + '</td></tr>';
   });
   h += '</table><p class="small">A cut only lowers heights. It does not change setbacks, so a wall on the boundary stays on it. Wall height is measured from the natural ground level at the base of the wall (Reg 5(1) &ldquo;height&rdquo;, see Rules and sources). Retaining walls, floor and garage levels, drainage and site works cost are not checked here.</p>';
+  h += garageTable();
   h += '<p class="small">Not assessed here: Reg 79A (No. 10 has roof solar; Standard A5-2 in cl 54.05-2 text not supplied) and the other Reg 82–84 provisions, including overlooking. Flipping changes which neighbour the upper floor windows face, so ask the surveyor to re-check overlooking. See Assumptions.</p>';
   var text = E.briefText(eff, cur, base, cmp, PLAN);
   h += '<h4>Text for Brandon</h4><textarea id="brief" readonly>' + esc(text) + '</textarea><p><button class="primary" id="copy">Copy to clipboard</button> <span class="small" id="copied"></span></p>';
@@ -548,6 +580,7 @@ function renderNotes() {
     ['No. 10 windows', 'Positions are scaled from the survey on sheet 1 (about 100 mm). The survey annotates both HABITABLE. Window 1 is set to non-habitable on your instruction, and window 2 stays habitable. The lodged baseline keeps window 1 as habitable, so its Reg 81 items show as “No longer required” while window 2 still counts. No document has confirmed the change, so the Reg 81 position depends on it. Use the habitable tick in Inputs to test either way.'],
     ['The 9 m benchmark', 'Table A2-1 gives 6 m here (the lesser of the neighbours’ front-wall setback, 8.6 m, and 6 m). The 9 m figure is not in Table A2-1. The plans print 9,537 (front setback) and 9,000 (first floor projection setback). The HCTZ2 schedule text was not supplied, so Reg 74(1) is not applied. Enter it in Inputs when you have it.'],
     ['Extra site cut', 'The cut box lowers the house, and takes that many millimetres off every wall height above natural ground level. Reg 5(1) measures a wall\u2019s height from the natural ground level at the base of the wall, and that level does not move when the house is cut down. It changes heights only. It does not check the boundary retaining wall, floor, garage and driveway levels, stormwater, Darebin or engineering sign-off, or the site works cost. The cut is assumed to be taken under the whole house, so the first floor comes down by the same amount. The earlier 501625 PWC named a site cut as a fallback if the garage wall R&C were refused: worth asking whether that still applies to 503180.'],
+    ['Garage width', 'The garage-width box narrows the garage only. The width it works from is the external east to west dimension traced from sheet 1: 5,842 mm, from the boundary to the ground floor wall behind the garage. Boundary side moves the garage boundary wall (and the boundary end of its front wall) off the boundary by the amount entered, so its setback becomes that amount plus any move of the house. A wall within 200 mm of the boundary still counts as on the boundary for Reg 80. House side keeps the boundary wall where it is and pulls the inner wall towards it, so no setback changes, and the strip released is treated as ground floor. The porch, blade pier, first floor and the rest of the ground floor stay where the plans put them, and the range stops at 2,151 mm, where the garage wall would meet the ground floor wall behind it. The garage wall keeps its heights from the plans and is assumed to have no eave or gutter overhang. Internal width, door width and parking dimensions are not on the plans and are not checked.'],
     ['Wall heights', 'Heights are the printed figures from NGL on sheets 6 and 7. They are fixed to the wall, not re-read from the ground as you move the house. Where only the two ends are printed (first floor walls), the average is the mean of the two (assumed).'],
     ['First floor outline', 'East and west faces use the printed first floor setbacks (1,930 and 2,160). Front and rear faces are scaled from sheet 5 aligned to the garage on sheet 4 (about 100 mm).'],
     ['Light court (Reg 81(1))', 'The regulation gives an area (3 m²) and a minimum dimension (1 m) but no length. The tool uses the length of the opposite wall as the court length. Override it per window in Inputs.'],
@@ -570,7 +603,7 @@ function render(opts) {
   opts = opts || {};
   compute();
   drawPlan(); renderSetbacks(); renderStrip(); renderLegend();
-  $('#dx').value = state.dx; $('#dy').value = state.dy; $('#cut').value = state.cut;
+  $('#dx').value = state.dx; $('#dy').value = state.dy; $('#cut').value = state.cut; $('#gw').value = eff.garage.reduction; $('#gwfrom').value = state.gwFrom; renderGarageInfo();
   $$('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === state.tab ? 'true' : 'false'); });
   ['summary', 'checks', 'inputs', 'rules', 'notes'].forEach(function (t) { $('#p-' + t).hidden = state.tab !== t; });
   $$('.views button').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-v') === state.view); });
@@ -582,6 +615,11 @@ function render(opts) {
   if (state.tab === 'inputs' && !opts.keepInputs) renderInputs();
   if (state.tab === 'rules' && !$('#p-rules').firstChild) renderRules();
   if (state.tab === 'notes' && !$('#p-notes').firstChild) renderNotes();
+}
+function renderGarageInfo() {
+  var g = eff.garage, el = $('#gwinfo');
+  if (!g.reduction) { el.textContent = 'Garage at the plan width: ' + fmt(g.widthBefore) + ' mm external (traced from sheet 1). Enter a reduction, up to ' + fmt(g.max_reduction_mm) + ' mm.'; return; }
+  el.textContent = 'Garage external width ' + fmt(g.widthAfter) + ' mm (plans ' + fmt(g.widthBefore) + ' mm), ' + (g.from === 'inner' ? 'narrowed from the house side: the boundary wall has not moved.' : 'narrowed from the boundary side: the wall is ' + fmt(g.reduction) + ' mm off the boundary' + (g.reduction <= cfg.th.wall_within ? ', which still counts as on the boundary for Reg 80 (within ' + fmt(cfg.th.wall_within) + ' mm).' : '.'));
 }
 function schedule() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; render(); }); }
 function move(dx, dy) { state.dx = Math.round(dx); state.dy = Math.round(dy); schedule(); }
@@ -615,9 +653,12 @@ $$('.nudge button').forEach(function (b) { b.addEventListener('click', function 
 $('#dx').addEventListener('input', function () { var v = Number(this.value); if (isFinite(v)) { state.dx = Math.round(v); compute(); drawPlan(); renderSetbacks(); renderStrip(); refreshPanel(); } });
 $('#dy').addEventListener('input', function () { var v = Number(this.value); if (isFinite(v)) { state.dy = Math.round(v); compute(); drawPlan(); renderSetbacks(); renderStrip(); refreshPanel(); } });
 function refreshPanel() { if (state.tab === 'summary') renderSummary(); if (state.tab === 'checks') renderChecks(); }
-$('#reset').addEventListener('click', function () { state.dx = 0; state.dy = 0; state.cut = 0; render(); });
+$('#reset').addEventListener('click', function () { state.dx = 0; state.dy = 0; state.cut = 0; state.gw = 0; state.gwFrom = 'boundary'; render(); });
 $('#cut').addEventListener('input', function () { var v = Number(this.value); if (isFinite(v)) { state.cut = Math.round(v); compute(); drawPlan(); renderSetbacks(); renderStrip(); refreshPanel(); } });
 $('#cut400').addEventListener('click', function () { state.cut = 400; render(); });
+$('#gw').addEventListener('input', function () { var v = Number(this.value); if (isFinite(v)) { state.gw = Math.max(0, Math.min(cfg.garage.max_reduction_mm, Math.round(v))); compute(); drawPlan(); renderSetbacks(); renderStrip(); renderGarageInfo(); refreshPanel(); } });
+$('#gw').addEventListener('change', function () { this.value = eff.garage.reduction; });
+$('#gwfrom').addEventListener('change', function () { state.gwFrom = this.value === 'inner' ? 'inner' : 'boundary'; render(); });
 $('#flip').addEventListener('click', function () { state.flip = !state.flip; state.dx = 0; state.dy = 0; render(); });
 $$('.views button').forEach(function (b) { b.addEventListener('click', function () { state.view = b.getAttribute('data-v'); render({ keepInputs: true }); }); });
 $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.tab = b.getAttribute('data-t'); render(); });

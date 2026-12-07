@@ -60,6 +60,7 @@
       }),
       windows: clone(plan.no10.windows).concat(clone(plan.no6b.windows)),
       flipped: false,
+      garage: { external_width_mm: plan.garage.external_width_mm.value, max_reduction_mm: plan.garage.max_reduction_mm.value, reduction: 0, from: 'boundary', widthBefore: plan.garage.external_width_mm.value, widthAfter: plan.garage.external_width_mm.value },
       eaves: { W: i.eaves.W.value, E: i.eaves.E.value, N: i.eaves.N.value, S: i.eaves.S.value },
       reg74: {
         schedule_mm: i.reg74.schedule_mm.value, override_mm: i.reg74.override_mm.value,
@@ -107,6 +108,54 @@
     c.flipped = true;
     c.mirrorSum = s0;
     return c;
+  }
+
+  /* ---------- garage width: the garage made narrower, in the plan orientation (apply before flipConfig) ----------
+     from 'boundary': the garage boundary wall moves off the boundary by the reduction, and the inner (house side) wall stays.
+     from 'inner': the boundary wall stays on the boundary and the inner wall moves towards it, so no setback changes and the
+     vacated strip becomes part of the ground floor. The porch, blade pier, first floor and everything else do not move. */
+  function narrowGarage(cfg, reduction, from) {
+    var c = clone(cfg), g = c.garage;
+    if (!g) return c;
+    var side = from === 'inner' ? 'inner' : 'boundary';
+    var d = Math.max(0, Math.min(g.max_reduction_mm, Math.round(Number(reduction) || 0)));
+    var w0 = g.external_width_mm, west = westX(cfg);
+    c.garage = { external_width_mm: w0, max_reduction_mm: g.max_reduction_mm, reduction: d, from: side, widthBefore: w0, widthAfter: w0 - d };
+    if (!d) return c;
+    var inner = west + w0;
+    var seg = function (id) { return c.segments.filter(function (s) { return s.id === id; })[0]; };
+    var piece = function (id) { return c.pieces.filter(function (p) { return p.id === id; })[0]; };
+    var move = function (p, from_x, to_x) { return p[0] === from_x ? [to_x, p[1]] : p; };
+    if (side === 'boundary') {
+      var wl = seg('g_garage_W'), fs = seg('g_garage_S');
+      wl.a = move(wl.a, west, west + d); wl.b = move(wl.b, west, west + d);
+      fs.a = move(fs.a, west, west + d);
+      var gp = piece('garage'); gp.poly = gp.poly.map(function (p) { return move(p, west, west + d); });
+    } else {
+      var fs2 = seg('g_garage_S');
+      fs2.b = move(fs2.b, inner, inner - d);
+      var gp2 = piece('garage'); gp2.poly = gp2.poly.map(function (p) { return move(p, inner, inner - d); });
+      var hg = piece('house_g'); hg.poly = hg.poly.map(function (p) { return move(p, inner, inner - d); });
+    }
+    return c;
+  }
+
+  /* Smallest garage narrowing (mm, whole mm, within the allowed range) at which no item of the regulation fails, at the given
+     position and cut. cfg is in the plan orientation; flip says whether the house is then mirrored. Narrowing only ever moves a
+     wall away from the boundary or further from a window, so each rule gets easier to meet and a binary search is enough.
+     Returns 0 if it already passes, or null if even the full range does not clear it. */
+  function narrowNeeded(cfg, dx, dy, cut, from, flip) {
+    var max = cfg.garage ? cfg.garage.max_reduction_mm : 0, out = {};
+    var build = function (d) { var n = narrowGarage(cfg, d, from); return flip ? flipConfig(n) : n; };
+    ['74', '79', '80', '81'].forEach(function (reg) {
+      var clear = function (d) { return !evaluate(build(d), dx, dy, cut).byReg[reg].some(function (i) { return i.fail; }); };
+      if (clear(0)) { out[reg] = 0; return; }
+      if (!clear(max)) { out[reg] = null; return; }
+      var lo = 0, hi = max;
+      while (hi - lo > 1) { var mid = Math.floor((lo + hi) / 2); if (clear(mid)) hi = mid; else lo = mid; }
+      out[reg] = hi;
+    });
+    return out;
   }
 
   /* ---------- geometry ---------- */
@@ -413,6 +462,9 @@
       ln('Layout: FLIPPED. The garage is on the east boundary next to No. 6B, and the house is mirrored. The lodged R&Cs were prepared for the plan layout against No. 10, so they are not relied on here. Any item below that fails needs a new R&C.');
       ln('');
     }
+    var gar = cfg.garage;
+    if (gar && gar.reduction) ln('Garage narrowed by ' + fmt(gar.reduction) + ' mm ' + (gar.from === 'inner' ? 'from the house side (the boundary wall stays on the boundary)' : 'from the boundary side (the boundary wall moves ' + fmt(gar.reduction) + ' mm off the boundary)') + ': external width ' + fmt(gar.widthAfter) + ' mm, down from ' + fmt(gar.widthBefore) + ' mm on the plans. The porch, blade pier, first floor and the rest of the ground floor are left where the plans put them. Internal width and door width are not on the plans.');
+    else if (gar) ln('Garage width as per the plans (' + fmt(gar.widthBefore) + ' mm external).');
     var moved = off.dx !== 0 || off.dy !== 0;
     var posName = cfg.flipped ? 'the flipped plan position' : 'the plan position';
     ln(cur.cut ? 'Extra site cut: house lowered ' + fmt(cur.cut) + ' mm, so every wall height above natural ground level is ' + fmt(cur.cut) + ' mm less than the plans (Reg 5(1) height definition). Retaining, floor levels and drainage are not checked here.' : 'No extra site cut.');
@@ -444,6 +496,6 @@
     return L.join('\n');
   }
 
-  return { THRESHOLDS: THRESHOLDS, STATUS_LABEL: STATUS_LABEL, RANK: RANK, thresholdDefaults: thresholdDefaults, buildConfig: buildConfig, baselineConfig: baselineConfig, flipConfig: flipConfig, evaluate: evaluate, compare: compare, cutNeeded: cutNeeded, briefText: briefText,
+  return { THRESHOLDS: THRESHOLDS, STATUS_LABEL: STATUS_LABEL, RANK: RANK, thresholdDefaults: thresholdDefaults, buildConfig: buildConfig, baselineConfig: baselineConfig, flipConfig: flipConfig, narrowGarage: narrowGarage, narrowNeeded: narrowNeeded, evaluate: evaluate, compare: compare, cutNeeded: cutNeeded, briefText: briefText,
     requiredA23: requiredA23, setbackOf: setbackOf, frontY: frontY, rearY: rearY, fmt: fmt, clone: clone };
 });

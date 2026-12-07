@@ -498,3 +498,155 @@ test('page has the flip button and the No. 6B survey data', () => {
   assert.ok(html.includes('No. 6B Powell Street'));
   assert.ok(html.includes('Flipped layout'));
 });
+
+/* ---------- garage width ---------- */
+const narrow = (d, from, c) => E.narrowGarage(c || full(), d, from);
+const failIds = res => res.items.filter(i => i.fail).map(i => i.id + ':' + Math.round(i.shortfall)).sort();
+const lodgedBase = () => E.evaluate(E.baselineConfig(full()), 0, 0, 0);
+
+test('garage width: plan width is 5,842 external, and a zero reduction changes nothing', () => {
+  const c = full(), n = E.narrowGarage(c, 0, 'boundary');
+  assert.equal(c.garage.external_width_mm, 5842);
+  assert.equal(n.garage.widthAfter, 5842);
+  assert.deepEqual(failIds(E.evaluate(n, 0, 0, 0)), failIds(E.evaluate(c, 0, 0, 0)));
+});
+
+test('garage width: narrowing from the boundary side moves the garage wall off the boundary by that amount', () => {
+  const r = E.evaluate(narrow(300, 'boundary'), 0, 0, 0);
+  near(r.segs.find(s => s.id === 'g_garage_W').setback, 300, 0.01);
+  near(r.setbacks.W.value, 300, 0.01);
+  near(r.segs.find(s => s.id === 'g_garage_S').a[0], 300, 0.01);
+  near(E.evaluate(narrow(300, 'boundary'), -100, 0, 0).setbacks.W.value, 200, 0.01);    // house moved 100 west: wall now 200 off
+  near(E.evaluate(narrow(300, 'boundary'), 100, 0, 0).setbacks.W.value, 400, 0.01);
+  const n = narrow(300, 'boundary');
+  assert.equal(n.garage.widthAfter, 5542);
+  assert.ok(n.pieces.find(p => p.id === 'garage').poly.every(q => q[0] >= 300));
+});
+
+test('garage width: Reg 80 stops applying once the wall is more than 200 mm off the boundary (200 still counts, 201 does not)', () => {
+  assert.equal(E.evaluate(narrow(200, 'boundary'), 0, 0, 0).r80.W.applies, true);
+  assert.equal(E.evaluate(narrow(201, 'boundary'), 0, 0, 0).r80.W.applies, false);
+  const a = find(E.evaluate(narrow(201, 'boundary'), 0, 0, 0), '80_W_avg');
+  assert.equal(a.applicable, false);
+  // within 200 mm the numbers are exactly the plan's
+  near(find(E.evaluate(narrow(150, 'boundary'), 0, 0, 0), '80_W_avg').actual, 3876, 0.5);
+});
+
+test('garage width: Reg 79 applies at the A2-3 distance once the wall is off the boundary, and clears at 1,237 mm', () => {
+  const r = E.evaluate(narrow(300, 'boundary'), 0, 0, 0), g = find(r, '79_g_garage_W');
+  assert.equal(g.applicable, true);
+  near(g.required, 1236.7, 0.05);
+  near(g.shortfall, 936.7, 0.05);
+  assert.equal(find(E.evaluate(narrow(1236, 'boundary'), 0, 0, 0), '79_g_garage_W').fail, true);
+  assert.equal(find(E.evaluate(narrow(1237, 'boundary'), 0, 0, 0), '79_g_garage_W').fail, false);
+  assert.equal(narrow(1237, 'boundary').garage.widthAfter, 4605);
+});
+
+test('garage width: No. 10 window 2 clears Reg 81 at 436 mm (lodged position is short by 436)', () => {
+  const k = id => find(E.evaluate(narrow(436, 'boundary'), 0, 0, 0), id);
+  const w2 = '81h_W2_g_garage_W';
+  near(find(E.evaluate(full(), 0, 0, 0), w2).shortfall, 436, 0.5);
+  assert.equal(k(w2).fail, false);
+  assert.equal(find(E.evaluate(narrow(435, 'boundary'), 0, 0, 0), w2).fail, true);
+});
+
+test('garage width: narrowing from the house side leaves every setback and every failing item as on the plans', () => {
+  const n = narrow(800, 'inner');
+  assert.equal(n.garage.widthAfter, 5042);
+  assert.deepEqual(failIds(E.evaluate(n, 0, 0, 0)), failIds(E.evaluate(full(), 0, 0, 0)));
+  near(E.evaluate(n, 0, 0, 0).setbacks.W.value, 0, 0.01);
+  const gp = n.pieces.find(p => p.id === 'garage').poly, hg = n.pieces.find(p => p.id === 'house_g').poly;
+  assert.ok(gp.some(q => q[0] === 5042) && !gp.some(q => q[0] === 5842));
+  assert.ok(hg.some(q => q[0] === 5042) && !hg.some(q => q[0] === 5842));
+  near(n.segments.find(s => s.id === 'g_garage_S').b[0], 5042, 0.01);
+});
+
+test('garage width: the reduction is clamped to 0 to 2,151 mm and rounded', () => {
+  assert.equal(narrow(5000, 'boundary').garage.reduction, 2151);
+  assert.equal(narrow(-50, 'boundary').garage.reduction, 0);
+  assert.equal(narrow('abc', 'boundary').garage.reduction, 0);
+  assert.equal(narrow(300.6, 'boundary').garage.reduction, 301);
+  assert.equal(narrow(100, 'sideways').garage.from, 'boundary');
+  near(E.evaluate(narrow(2151, 'boundary'), 0, 0, 0).segs.find(s => s.id === 'g_garage_W').setback, 2151, 0.01);
+});
+
+test('garage width: narrowing does not change the config it was given', () => {
+  const c = full(), before = JSON.stringify(c);
+  E.narrowGarage(c, 500, 'boundary'); E.narrowGarage(c, 500, 'inner');
+  assert.equal(JSON.stringify(c), before);
+});
+
+test('garage width: against the lodged position, 300 mm off the boundary ends Reg 80 and leaves Reg 79 no worse than lodged', () => {
+  const c = narrow(300, 'boundary'), cmp = E.compare(c, E.evaluate(c, 0, 0, 0), lodgedBase());
+  assert.equal(cmp.regs['80'].status, 'no_longer');
+  assert.equal(cmp.regs['79'].status, 'covered');
+  const g = cmp.items.find(i => i.id === '79_g_garage_W');
+  assert.equal(g.status, 'covered');
+  assert.ok(g.cur.shortfall < g.base.shortfall);
+  // the baseline stays the un-narrowed layout: narrowing is never "lodged"
+  near(g.base.shortfall, 1236.7, 0.05);
+});
+
+test('garage width: flipped layout, the garage wall sits on the east and narrowing takes it off the east boundary', () => {
+  const f = E.flipConfig(narrow(300, 'boundary')), r = E.evaluate(f, 0, 0, 0);
+  const s = r.segs.find(x => x.id === 'g_garage_W');
+  assert.equal(s.faces, 'E');
+  near(s.setback, 300, 0.01);
+  near(E.evaluate(f, -100, 0, 0).segs.find(x => x.id === 'g_garage_W').setback, 400, 0.01);   // moving west gives more room on the east
+  assert.equal(E.evaluate(E.flipConfig(narrow(201, 'boundary')), 0, 0, 0).r80.E.applies, false);
+  assert.equal(E.evaluate(E.flipConfig(narrow(200, 'boundary')), 0, 0, 0).r80.E.applies, true);
+  // same engine result as narrowing after the flip would give: mirrored geometry, same numbers
+  near(E.evaluate(E.flipConfig(narrow(1237, 'boundary')), 0, 0, 0).byReg['79'].filter(i => i.fail).length, 0, 0);
+});
+
+test('garage width needed: plan layout 74 none, 79 at 1,237, 80 at 201, 81 at 436', () => {
+  assert.deepEqual(E.narrowNeeded(full(), 0, 0, 0, 'boundary', false), { '74': 0, '79': 1237, '80': 201, '81': 436 });
+});
+
+test('garage width needed: flipped layout needs 1,237 for Reg 79 and 201 for Reg 80 against No. 6B, and nothing for 81 and 74', () => {
+  assert.deepEqual(E.narrowNeeded(full(), 0, 0, 0, 'boundary', true), { '74': 0, '79': 1237, '80': 201, '81': 0 });
+});
+
+test('garage width needed: from the house side nothing is cleared by narrowing', () => {
+  assert.deepEqual(E.narrowNeeded(full(), 0, 0, 0, 'inner', false), { '74': 0, '79': null, '80': null, '81': null });
+});
+
+test('garage width needed: a site cut and a house move change it as you would expect', () => {
+  const withCut = E.narrowNeeded(full(), 0, 0, 400, 'boundary', false);
+  assert.ok(withCut['79'] < 1237 && withCut['81'] < 436);                       // lower walls need less room
+  const moved = E.narrowNeeded(full(), 100, 0, 0, 'boundary', false);          // house 100 east: the wall starts 100 further in
+  assert.deepEqual(moved, { '74': 0, '79': 1137, '80': 101, '81': 336 });
+  // 300 east pushes the east walls inside their own limits, so narrowing the garage cannot clear Reg 79 alone
+  assert.equal(E.narrowNeeded(full(), 300, 0, 0, 'boundary', false)['79'], null);
+});
+
+test('garage width needed: each regulation, once cleared, stays cleared as the garage gets narrower (binary search is safe)', () => {
+  [false, true].forEach(flip => ['boundary', 'inner'].forEach(from => {
+    ['74', '79', '80', '81'].forEach(reg => {
+      let cleared = false;
+      for (let d = 0; d <= 2151; d += 7) {
+        const c = flip ? E.flipConfig(narrow(d, from)) : narrow(d, from);
+        const fail = E.evaluate(c, 0, 0, 0).byReg[reg].some(i => i.fail);
+        if (cleared) assert.equal(fail, false, 'reg ' + reg + ' failed again at ' + d + ' (' + from + ', flip ' + flip + ')');
+        if (!fail) cleared = true;
+      }
+    });
+  }));
+});
+
+test('garage width: clipboard text says what was narrowed and what was left alone', () => {
+  const c = narrow(300, 'boundary'), cur = E.evaluate(c, 0, 0, 0), cmp = E.compare(c, cur, lodgedBase());
+  const txt = E.briefText(c, cur, lodgedBase(), cmp, plan);
+  assert.ok(/Garage narrowed by 300 mm from the boundary side/.test(txt));
+  assert.ok(/external width 5,542 mm, down from 5,842 mm/.test(txt));
+  assert.ok(/Internal width and door width are not on the plans/.test(txt));
+  const plain = E.briefText(full(), E.evaluate(full(), 0, 0, 0), lodgedBase(), E.compare(full(), E.evaluate(full(), 0, 0, 0), lodgedBase()), plan);
+  assert.ok(/Garage width as per the plans \(5,842 mm external\)/.test(plain));
+});
+
+test('page has the garage width controls', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('id="gw"'));
+  assert.ok(html.includes('id="gwfrom"'));
+  assert.ok(html.includes('Garage width needed to clear each regulation'));
+});

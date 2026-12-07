@@ -167,6 +167,11 @@
        "floor_source": "Not on the plans: the first floor level of No. 6B is not dimensioned. Zero (the worst case, as if at ground level) is used until you enter the real floor level above the natural ground at the proposed wall. Reg 81(5) measures the wall height from that floor."}
     ]
   },
+  "garage": {
+    "external_width_mm": {"value": 5842, "source": "Sheet 1 outline, traced: the garage front wall runs from the west boundary (x 0) to x 5,842, where the ground floor wall behind it starts. Internal width and door width are not dimensioned on the plans provided.", "status": "traced"},
+    "max_reduction_mm": {"value": 2151, "source": "Limit used by the tool: the ground floor west wall behind the garage sits 2,151 off the boundary (sheet 1), so the garage cannot be narrowed from the boundary side by more than that without moving the rest of the house.", "status": "derived"},
+    "note": "Narrowing is applied to the garage only. The porch, the blade pier, the first floor and the rest of the ground floor stay where the plans put them."
+  },
   "inputs": {
     "eaves": {
       "W": {"value": 600, "source": "Sheets 6 and 7: 600 eave from frame", "status": "printed"},
