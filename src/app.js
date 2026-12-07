@@ -9,10 +9,12 @@
   // ---------------------------------------------------------------- state
   var DEF = { setback: P.front_setback, cut: P.cut_line, mirror: false, raise: false, baseline: 'existing' };
   var S = { setback: DEF.setback, cut: DEF.cut, mirror: false, raise: false, baseline: 'existing',
-            hour: 9, date: [2026, 9, 22], view: 'plan', showEx: true, showGhost: true };
+            hour: 9, date: [2026, 9, 22], view: 'plan', showEx: true, showGhost: true, showNew: true };
   var GBOX = { x0: -27, x1: 27, y0: -12, y1: 46 }, PPM = 12;
 
   function prmOf(s) { return { dS: s.setback - P.front_setback, mirror: s.mirror, ffl: s.cut + P.slab, raiseFences: s.raise, baseline: s.baseline }; }
+  // what the plan / 3D view draws: the option, or the site as it is today when the new build is switched off
+  function viewPrm() { return S.showNew ? prmOf(S) : { hideNew: true, dS: 0, mirror: false, ffl: DEF.cut + P.slab, raiseFences: false, baseline: 'existing' }; }
   var CONTRACT_PRM = function () { return prmOf({ setback: DEF.setback, cut: DEF.cut, mirror: false, raise: false, baseline: S.baseline }); };
 
   var storeCache = {};
@@ -133,7 +135,7 @@
     pctx.fillStyle = '#d9dfd4'; pctx.fillRect(0, 0, w, h);
     pctx.imageSmoothingEnabled = true;
     pctx.drawImage(G.cv, sx(GBOX.x0), sy(GBOX.y1), (GBOX.x1 - GBOX.x0) * view.k * dpr, (GBOX.y1 - GBOX.y0) * view.k * dpr);
-    var prm = prmOf(S), stores = getStores(prm);
+    var prm = prmOf(S), stores = getStores(viewPrm()), hidden = !S.showNew;
     // neighbours
     SC.no10.concat(SC.no6b).forEach(function (o) {
       if (o.kind === 'shed') { ppoly(o.poly, '#d8d2c4', '#8b8576', 1); return; }
@@ -141,11 +143,14 @@
     });
     SC.no10.concat(SC.no6b).forEach(function (o) { if (o.kind === 'house' && !o.flat) { var r = EN.ridgeOf(o.poly, o.axis, o.hip); pline(r[0], r[1], 'rgba(90,84,70,.7)', 1); } });
     // existing house (dashed)
-    if (S.showEx && S.baseline === 'existing') SC.ex8.forEach(function (o) { ppoly(o.poly, null, '#d97a00', 1.4, [5, 4]); });
+    if (hidden) {
+      SC.ex8.forEach(function (o) { ppoly(o.poly, '#e3cfae', '#a8610f', 1.6); });
+      SC.ex8.forEach(function (o) { var r = EN.ridgeOf(o.poly, o.axis, o.hip); pline(r[0], r[1], 'rgba(120,70,10,.8)', 1.2); });
+    } else if (S.showEx && S.baseline === 'existing') SC.ex8.forEach(function (o) { ppoly(o.poly, null, '#d97a00', 1.4, [5, 4]); });
     // contract ghost
-    var hp = housePolys(prm), cp = housePolys(CONTRACT_PRM());
+    var hp = hidden ? [] : housePolys(prm), cp = housePolys(CONTRACT_PRM());
     var moved = JSON.stringify(prm) !== JSON.stringify(CONTRACT_PRM());
-    if (S.showGhost && moved) cp.forEach(function (o) { ppoly(o.poly, null, '#1f4b9c', 1.2, [3, 4]); });
+    if (!hidden && S.showGhost && moved) cp.forEach(function (o) { ppoly(o.poly, null, '#1f4b9c', 1.2, [3, 4]); });
     // proposed
     var order = { garage: 0, porch: 0, alfresco: 0, twostorey: 1 };
     hp.sort(function (a, b) { return order[a.kind] - order[b.kind]; }).forEach(function (o) {
@@ -157,7 +162,8 @@
     SC.windows.forEach(function (wi) { var l = winLit(wi, S.hour, stores); pline(wi.a, wi.b, litColor(l), 4); });
     // labels
     ptext('No.10', -10.8, 12.8, 13, '#44402f', true); ptext('No.6B', 20.5, 15.5, 13, '#44402f', true); ptext('No.6A', 20.5, 26.5, 12, '#6b6658', true);
-    ptext('Lot 1 (#8) – new build', 6.1, 45, 12, '#1f2a44', true);
+    ptext(hidden ? 'Lot 1 (#8) – existing house (new build hidden)' : 'Lot 1 (#8) – new build', 6.1, 45, 12, hidden ? '#8a4f0a' : '#1f2a44', true);
+    if (hidden) ptext('No.8 existing', 6.2, 20, 12, '#6b3d06', true);
     ptext('No.10 RPOS 125 m²', -10.7, 36.5, 12, '#18813f', true); ptext('POWELL STREET', 6, -8.2, 13, '#556', true);
     ptext('N', 24.4, 44.4, 14, '#222', true);
     // north arrow
@@ -178,15 +184,15 @@
 
   var hudKey = '', hudVal = null;
   function rposNow(stores) {     // same sampling as the table, at the slider time
-    var k = JSON.stringify([prmOf(S), S.date, S.hour.toFixed(3)]);
-    if (k !== hudKey) { hudKey = k; hudVal = model.rposHourly(SC.rpos10, S.date, [S.hour], prmOf(S), stores, 0.25)[0]; }
+    var k = JSON.stringify([viewPrm(), S.date, S.hour.toFixed(3)]);
+    if (k !== hudKey) { hudKey = k; hudVal = model.rposHourly(SC.rpos10, S.date, [S.hour], viewPrm(), stores, 0.25)[0]; }
     return hudVal;
   }
   function updateHud(stores) {
     var s = sunNow(), r = rposNow(stores);
     var t = '<b>' + dateLabel() + ' · ' + fmtTime(S.hour) + '</b> &nbsp;';
     t += s.alt > 0 ? 'Sun ' + Math.round(s.alt) + '° high, from ' + Math.round(s.az) + '° (' + compass(s.az) + ')' : 'Sun is below the horizon';
-    if (s.alt > 0) t += '<br>No.10 RPOS now: <b>' + f2(r.added) + ' m²</b> extra shade' + (r.relieved > 0.05 ? ', <b>' + f2(r.relieved) + ' m²</b> sun gained' : '') + ' · ' + Math.round(r.unshadedPct) + '% in sun after the build';
+    if (s.alt > 0 && !S.showNew) t += '<br><b>Site as it is today (new build hidden)</b> · No.10 RPOS ' + Math.round(r.unshadedPct) + '% in sun'; else if (s.alt > 0) t += '<br>No.10 RPOS now: <b>' + f2(r.added) + ' m²</b> extra shade' + (r.relieved > 0.05 ? ', <b>' + f2(r.relieved) + ' m²</b> sun gained' : '') + ' · ' + Math.round(r.unshadedPct) + '% in sun after the build';
     $('hud').innerHTML = t;
     $('sunLbl').textContent = s.alt > 0 ? 'sun ' + Math.round(s.alt) + '° high · from ' + Math.round(s.az) + '° ' + compass(s.az) : 'sun below horizon';
   }
@@ -268,11 +274,16 @@
   }
   function rebuild3d() {
     if (!r3) return;
-    var prm = prmOf(S), st = getStores(prm);
+    var st = getStores(viewPrm());
     ['fence', 'house', 'ex'].forEach(function (k) { if (g3[k]) { scn.remove(g3[k]); g3[k].geometry.dispose(); g3[k] = null; } });
     g3.fence = new THREE.Mesh(triGeo(st.fenceTris, function () { return hex(0x8a7554); }), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); g3.fence.castShadow = g3.fence.receiveShadow = true; scn.add(g3.fence);
-    g3.house = new THREE.Mesh(triGeo(st.houseTris, function (ny) { return ny > 0.25 ? hex(0x315f9f) : hex(0xf2f5fa); }), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); g3.house.castShadow = g3.house.receiveShadow = true; scn.add(g3.house);
-    if (S.showEx && S.baseline === 'existing') {
+    if (S.showNew) {
+      g3.house = new THREE.Mesh(triGeo(st.houseTris, function (ny) { return ny > 0.25 ? hex(0x315f9f) : hex(0xf2f5fa); }), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); g3.house.castShadow = g3.house.receiveShadow = true; scn.add(g3.house);
+    }
+    if (!S.showNew) {
+      g3.ex = new THREE.Mesh(triGeo(st.existingTris, function (ny) { return ny > 0.25 ? hex(0xc08a62) : hex(0xf0e6d6); }), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+      g3.ex.castShadow = g3.ex.receiveShadow = true; scn.add(g3.ex);
+    } else if (S.showEx && S.baseline === 'existing') {
       var eg = triGeo(st.existingTris, function () { return hex(0xd97a00); });
       g3.ex = new THREE.LineSegments(new THREE.EdgesGeometry(eg, 20), new THREE.LineBasicMaterial({ color: 0xd97a00 })); scn.add(g3.ex);
     }
@@ -292,7 +303,7 @@
     fastMode = !!fast; if (dirty) return; dirty = true;
     requestAnimationFrame(function () {
       dirty = false;
-      var prm = prmOf(S), st = getStores(prm);
+      var st = getStores(viewPrm());
       raster = model.shadowRaster(GBOX, fastMode ? 0.5 : 0.25, S.hour, S.date, st);
       paintGround(); if (r3) rebuild3d(); draw();
       if (fastMode) { clearTimeout(refineT); refineT = setTimeout(function () { schedule(false); }, 260); }
@@ -318,6 +329,7 @@
     var bl = S.baseline === 'existing' ? 'the existing house' : 'a vacant lot';
     var cmax = 0, cH = 9; c.rpos.forEach(function (r) { if (r.added > cmax) { cmax = r.added; cH = r.hour; } });
     var tot = o.rpos[0].total, h = '';
+    if (!S.showNew) h += '<p class="warn">The new build is hidden in the plan and 3D view. The tables below still describe your option.</p>';
     h += '<p><b>' + (maxAdd < 0.05 ? 'No extra shadow lands on No.10’s RPOS' : 'Up to ' + f2(maxAdd) + ' m² of extra shadow lands on No.10’s RPOS (' + (100 * maxAdd / tot).toFixed(1) + '% of ' + f1(tot) + ' m²), at ' + fmtTime(maxH)) + '</b> compared with ' + bl + (same ? '' : ' – the contract design gives ' + (cmax < 0.05 ? 'none' : 'up to ' + f2(cmax) + ' m² at ' + fmtTime(cH))) + '.</p>';
     if (!isTestDate()) h += '<p class="mut">The 40 m² / 75% test is written for 22 September, so the pass/fail column is switched off for other dates. The shadow areas and sun-hours still apply.</p>'; else h += anyBad ? '<p class="bad">Some hours fall below the 40 m² / 75% test and the new build adds shadow in them. Worth raising with the builder or building surveyor.</p>'
                 : '<p class="ok">Every hour 9am–3pm keeps a sunny parcel of at least 40 m², 3 m wide in every direction, on No.10’s RPOS.</p>';
@@ -379,6 +391,11 @@
     $('mirror').addEventListener('change', function () { S.mirror = this.checked; updateHints(); schedule(false); scheduleAnalysis(); });
     $('raise').addEventListener('change', function () { S.raise = this.checked; schedule(false); scheduleAnalysis(); });
     $('baseSel').addEventListener('change', function () { S.baseline = this.value; anaKey = ''; schedule(false); scheduleAnalysis(); renderTrust(); });
+    $('showNew').addEventListener('change', function () {
+      S.showNew = this.checked; $('showEx').disabled = $('showGhost').disabled = !S.showNew;
+      Array.prototype.forEach.call(document.querySelectorAll('#legend [data-new]'), function (d) { d.style.display = S.showNew ? '' : 'none'; });
+      schedule(false); renderResults();
+    });
     $('showEx').addEventListener('change', function () { S.showEx = this.checked; schedule(false); }); $('showGhost').addEventListener('change', function () { S.showGhost = this.checked; draw(); });
     $('time').addEventListener('input', function () { S.hour = Math.round(+this.value * 12) / 12; $('timeLbl').textContent = fmtTime(S.hour); schedule(true); });
     $('dateSel').addEventListener('change', function () { if (this.value === 'custom') { $('dateCustom').style.display = ''; $('dateCustom').value = S.date[0] + '-' + ('0' + S.date[1]).slice(-2) + '-' + ('0' + S.date[2]).slice(-2); } else { $('dateCustom').style.display = 'none'; setDate(this.value); } });
@@ -407,7 +424,7 @@
     var out = document.createElement('canvas'), pad = 74; out.width = src.width; out.height = src.height + pad; var c = out.getContext('2d');
     c.fillStyle = '#fff'; c.fillRect(0, 0, out.width, out.height); c.drawImage(src, 0, pad); c.fillStyle = '#1d2430'; c.font = '600 22px system-ui,sans-serif';
     c.fillText('Lot 1 (#8) Powell St, Reservoir – ' + dateLabel() + ', ' + fmtTime(S.hour) + ' AEST', 14, 28); c.font = '15px system-ui,sans-serif'; c.fillStyle = '#444';
-    c.fillText('Front setback ' + f2(S.setback) + ' m · site cut RL ' + f2(S.cut) + ' (FFL ' + f2(S.cut + P.slab) + ') · ' + (S.mirror ? 'flipped' : 'contract orientation') + ' · red = extra shadow vs ' + (S.baseline === 'existing' ? 'existing house' : 'vacant lot') + ' · indicative only', 14, 54);
+    if (!S.showNew) c.fillText('Site as it is today, new build hidden · indicative only', 14, 54); else c.fillText('Front setback ' + f2(S.setback) + ' m · site cut RL ' + f2(S.cut) + ' (FFL ' + f2(S.cut + P.slab) + ') · ' + (S.mirror ? 'flipped' : 'contract orientation') + ' · red = extra shadow vs ' + (S.baseline === 'existing' ? 'existing house' : 'vacant lot') + ' · indicative only', 14, 54);
     $('snapImg').src = out.toDataURL('image/png'); $('modal').style.display = 'flex';
   }
 

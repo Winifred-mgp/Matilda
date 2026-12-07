@@ -84,6 +84,7 @@ details li{margin:3px 0}
           <button class="btn" data-cam="top">Top</button>
         </span>
         <span style="flex:1"></span>
+        <label class="chk" style="margin:0"><input type="checkbox" id="showNew" checked> <b>show new build</b></label>
         <label class="chk" style="margin:0"><input type="checkbox" id="showEx" checked> show existing house</label>
         <label class="chk" style="margin:0"><input type="checkbox" id="showGhost" checked> show contract position</label>
       </div>
@@ -93,8 +94,8 @@ details li{margin:3px 0}
         <div class="hud" id="hud"></div>
         <div class="legend" id="legend">
           <div><i style="background:#8a93a6"></i>shadow that is there now</div>
-          <div><i style="background:#e8452c"></i>extra shadow from new build</div>
-          <div><i style="background:#2f9e63"></i>sun gained (existing house gone)</div>
+          <div data-new><i style="background:#e8452c"></i>extra shadow from new build</div>
+          <div data-new><i style="background:#2f9e63"></i>sun gained (existing house gone)</div>
           <div><i style="background:#f3b21a"></i>window in sun &nbsp;<i style="background:#3b5b7a"></i>in shade</div>
         </div>
         <div class="note3d" id="note3d" style="display:none">drag to orbit &middot; scroll to zoom &middot; right-drag to pan</div>

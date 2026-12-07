@@ -310,6 +310,10 @@
   /** Build the occluder stores for a scenario */
   Model.prototype.stores = function (prm) {
     var nb = this.neighbourMesh.t;
+    if (prm.hideNew) {            // the site as it is today: existing house, neighbours, existing fences
+      var cur = nb.concat(this.fenceMesh(false).t).concat(this.existingMesh.t), one = new TriStore(cur);
+      return { base: one, prop: one, baseTris: cur, propTris: cur, houseTris: [], nbTris: nb, fenceTris: this.fenceMesh(false).t, existingTris: this.existingMesh.t };
+    }
     var base = nb.concat(this.fenceMesh(false).t);
     if (prm.baseline !== 'vacant') base = base.concat(this.existingMesh.t);
     var prop = nb.concat(this.fenceMesh(!!prm.raiseFences).t).concat(this.proposedMesh(prm).t);
