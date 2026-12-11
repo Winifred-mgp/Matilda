@@ -897,6 +897,14 @@ function layoutTable() {
   });
   return h + '</table><p class="small">The plan layout column is what the lodged R&amp;Cs were prepared for (No. 10 side). The flipped column is what would need a new R&amp;C, and it is assessed against No. 6B on the east and No. 10 on the west.</p>';
 }
+function reg74Line() {
+  var b = cur.reg74, its = cur.byReg['74'].filter(function (i) { return i.applicable; });
+  if (b.benchmark == null || !its.length) return '<br>No benchmark derived, so Reg 74 is not tested. See Inputs.';
+  var nearest = Math.min.apply(null, its.map(function (i) { return i.actual; }));
+  var line = '<br>Tested against ' + fmt(b.benchmark) + ' mm (' + esc(b.source) + '). Nearest front element is ' + fmt(nearest) + ' mm back, so it passes by ' + fmt(nearest - b.benchmark) + ' mm.';
+  if (/^Table A2-1/.test(b.source)) line += ' The HCTZ2 schedule figure is not loaded: if it sets a street setback of more than ' + fmt(nearest) + ' mm, Reg 74 would fail.';
+  return line;
+}
 function garageTable() {
   var g = eff.garage, from = state.gwFrom, within = cfg.th.wall_within;
   var nn = E.narrowNeeded(cfg, state.dx, state.dy, state.cut, from, state.flip);
@@ -937,7 +945,7 @@ function renderSummary() {
     var ch = R.items.filter(function (x) { return x.status !== 'not_required'; });
     ch.sort(function (a, b) { return E.RANK[b.status] - E.RANK[a.status]; });
     h += '<tr><td><b>' + names[r] + '</b><div class="small">' + (state.flip ? 'none lodged for this layout' : (R.lodged ? 'lodged' : 'not lodged (builder: not required)')) + '</div></td><td>' + pill(R.status) + '</td><td class="small">' +
-      (ch.length ? ch.slice(0, 4).map(function (x) { return esc(x.label) + ' – ' + esc(statusLabel(x.status)); }).join('<br>') + (ch.length > 4 ? '<br>and ' + (ch.length - 4) + ' more (see Checks)' : '') : 'Nothing to report.') + '</td></tr>';
+      (ch.length ? ch.slice(0, 4).map(function (x) { return esc(x.label) + ' – ' + esc(statusLabel(x.status)); }).join('<br>') + (ch.length > 4 ? '<br>and ' + (ch.length - 4) + ' more (see Checks)' : '') : 'Nothing to report.') + (r === '74' ? reg74Line() : '') + '</td></tr>';
   });
   h += '</table>';
   if (state.flip) h += layoutTable();

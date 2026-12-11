@@ -689,3 +689,27 @@ test('page shows the cross-check and the new notes', () => {
   assert.ok(html.includes('Reg 81 height basis'));
   assert.ok(html.includes('Existing dwelling (Reg 69)'));
 });
+
+/* ---------- Reg 74 on the Table A2-1 figure (HCTZ2 schedule not loaded) ---------- */
+test('Reg 74 runs on the 6 m Table A2-1 figure in both layouts and passes with the margins shown', () => {
+  [[full(), 9332], [E.flipConfig(full()), 9319]].forEach(([c, nearest]) => {
+    const r = E.evaluate(c, 0, 0, 0);
+    assert.equal(r.reg74.benchmark, 6000);
+    assert.ok(/^Table A2-1/.test(r.reg74.source));
+    assert.equal(r.byReg['74'].some(i => i.fail), false);
+    near(Math.min(...r.byReg['74'].map(i => i.actual)), nearest, 1);
+  });
+});
+
+test('Reg 74 would fail only if the zone schedule figure is more than the nearest front element', () => {
+  const c = full(); c.reg74.schedule_mm = 9300;
+  assert.equal(E.evaluate(c, 0, 0, 0).byReg['74'].some(i => i.fail), false);
+  c.reg74.schedule_mm = 9400;
+  assert.equal(E.evaluate(c, 0, 0, 0).byReg['74'].some(i => i.fail), true);
+});
+
+test('page states the Reg 74 benchmark and that the HCTZ2 figure is not loaded', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('function reg74Line'));
+  assert.ok(html.includes('The HCTZ2 schedule figure is not loaded'));
+});
