@@ -1,0 +1,185 @@
+{
+ "about": "Cross-check of the regulation wording this tool relies on (Regs 5(1), 74, 79, 80, 81) against a second source: the AustLII consolidation of the Building Regulations 2018 (Vic). The AustLII site itself returned 403 (Cloudflare bot check) to this session, so the AustLII wording recorded in data/austlii-crosscheck.json was read from a spreadsheet supplied by the user ('Building Regulations 2018 (Vic) Part 5 Siting - R&C rule data', Requirements and Definitions tabs), not from AustLII directly. The spreadsheet's own README gives the source and retrieval date below. The primary source for every threshold in the tool stays legislation.vic.gov.au, Version 032.",
+ "source": "https://classic.austlii.edu.au/au/legis/vic/consol_reg/br2018200/index.html",
+ "retrieved": "2026-12-12",
+ "retrieved_note": "Date stated on the README tab of the spreadsheet. The spreadsheet's Issues tab says the consolidation includes amendments by S.R. 173/2026 and 174/2026 and that commencement and transitional provisions were not checked.",
+ "compared_against": "data/regulations.json, Version 032, in force from 2026-10-27, fetched 2026-12-04 from legislation.vic.gov.au",
+ "method": "Both texts are reduced to words and numbers (lower case, the Victorian decimal mark 3⋅2 read as 3.2, m² read as m2, punctuation and list lettering ignored). A provision matches when the AustLII wording appears word for word, in order, inside the Version 032 text. For the height definitions, the lead-in 'in relation to' is dropped because the official text sets it out once above the list.",
+ "provisions": [
+  {
+   "id": "R74(1)",
+   "austlii_text": "If— (a) an allotment is in a zone of a planning scheme specified in Schedule 6; and (b) a schedule to that zone specifies a setback from a street alignment— a building on that allotment must be set back from a street alignment not less than the relevant setback specified for the street alignment in the schedule.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R74(2)",
+   "austlii_text": "If subregulation (1) does not apply, a building on an allotment must be set back from a street alignment by a distance not less than the distance specified in Table A2-1 in clause 54.02-1 of the Victoria Planning Provisions for the relevant development context described in that Table.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R74(3)",
+   "austlii_text": "The following may encroach into the setback distance required by subregulation (1) or (2) by not more than 2.5 m— (a) porches, verandahs and pergolas that have a maximum height of less than 3.6 m above natural ground level; (b) eaves, fascia and gutters; (c) sunblinds and shade sails; (d) permanent and fixed screens referred to in regulation 84(5)(d) or 84(6); (e) decks, steps or landings less than 800 mm in height.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R74(4)",
+   "austlii_text": "The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R74(5)",
+   "austlii_text": "In this regulation \"street\" does not include lane, footway, alley or right of way.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R74(6)",
+   "austlii_text": "For the purposes of this regulation, an allotment does not adjoin another allotment if its boundary only touches the boundary of the other allotment at one point (for example, at a corner).",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R79(2)",
+   "austlii_text": "A building on an allotment must be set back from a side or rear boundary by a distance not less than the distance specified by Standard A2-3 in clause 54.02-3 of the Victoria Planning Provisions.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R79(3)",
+   "austlii_text": "The following may encroach into the setback distance required by subregulation (2)— (a) landings with an area of not more than 2 m2 and less than 1 m in height; (b) unroofed stairways and ramps; (c) pergolas; (d) shade sails; (e) eaves, fascia and gutters, if the encroachment is not more than 600 mm; (f) carports that comply with regulation 80.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R79(4)",
+   "austlii_text": "The following may encroach into the setback distance required by subregulation (2) by not more than 500 mm— (a) porches and verandas; (b) masonry chimneys; (c) sunblinds; (d) permanent and fixed screens referred to in regulation 84(5)(d) or (6); (e) flues, pipes and rainwater heads; (f) domestic fuel tanks and water tanks; (g) heating and cooling equipment and other services.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R79(5)",
+   "austlii_text": "This regulation does not apply to a wall that complies with regulation 80.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R79(6)",
+   "austlii_text": "The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R80(1)(a)",
+   "austlii_text": "This regulation applies to the construction of— (a) a wall of a building constructed on or within 200 mm of a side or rear boundary of an allotment; or",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R80(1)(b)",
+   "austlii_text": "(b) a carport constructed on or within 1 m of a side or rear boundary of an allotment and which is open on the side facing the boundary or boundaries.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R80(3)(a)",
+   "austlii_text": "The length of the wall, or of the carport, or of the wall and carport, or any of those lengths combined with the length of any existing wall or carport, must not exceed the greater of the following— (a) the length of any existing wall or carport constructed on an adjoining allotment, which is within 200 mm of the boundary of that allotment, if the proposed construction abuts the existing wall or carport;",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R80(3)(b)",
+   "austlii_text": "(b) 10 m plus 25% of the remaining length of the boundary of the adjoining allotment, in any other case.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R80(4)(a)",
+   "austlii_text": "The wall or carport must not exceed— (a) an average height of 3.2 m where the average is calculated after excluding any length that is less than 2 m in height; and",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R80(4)(b)",
+   "austlii_text": "(b) a maximum height of 3.6 m.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R80(5)",
+   "austlii_text": "Despite subregulation (4), if the wall or carport abuts an existing wall or carport it may be constructed to the same height as that wall or carport.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R80(6)",
+   "austlii_text": "The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R81(1)",
+   "austlii_text": "A building must be set back from a habitable room window in an existing dwelling on an adjoining allotment to provide for a light court to the window that has a minimum area of 3 m2 and a minimum dimension of 1 m clear to the sky.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R81(2)",
+   "austlii_text": "The area of the light court required under subregulation (1) may include land on the adjoining allotment.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R81(3)",
+   "austlii_text": "A wall or carport with an average height of more than 3 m opposite a habitable room window in an existing dwelling on an adjoining allotment must be set back from that window at least half the height of the wall or carport if the wall or carport is within a 55° angle in the horizontal plane about a vertical axis through the centre of the window.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R81(4)",
+   "austlii_text": "For the purposes of subregulation (3), the angle may be swung to not less than 35° from the plane of the wall containing the window.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R81(5)",
+   "austlii_text": "If the window referred to in subregulation (3) is above ground floor level, then for the purposes of that subregulation, the wall or carport height is to be measured from the floor level of the room containing the window.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "R81(6)",
+   "austlii_text": "The report and consent of the relevant council must be obtained to an application for a building permit in relation to a design that does not comply with this regulation.",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "Reg 5(1) habitable room window",
+   "austlii_text": "a window fixed into the wall of a habitable room",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "Reg 5(1) height (a) building",
+   "austlii_text": "in relation to a building (other than a wall or fence) at any point, means the vertical distance between natural ground level and the top of the roof covering",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "Reg 5(1) height (b) wall",
+   "austlii_text": "in relation to a wall at any point, means the vertical distance between the natural ground level at the base of the wall and the point at which the outer wall intersects the plane of the top of the roof covering or the top of the parapet, whichever is higher",
+   "result": "same words and numbers"
+  },
+  {
+   "id": "Reg 5(1) height (c) fence",
+   "austlii_text": "in relation to a fence at any point, means the vertical distance between the natural ground level at the base of the fence and the top of the fence",
+   "result": "same words and numbers"
+  }
+ ],
+ "sheet_notes": [
+  {
+   "reg": "All",
+   "note": "Consolidation retrieved from AustLII on 12 Dec 2026, including amendments by S.R. 173/2026 and 174/2026. Commencement dates and transitional provisions for those amendments were not checked. Confirm against the authorised version on legislation.vic.gov.au before relying on the data."
+  },
+  {
+   "reg": "81, 84, 85, 94",
+   "note": "'Habitable room' is not defined in the Regulations (it is an NCC term). 'Natural ground level' is not defined either, but height is measured from it."
+  },
+  {
+   "reg": "81, 82",
+   "note": "The explanatory diagrams in the regulations are images and were not captured."
+  },
+  {
+   "reg": "77(1), 79(1), 80(2), 74A(4)",
+   "note": "Revoked subregulations: numbering gaps are intentional."
+  },
+  {
+   "reg": "5 / habitable room",
+   "note": "Not defined in the Building Regulations 2018. Defined in the National Construction Code (BCA). Not captured."
+  },
+  {
+   "reg": "5 / natural ground level",
+   "note": "Not defined in the Building Regulations 2018. Used in the definition of height. Not captured (VBA practice notes give guidance)."
+  }
+ ],
+ "summary": {
+  "compared": 29,
+  "differences": 0
+ }
+}

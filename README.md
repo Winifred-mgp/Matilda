@@ -21,6 +21,7 @@ Indicative only. Darebin decides the R&C, and the building surveyor and the buil
 | `src/template.html` | Page markup, styles and drawing code. |
 | `data/regulations.json` | Building Regulations 2018 Version 032 text for Regs 74, 79, 79A, 80, 81, verbatim, with source URLs, in-force date and fetch date. Version 031 text kept alongside. |
 | `data/vpp.json` | VPP cl 54.02-1 (Table A2-1) and 54.02-3 (Standard A2-3), verbatim, from the PDF supplied. |
+| `data/austlii-crosscheck.json` | The AustLII wording of Regs 5(1), 74, 79, 80 and 81, read from a spreadsheet the user supplied (AustLII itself blocks automated requests), compared word for word with the Version 032 text. 29 provisions, no differences. |
 | `data/plan-503180.json` | Dimensions read from the 503180 contract plans (including the No. 10 and No. 6B survey linework and windows), each with its source and a status (printed, traced, derived, assumed, missing). |
 | `tests/checks.test.js` | Unit tests with worked values. |
 | `tools/build.js` | Assembles `index.html`. |

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* Builds the single self-contained index.html from src/template.html, src/engine.js and the three data files.
+/* Builds the single self-contained index.html from src/template.html, src/engine.js and the four data files.
    No network, no dependencies. Run: node tools/build.js */
 const fs = require('fs');
 const path = require('path');
@@ -15,7 +15,8 @@ function build() {
     '/*__ENGINE__*/': read('src/engine.js').replace(/<\/script/gi, '<\\/script'),
     '/*__PLAN__*/': json('data/plan-503180.json'),
     '/*__REGS__*/': json('data/regulations.json'),
-    '/*__VPP__*/': json('data/vpp.json')
+    '/*__VPP__*/': json('data/vpp.json'),
+    '/*__XCHECK__*/': json('data/austlii-crosscheck.json')
   };
   for (const [k, v] of Object.entries(parts)) {
     if (!html.includes(k)) throw new Error('placeholder missing: ' + k);

@@ -650,3 +650,42 @@ test('page has the garage width controls', () => {
   assert.ok(html.includes('id="gwfrom"'));
   assert.ok(html.includes('Garage width needed to clear each regulation'));
 });
+
+/* ---------- cross-check against the AustLII consolidation (wording read from the spreadsheet supplied) ---------- */
+const xcheck = require('../data/austlii-crosscheck.json');
+const words = s => s.replace(/[⋅·]/g, '.').replace(/ /g, ' ').replace(/m²/g, 'm2').toLowerCase().replace(/(?<=\d)\.(?!\d)/g, '').match(/[a-z0-9]+(?:\.[0-9]+)?|°|%/g) || [];
+const hasRun = (hay, needle) => { for (let i = 0; i + needle.length <= hay.length; i++) { let j = 0; while (j < needle.length && hay[i + j] === needle[j]) j++; if (j === needle.length) return true; } return false; };
+const storedWords = reg => words(regs.regulations.find(r => r.reg === reg).verbatim.replace(/Reg\. [^\n]*\n/g, ''));
+
+test('AustLII cross-check: every provision the tool uses has the same words and numbers as the Version 032 text', () => {
+  assert.equal(xcheck.summary.differences, 0);
+  assert.equal(xcheck.provisions.length, xcheck.summary.compared);
+  assert.ok(xcheck.provisions.length >= 29);
+  xcheck.provisions.forEach(p => {
+    const reg = /^R(\d+)/.exec(p.id) ? /^R(\d+)/.exec(p.id)[1] : '5(1)';
+    const text = p.id.startsWith('Reg 5(1)') ? p.austlii_text.replace(/^in relation to /, '') : p.austlii_text;
+    assert.ok(hasRun(storedWords(reg), words(text)), 'wording differs for ' + p.id);
+  });
+});
+
+test('AustLII cross-check: the thresholds the tool uses appear in the AustLII wording as well', () => {
+  const all = xcheck.provisions.map(p => p.austlii_text).join(' ').replace(/[⋅·]/g, '.').replace(/ /g, ' ');
+  ['average height of 3.2 m', 'maximum height of 3.6 m', 'within 200 mm', '10 m plus 25%', 'less than 2 m in height', 'minimum area of 3 m2', 'minimum dimension of 1 m', 'more than 3 m', 'half the height', '55°', '35°', 'not more than 600 mm', 'not more than 500 mm', 'not more than 2.5 m', 'less than 3.6 m above natural ground level']
+    .forEach(q => assert.ok(all.includes(q), 'AustLII wording missing: ' + q));
+  assert.ok(!/\b32 m\b|\b36 m\b/.test(all));
+});
+
+test('AustLII cross-check: records its source, retrieval date and that the wording came from the spreadsheet', () => {
+  assert.equal(xcheck.source, 'https://classic.austlii.edu.au/au/legis/vic/consol_reg/br2018200/index.html');
+  assert.equal(xcheck.retrieved, '2026-12-12');
+  assert.ok(/403/.test(xcheck.about) && /spreadsheet/.test(xcheck.about));
+  assert.ok(xcheck.compared_against.includes(regs.version));
+  assert.ok(!JSON.stringify(xcheck).includes('@'));          // no personal details in the data file
+});
+
+test('page shows the cross-check and the new notes', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('Cross-check against the AustLII consolidation'));
+  assert.ok(html.includes('Reg 81 height basis'));
+  assert.ok(html.includes('Existing dwelling (Reg 69)'));
+});
